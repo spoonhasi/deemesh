@@ -1,7 +1,7 @@
 ## /machine/configuredProtocol
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -18,7 +18,7 @@ write: []
 ## /machine/configuredMachineName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -29,7 +29,7 @@ write: []
 ## /machine/cncModel
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -45,7 +45,7 @@ CNC 모델 문자열입니다.
 ## /machine/machineType
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -72,7 +72,7 @@ Heidenhain 은 이 값을 **제어기가 알려 주는 모델 이름**(`cncModel
 ## /machine/currentDateTime
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -81,19 +81,19 @@ write: []
 장비의 **현재 날짜/시각**입니다. 반환 `string`, ISO 8601 초 단위 (`"2026-07-11T14:30:00"`, Siemens 는 `"2026-07-11T12:30:00Z"`).
 
 - **Fanuc·Mitsubishi·Heidenhain 은 제어기의 벽시계**입니다: 타임존 정보가 없으므로 TZ 접미사(`Z`/`+09:00`)를 붙이지 않습니다. ISO 8601 의 로컬 시각 형식이며, 오프셋을 필수로 요구하는 RFC 3339 파서는 이 값을 거부할 수 있습니다
-- **Siemens 는 OPC-UA 서버의 시계를 UTC 로 냅니다 (`Z`).** OPC-UA 서버의 현재 시각(`ServerStatus.CurrentTime`)이고, OPC-UA 서버가 조작반 PC 에서 도는 840D sl 벤치에서는 조작반 머리에 보이는 시계와 같은 시계였습니다 (다른 구성은 확인하지 못했습니다). 840D sl 벤치의 서버에서 디메시가 시간대를 읽을 곳을 찾지 못해 조작반에 보이는 현지 시각으로는 낼 수 없으므로, `Z` 를 붙여 UTC 임을 밝힙니다. 그래서 조작반 표시와는 그 PC 에 설정된 시간대만큼 다릅니다 (840D sl 벤치에서 확인). NCK 의 시계는 조작반에 보이는 시계와 따로 가서(벤치에서 서로 맞지 않았습니다) 쓰지 않습니다. 대신 같은 요청 안에서 NCK 도 함께 읽어, NCK 가 답하지 않으면 에러로 돌아옵니다 (아래 헬스체크. 840D sl 벤치에서 NCK 만 다시 시작하는 동안 약 30초 상태 `-17` 이었습니다). 그 벤치처럼 OPC-UA 서버가 조작반 PC 에서 도는 구성에서는 조작반 소프트웨어를 끄자 서버도 함께 내려가 상태 `-10` 이었습니다
+- **Siemens 는 OPC-UA 서버의 시계를 UTC 로 냅니다 (`Z`).** OPC-UA 서버의 현재 시각(`ServerStatus.CurrentTime`)이고, OPC-UA 서버가 조작반 PC 에서 실행되는 840D sl 벤치에서는 조작반 머리에 보이는 시계와 같은 시계였습니다 (다른 구성은 확인하지 못했습니다). 840D sl 벤치의 서버에서 디메시가 시간대를 읽을 곳을 찾지 못해 조작반에 보이는 현지 시각으로는 낼 수 없으므로, `Z` 를 붙여 UTC 임을 밝힙니다. 그래서 조작반 표시와는 그 PC 에 설정된 시간대만큼 다릅니다 (840D sl 벤치에서 확인). NCK 의 시계는 조작반에 보이는 시계와 따로 가서(벤치에서 서로 맞지 않았습니다) 쓰지 않습니다. 대신 같은 요청 안에서 NCK 도 함께 읽어, NCK 가 답하지 않으면 에러로 돌아옵니다 (아래 헬스체크. 840D sl 벤치에서 NCK 만 다시 시작하는 동안 약 30초 상태 `-17` 이었습니다). 그 벤치처럼 OPC-UA 서버가 조작반 PC 에서 실행되는 구성에서는 조작반 소프트웨어를 끄자 서버도 함께 끝나 상태 `-10` 이었습니다
 - **자바스크립트 `new Date()`**: Fanuc·Mitsubishi·Heidenhain 값은 오프셋이 없어 **보는 사람의 시간대**로 해석되니 그대로 넣지 마세요. 이 값은 보는 사람이 아니라 **장비의 벽시계**입니다. Siemens 값은 `Z` 가 있어 같은 순간으로 바르게 읽힙니다
 - 디메시를 부르는 PC(허브 PC)의 시계가 아니라 **장비 쪽 시계**입니다. 장비 시계가 틀어져 있으면 그대로 반영
 - Fanuc: `cnc_gettimer` / Siemens: OPC-UA 서버의 현재 시각(`ServerStatus.CurrentTime`) / Mitsubishi: `GetClockData` / Heidenhain: 기본 PLC 프로그램의 날짜·시각 심볼
 - **Heidenhain 은 기본 PLC 프로그램의 날짜·시각 심볼을 읽습니다.** 제어기에 설정된 시각이라 `Z` 를 붙이지 않습니다 (저희 테스트 환경에서 제어기의 시간대를 바꾸자 이 값이 따라 바뀌었습니다. 시간대와 시각은 조작반 설정의 운영 체제 → Date/Time 에서 정합니다, TNC7 사용 설명서 'Adjust system time window'). PLC 데이터라 연결 설정에 `access_password` 가 있어야 하며, 없거나 제어기가 거절하면 상태 `-20` 이고 `error` 에 어느 쪽인지 실립니다. 이 상태 `-20` 은 링크 이상이 아닙니다 (링크가 끊겼으면 상태 `-10`·`-14`·`-17`·`-26` 으로 답합니다). 디메시가 아는 날짜·시각 심볼 이름을 그 장비에서 찾지 못해도 상태 `-20` 입니다 (심볼 이름은 장비의 PLC 프로그램마다 다를 수 있으니, 그 장비의 이름을 알면 `/machine/plcAddress/plcText` 로 읽으세요)
-- **장비 헬스체크 권장 주소**: 모든 프로토콜에서 실제 NC 왕복을 일으키는 부담 적은 읽기라, 주기 폴링 후 `status` 판정(`0`=정상, 상태 `-10`·상태 `-14`·상태 `-17`(연결 실패)·상태 `-26`(다시 연결 대기)=링크 이상)으로 장비별 통신 상태 감시에 쓰세요. (`machineType` 등 캐시 서빙 주소는 링크가 죽어도 성공할 수 있어 부적합)
+- **장비 헬스체크 권장 주소**: 모든 프로토콜에서 실제 NC 왕복을 일으키는 부담 적은 읽기라, 주기 폴링 후 `status` 판정(`0`=정상, 상태 `-10`·상태 `-14`·상태 `-17`(연결 실패)·상태 `-26`(다시 연결 대기)=링크 이상, 상태 `-27`=장비가 이 연결의 계정·인증서·키를 받지 않음)으로 장비별 통신 상태 감시에 쓰세요. (`machineType` 등 캐시에서 답하는 주소는 링크가 끊겨도 성공할 수 있어 부적합)
 
 시각 계열 주소는 항상 ISO 8601 문자열입니다 (`…At` = 이벤트 시점, `…DateTime` = 시계 읽기).
 
 ## /machine/powerOnDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -101,7 +101,7 @@ write: []
 
 장비의 **누적 전원투입 시간**입니다. 전원을 껐다 켜도 계속 누적됩니다. 반환 `int` (초) + `unit:"s"`.
 
-- **Fanuc**: 파라미터 6750. **분 해상도**라 값이 항상 60의 배수입니다. 차분 계산 (가동률 등) 시 ±60초 오차 내재
+- **Fanuc**: 파라미터 6750. **분 해상도**라 값이 항상 60의 배수입니다. 차분 계산 (가동률 등) 시 ±60초 오차 내재. 경로가 둘 이상인 장비에서는 **경로 1 의 값**입니다. 31i 벤치(2경로)에서 이 파라미터가 경로마다 다른 값이었습니다. 다른 경로의 값은 `/machine/channel/parameter/index/parameterValue` 의 `parameter=6750` 을 그 `channel` 로 읽습니다 (분 단위)
 - **Siemens**: `setupTime` 입니다. 840D sl 벤치에서는 정수 분으로 와서 값이 60의 배수였습니다 (디메시는 분에 60을 곱해 초로 옮기며 분 단위로 반올림하지 않습니다). 일반 전원 재투입에는 리셋되지 않지만, **기본값으로 제어기를 부팅하면 `0`** 이 됩니다 (드문 정비 작업)
 - **Mitsubishi**: `GetAliveTime`. **초 해상도**입니다. 조작반 통합 시간 화면의 `Power ON`(전원 ON~OFF 누적)과 같은 값이며, **제어기는 `59999:59:59` 에서 누적을 멈추고 그 값을 유지**합니다 (M800 조작 매뉴얼). EZSocket 문서에는 이 값이 `HHHHMMSS` 8자리(최대 `9999:59:59`)로 적혀 있어, 9999시간(약 416일)을 넘은 뒤 API 가 무엇을 돌려주는지는 확인하지 못했습니다. 상한에 닿은 뒤로는 차분이 계속 `0` 이 됩니다
 - **Heidenhain**: `GetNcUpTime` 입니다. 레퍼런스가 제어기가 켜져 있던 누적 시간이라 밝히고, 이 카운터는 되돌릴 수 없다고 적습니다. **분 해상도**라 값이 항상 60의 배수입니다. 조작반 설정 → 기계 설정 → 기계 시간의 "컨트롤 켜기" 와 같은 카운터였습니다 (테스트 환경에서 587:28:21 일 때 `2114880`)
@@ -111,7 +111,7 @@ write: []
 ## /machine/channelCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -126,7 +126,7 @@ HEIDENHAIN DNC 레퍼런스는 `GetChannelInfo` 의 채널 목록에 원소가 �
 ## /machine/operatorPanelChannel
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_opcua_siemens"]
 write: []
@@ -143,7 +143,7 @@ write: []
 ## /machine/channel/toolAreaNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -153,7 +153,7 @@ write: []
 
 **이 값을 읽어서 그대로 `toolArea` 에 넣으세요.** 번호를 매기는 방식이 기종마다 다르므로 직접 정하지 마세요.
 
-Siemens 는 NCK 설정(`toNo`)값이라, 여러 채널이 **같은 번호**를 받을 수 있습니다. 그러면 그 채널들이 공구를 공유한다는 뜻입니다.
+Siemens 는 NCK 설정(`toNo`)값이라, 여러 채널이 **같은 번호**를 받을 수 있습니다. 그러면 그 채널들이 공구를 공유한다는 뜻입니다. 연결할 때 이 값을 읽지 못한 채널은 상태 `-17` 이고 에러 문구가 다시 연결하라고 알립니다.
 
 Fanuc·Mitsubishi 에는 공구 영역이라는 별도 계층이 없고 공구 데이터가 **경로(파트 시스템)에 딸려** 있습니다. 그래서 채널 번호가 그대로 돌아옵니다. 이 두 기종의 `/machine/toolArea/…` 주소는 `channel` 필터를 받지 않으므로, 경로를 지목하는 일을 `toolArea` 가 맡습니다. 예외로 **Mitsubishi 의 매거진은 계통이 아니라 기계 전체에 딸려** 있어, 매거진 주소(`magazineCount`·`magazineList`·`magazine/…`)는 `toolArea` 에 `1`~채널 수 중 어느 값을 넣어도 같은 매거진을 답합니다.
 
@@ -162,14 +162,14 @@ Fanuc·Mitsubishi 에는 공구 영역이라는 별도 계층이 없고 공구 �
 ## /machine/channel/executionStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
 codes: [{"value": 0, "name": "Reset"}, {"value": 1, "name": "Stop"}, {"value": 2, "name": "Hold"}, {"value": 3, "name": "Run"}, {"value": 4, "name": "MSTR (retraction/recovery/JOG MDI)", "read": ["nc_focas2_fanuc"]}, {"value": 5, "name": "Interrupted", "read": ["nc_opcua_siemens"]}, {"value": 99, "name": "Unknown", "read": ["nc_focas2_fanuc"]}]
 ```
 
-프로그램 **실행 상태** 코드입니다 (뜻은 `desc` 로 함께 옵니다). `operateMode`(무슨 모드인가)와 짝을 이루는 "지금 돌고 있는가":
+프로그램 **실행 상태** 코드입니다 (뜻은 `desc` 로 함께 옵니다). `operateMode`(무슨 모드인가)와 짝을 이루는 "지금 실행 중인가":
 
 - `0` = Reset · `1` = Stop · `2` = Hold · `3` = Run (실행 중)
 - `4` = MSTR (Fanuc: 리트랙션/복구) · `5` = Interrupted (Siemens: 아래 참조) · `99` = Unknown (Fanuc 한정. Siemens·Heidenhain 은 미등재 값을 상태 `-17` 에러로 돌려줍니다)
@@ -198,14 +198,14 @@ codes: [{"value": 0, "name": "Reset"}, {"value": 1, "name": "Stop"}, {"value": 2
 
 **Mitsubishi 는 `0`~`3` 만 냅니다.** 이 기종은 상태 코드가 아니라 자동 운전 플래그 셋(운전 중 · 진행 중 · 일시정지)을 주므로 디메시가 위 어휘로 합칩니다. `Stop` 과 `Hold` 의 구분은 벤더 정의와 그대로 맞아떨어집니다. 벤더가 말하는 "일시정지" 가 *명령을 실행하던 도중 멈춤* 이라 위 `Hold` 와 같은 상태이고, 자동 운전 중이면서 진행도 일시정지도 아닌 자리가 블록 경계에 선 `Stop` 입니다.
 
-`5` (Siemens 전용) 는 **장비가 비정상이라 멈춘 경우**입니다. 840D sl 벤치에서 확인된 것은 둘입니다: **비상정지**와 **알람 정지**. 정상 정지(M0·싱글블록·조작자 정지)는 모두 `1`/`2` 로 갈리므로, `5` 를 보면 `/machine/channel/alarmStatus` 와 `/machine/channel/emergencyStatus` 로 어느 쪽인지 가르면 됩니다. 제어기는 정지 사유를 이보다 잘게 보고하는데, 디메시가 확인한 사유(M0·싱글블록·조작자 정지) 밖의 정지는 모두 여기로 떨어집니다. 그래서 `5` 는 종류를 가리지 않은 정지이고 `desc` 도 `Interrupted` 입니다. "멈췄다" 는 사실은 확실하니, 호출하는 쪽에서 종류를 가릴 필요가 없다면 `1`/`2`/`5` 를 묶어 "정지" 로 다뤄도 됩니다.
+`5` (Siemens 전용) 는 **종류를 가리지 않은 정지**입니다. 제어기는 정지 사유를 잘게 보고하는데, 디메시가 확인한 사유(M0·싱글블록은 `1`, 조작자 정지는 `2`) 밖의 정지는 모두 여기로 떨어지고 `desc` 도 `Interrupted` 입니다 (아래 알람 정지와 MDA 의 경우 조작반의 채널 상태도 `Interrupted` 였습니다). 840D sl 벤치에서 `5` 가 된 것은 넷입니다: **비상정지**, **알람 정지**(`M30` 없이 끝난 AUTO 프로그램의 알람 `14000` 등), **MDA 프로그램을 `M30` 없이 마쳤을 때**, **AUTO 운전을 NC Stop 으로 멈춘 채 JOG 로 바꿨을 때**(`2` 였던 것이 `5` 가 됩니다). 뒤의 둘은 알람도 비상정지도 없는 평범한 조작이라 **`5` 만으로 이상이라고 판단하지 마세요.** 이상인지는 `/machine/channel/alarmStatus` 와 `/machine/channel/emergencyStatus` 로 가르세요. MDA 프로그램을 `M30` 으로 끝내면 `0`(Reset)입니다. 같은 조작에서 Mitsubishi 는 테스트 환경에서 `1`(Stop)이었고, 정지 코드가 떠 `/machine/channel/alarmStatus` 가 `1` 이었습니다 (MDI 를 `M30` 없이 마쳤을 때). Fanuc 은 테스트 환경(NC Guide)에서 같은 조작 뒤 `1`(Stop)이었고 알람은 없었으며, 리셋하자 `0` 이 됐습니다. Heidenhain 은 MDI 의 실행 상태를 내지 않아 `0` 입니다 (아래). "멈췄다" 는 사실은 확실하니, 호출하는 쪽에서 종류를 가릴 필요가 없다면 `1`/`2`/`5` 를 묶어 "정지" 로 다뤄도 됩니다.
 
-**Heidenhain** 은 파트 프로그램 상태(`GetProgramStatus`)를 옮깁니다. 테스트 환경(TNC7 프로그래밍 스테이션)에서 밟은 값입니다: 운전 중 `3`, 이동 중에 조작자가 NC 정지를 누르면 `2`(축이 블록 중간에 섭니다), `M0` 과 싱글블록 한 블록 뒤는 `1`(블록 경계), 프로그램 끝은 `0` 이었습니다 (`M30` 으로 끝나도 `0`). **오류로 프로그램이 멈추면 `2` 이고, 그 뒤는 제어기가 매긴 오류의 등급에 따라 갈립니다** (오류는 `alarmList` 에 남습니다). 프로그램을 중단하는 등급의 오류는 잠깐(테스트 환경에서 0.3초 안쪽) `2` 를 거쳐 `0` 이 됩니다: 충돌 감시 오류, 프로그램이 낸 오류(`FN 14`), 없는 서브프로그램 호출이 그랬습니다. 프로그램을 멈추게만 하는 등급의 오류는 `2` 에 머뭅니다: 테스트 환경에서 스핀들을 돌리지 않고 이송 블록을 돌렸을 때 오류를 지울 때까지 `2` 였고, 지운 뒤에도 조작자가 NC 정지를 누른 것과 같은 `2` 였습니다. TNC 는 운전 모드마다 프로그램을 따로 두므로 프로그램 실행 모드가 아닌 동안(수동·MDI)에는 그 모드의 프로그램 기준이라 대개 `0` 입니다. MDI 에서 블록을 실행하는 동안에도 `0` 이었습니다 (테스트 환경에서 그동안 HEIDENHAIN DNC 의 프로그램 상태가 '선택된 프로그램 없음' 이었고, MDI 의 실행 상태를 읽는 다른 길은 찾지 못했습니다). 조작반 용어와 이 주소의 이름은 거꾸로입니다: TNC7 사용 설명서는 `M0`·싱글블록으로 블록 경계에 선 것을 '중단(interrupt)', NC 정지 키로 선 것을 '정지(stop)' 라 부르는데, 이 주소는 상황으로 맞춰 앞의 것이 `1`(Stop), 뒤의 것이 `2`(Hold) 입니다.
+**Heidenhain** 은 파트 프로그램 상태(`GetProgramStatus`)를 옮깁니다. 테스트 환경(TNC7 프로그래밍 스테이션)에서 밟은 값입니다: 운전 중 `3`, 이동 중에 조작자가 NC 정지를 누르면 `2`(축이 블록 중간에 섭니다), `M0` 과 싱글블록 한 블록 뒤는 `1`(블록 경계), 프로그램 끝은 `0` 이었습니다 (`M30` 으로 끝나도 `0`). **오류로 프로그램이 멈추면 `2` 이고, 그 뒤는 제어기가 매긴 오류의 등급에 따라 갈립니다** (오류는 `alarmList` 에 남습니다). 프로그램을 중단하는 등급의 오류는 잠깐(테스트 환경에서 0.3초 안쪽) `2` 를 거쳐 `0` 이 됩니다: 충돌 감시 오류, 프로그램이 낸 오류(`FN 14`), 없는 서브프로그램 호출이 그랬습니다. 프로그램을 멈추게만 하는 등급의 오류는 `2` 에 머뭅니다: 테스트 환경에서 스핀들을 돌리지 않고 이송 블록을 실행했을 때 오류를 지울 때까지 `2` 였고, 지운 뒤에도 조작자가 NC 정지를 누른 것과 같은 `2` 였습니다. TNC 는 운전 모드마다 프로그램을 따로 두므로 프로그램 실행 모드가 아닌 동안(수동·MDI)에는 그 모드의 프로그램 기준이라 대개 `0` 입니다. MDI 에서 블록을 실행하는 동안에도 `0` 이었습니다 (테스트 환경에서 그동안 HEIDENHAIN DNC 의 프로그램 상태가 '선택된 프로그램 없음' 이었고, MDI 의 실행 상태를 읽는 다른 길은 찾지 못했습니다). 조작반 용어와 이 주소의 이름은 거꾸로입니다: TNC7 사용 설명서는 `M0`·싱글블록으로 블록 경계에 선 것을 '중단(interrupt)', NC 정지 키로 선 것을 '정지(stop)' 라 부르는데, 이 주소는 상황으로 맞춰 앞의 것이 `1`(Stop), 뒤의 것이 `2`(Hold) 입니다.
 
 ## /machine/channel/operateMode
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -219,9 +219,9 @@ codes: [{"value": 0, "name": "Jog"}, {"value": 1, "name": "MDI"}, {"value": 2, "
 - `13` = Jog-REPOS · `14` = MDI-Reference · `15` = MDI-Teach in · `16` = MDI-Teach in-Reference · `17` = Auto-Teach in-Reference · `18` = MDI-REPOS · `19` = MDI-Teach in-REPOS · `20` = Auto-Teach in
 - `99` = Unknown
 
-`13`~`20` 은 **Siemens 전용**입니다. 기본 모드(Jog/MDI/Auto)에 보조 기능(REPOS·원점복귀·Teach in)이 겹쳐진 상태로, 조작반에서 그 조합을 고르면 나옵니다 (기능 매뉴얼 K1: JOG 는 REF·REPOS, MDI 는 REF·REPOS·Teach in 을 겹칠 수 있습니다. `20` 은 AUTO 에서 TEACH IN 을 누른 상태로, 840D sl 벤치에서 조작반 모드 표시가 `TEACH IN` 이었습니다). Fanuc 은 같은 상황을 기본 모드 코드로만 내보내므로 이 값이 나오지 않습니다. `8`(Teach in Jog)은 Fanuc 의 모드입니다. `17`(Auto-Teach in-Reference)은 기능 매뉴얼 K1 에서 찾지 못한 조합이고 840D sl 벤치에서도 나온 적이 없어, 실제로 나오는지 확인하지 못했습니다.
+`13`~`20` 은 **Siemens 전용**입니다. 기본 모드(Jog/MDI/Auto)에 기계 기능(REPOS·원점복귀·Teach in)이 겹쳐진 상태로, 조작반에서 그 조합을 고르면 나옵니다 (기능 매뉴얼 K1: JOG 는 REF·REPOS, MDI 는 REF·REPOS·Teach in 을 겹칠 수 있습니다. `20` 은 AUTO 에서 TEACH IN 을 누른 상태로, 840D sl 벤치에서 조작반 모드 표시가 `TEACH IN` 이었습니다). Fanuc 은 같은 상황을 기본 모드 코드로만 내보내므로 이 값이 나오지 않습니다. `8`(Teach in Jog)은 Fanuc 의 모드입니다. `17`(Auto-Teach in-Reference)은 기능 매뉴얼 K1 에서 찾지 못한 조합이고 840D sl 벤치에서도 나온 적이 없어, 실제로 나오는지 확인하지 못했습니다.
 
-**Siemens** 는 기본 모드(Jog/MDI/Auto)를 채널이 아니라 모드 그룹이 가지고, 보조 기능은 채널마다 가집니다 (NC 변수 목록 매뉴얼 05/2017: 모드 그룹 상태 데이터의 `opMode`, 채널 상태 데이터의 `machFunc`). 그래서 같은 모드 그룹의 채널은 같은 기본 모드를 냅니다. 디메시는 채널마다 그 채널이 속한 모드 그룹(머신 데이터 MD10010)을 연결할 때 읽어 두고 그 그룹의 모드를 냅니다. 모드 그룹이 둘 이상인 구성은 확인하지 못했습니다 (840D sl 벤치는 두 채널이 한 모드 그룹입니다). 모드 그룹이 배정되지 않은 채널은 상태 `-18` 이고 에러 문구가 이 주소가 되는 채널을 알립니다 (어느 채널에도 모드 그룹이 없으면 상태 `-20`). 연결할 때 모드 그룹을 읽지 못했으면 상태 `-17` 입니다 (다시 연결하면 다시 읽습니다).
+**Siemens** 는 기본 모드(Jog/MDI/Auto)를 채널이 아니라 모드 그룹이 가지고, 기계 기능은 채널마다 가집니다 (NC 변수 목록 매뉴얼 05/2017: 모드 그룹 상태 데이터의 `opMode`, 채널 상태 데이터의 `machFunc`). 그래서 같은 모드 그룹의 채널은 같은 기본 모드를 냅니다. 디메시는 채널마다 그 채널이 속한 모드 그룹(머신 데이터 MD10010)을 연결할 때 읽어 두고 그 그룹의 모드를 냅니다. 모드 그룹이 둘 이상인 구성은 확인하지 못했습니다 (840D sl 벤치는 두 채널이 한 모드 그룹입니다). 모드 그룹이 배정되지 않은 채널은 상태 `-18` 이고 에러 문구가 이 주소가 되는 채널을 알립니다 (어느 채널에도 모드 그룹이 없으면 상태 `-20`). 연결할 때 모드 그룹을 읽지 못했으면 상태 `-17` 입니다 (다시 연결하면 다시 읽습니다).
 
 Mitsubishi 의 **RAPID**(수동 급속이송)는 `0`(Jog) 로 나옵니다. 수동 연속 이송이라는 점에서 Jog 와 같은 부류이고, 기종이 늘 때마다 번호를 새로 만들지 않는다는 규칙을 따릅니다. 조작반의 STEP 은 `10`(INC feed), TAPE 는 `12`(Remote)입니다. 같은 규칙으로 MANUAL(수동 임의 이송)은 `0`(Jog), INIT-SET(자동 초기 설정, 축을 기계 끝에 밀어 원점을 잡는 모드)은 `11`(Reference)이고, 조그·핸들 동시(JOG+HND)와 급속이송·핸들 동시(RAP+HND)도 `0`(Jog)입니다 (테스트 환경에서 확인).
 
@@ -234,7 +234,7 @@ Mitsubishi 의 **RAPID**(수동 급속이송)는 `0`(Jog) 로 나옵니다. 수�
 ## /machine/channel/emergencyStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -255,12 +255,12 @@ Mitsubishi 는 알람 목록에 `EMG` 구분이 있으면 `1` 입니다. 비상�
 
 **Heidenhain 은 쓰기도 됩니다 (비상정지 걸기·거두기).** `1` 을 쓰면 HEIDENHAIN DNC 로 비상정지 등급의 오류를 제어기에 띄워 비상정지로 보냅니다. 조작반 메시지 줄에 "Emergency stop requested through deemesh" 가 보이고, 운전 중이면 프로그램이 중단됩니다. ⚠️ **가공 중이라도 비상정지로 보내는 쓰기이니 실제 장비에서는 조심해서 쓰세요** (실제 장비에서는 확인하지 못했습니다. 아래는 테스트 환경에서 본 것입니다). 이미 비상정지면 원인과 무관하게 아무것도 보내지 않고 상태 `0` 입니다. 테스트 환경에서는 쓴 뒤 1초 안에 이 주소가 `1` 이 됐고, 운전 중이던 `executionStatus` 가 `3` 에서 잠깐 `2` 를 거쳐 `0` 이 됐습니다. **`1` 쓰기는 제어기가 비상정지에 든 것을 이 주소와 같은 출처로 확인한 뒤에 상태 `0` 을 냅니다.** 3초 안에 확인되지 않으면 상태 `-17` 이니 장비를 보세요 (띄운 요청은 남아 있어 `0` 으로 거둘 수 있습니다).
 
-`0` 은 **이 연결이 `1` 로 띄운 비상정지만 거둡니다.** 거두면 1초 안에 이 주소가 `0` 으로 돌아오고, 중단된 프로그램은 다시 돌지 않습니다 (테스트 환경에서 확인). 조작반의 비상정지 버튼 같은 다른 원인이 겹쳐 있으면 비상정지는 그대로입니다. 이 연결이 띄운 것이 없는데 비상정지면 상태 `-22` 이니 장비에서 푸세요. **연결이 끊기거나 디메시를 다시 시작해도 띄운 비상정지는 제어기에 남습니다.** 그 비상정지는 `0` 으로 거둘 수 없어(상태 `-22`) 조작반 메시지 창에서 그 메시지를 CE 로 지워야 합니다 (테스트 환경에서 확인). 조작반에서 CE 로 먼저 지워도 됩니다. 지금 상태를 보고 정하므로 쓰기에도 `access_password` 가 있어야 합니다. HEIDENHAIN DNC 레퍼런스는 이 기능을 TNC7 에서 DNC 1.7.1, TNC 640 에서 DNC 1.6.1 부터로 적습니다.
+`0` 은 **이 연결이 `1` 로 띄운 비상정지만 거둡니다.** 거두면 1초 안에 이 주소가 `0` 으로 돌아오고, 중단된 프로그램은 다시 실행되지 않습니다 (테스트 환경에서 확인). 조작반의 비상정지 버튼 같은 다른 원인이 겹쳐 있으면 비상정지는 그대로입니다. 이 연결이 띄운 것이 없는데 비상정지면 상태 `-22` 이니 장비에서 푸세요. **연결이 끊기거나 디메시를 다시 시작해도 띄운 비상정지는 제어기에 남습니다.** 그 비상정지는 `0` 으로 거둘 수 없어(상태 `-22`) 조작반 메시지 창에서 그 메시지를 CE 로 지워야 합니다 (테스트 환경에서 확인). 조작반에서 CE 로 먼저 지워도 됩니다. 지금 상태를 보고 정하므로 쓰기에도 `access_password` 가 있어야 합니다. HEIDENHAIN DNC 레퍼런스는 이 기능을 TNC7 에서 DNC 1.7.1, TNC 640 에서 DNC 1.6.1 부터로 적습니다.
 
 ## /machine/channel/motionStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -281,7 +281,7 @@ codes: [{"value": 0, "name": "None (Idle)", "read": ["nc_focas2_fanuc"]}, {"valu
 ## /machine/channel/alarmStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -300,7 +300,7 @@ codes: [{"value": 0, "name": "No alarm"}, {"value": 1, "name": "Warning"}, {"val
 
 💡 **가장 튼튼한 사용법은 `0` 인지 아닌지입니다.** `0` 은 모든 기종에서 뜻이 정확히 같고("알람도 메시지도 없음") `alarmCount` 가 `0` 인 것과 맞물립니다. 반면 `1` 과 `2` 의 경계는 **그 기종이 자기 알람을 어떻게 분류하느냐**에 기대므로 기종마다 미세하게 다를 수 있습니다. 심각도로 분기해야 한다면 `alarmList` 의 항목별 `severity` 와 본문을 함께 보세요.
 
-⚠️ **`1` 이 늘 "무언가 잘못됐다" 는 뜻은 아닙니다. 정상 가공 중에도 뜰 수 있고, 그 빈도가 기종마다 다릅니다.** 아무 문제 없는 자동 운전(드웰만 도는 프로그램)을 두 기종의 테스트 환경에서 측정한 결과입니다:
+⚠️ **`1` 이 늘 "무언가 잘못됐다" 는 뜻은 아닙니다. 정상 가공 중에도 뜰 수 있고, 그 빈도가 기종마다 다릅니다.** 아무 문제 없는 자동 운전(드웰만 실행하는 프로그램)을 두 기종의 테스트 환경에서 측정한 결과입니다:
 
 | | `alarmStatus` | 목록에 담긴 것 |
 |---|---|---|
@@ -313,15 +313,15 @@ codes: [{"value": 0, "name": "No alarm"}, {"value": 1, "name": "Warning"}, {"val
 
 **그래서 `1` 을 운영자 호출 신호로 쓰지 마세요**. Mitsubishi 장비에서는 정상 자동 운전 중에도 `1` 이 될 수 있습니다. 호출에는 `2` 를 쓰거나 `alarmList` 항목의 `severity` 와 `category` 를 보고 판단하세요.
 
-**기준은 제어기가 매긴 등급이지 "가공이 멈췄느냐" 가 아닙니다.** 둘은 대개 함께 가지만 갈릴 때가 있습니다. `M0`(프로그램 정지)나 싱글블록으로 선 기계는 알람이 아니므로 `2` 가 되지 않습니다 (Mitsubishi 는 스톱 코드로 값 `1`, Fanuc 은 목록에 싣지 않아 값 `0`. Siemens 는 NC 가 목록에 싣지 않지만 기계 제작사의 PLC 메시지로 값 `1` 이 될 수 있습니다). 반대로 Fanuc 의 백그라운드 편집 알람(`BG`, 예: 형식이 맞지 않는 프로그램을 올렸을 때의 `BG1090`)은 조작반이 빨간 알람으로 표시하므로 `2` 이지만, 자동운전은 그대로 시작되고 돌 수 있습니다 (시뮬레이터에서 확인. 리셋이나 `M30` 에서 풀립니다). 지금 가공이 멈췄는지는 `/machine/channel/executionStatus` 로 판단하세요.
+**기준은 제어기가 매긴 등급이지 "가공이 멈췄느냐" 가 아닙니다.** 둘은 대개 함께 가지만 갈릴 때가 있습니다. `M0`(프로그램 정지)나 싱글블록으로 선 기계는 알람이 아니므로 `2` 가 되지 않습니다 (Mitsubishi 는 스톱 코드로 값 `1`, Fanuc 은 목록에 싣지 않아 값 `0`. Siemens 는 NC 가 목록에 싣지 않지만 기계 제작사의 PLC 메시지로 값 `1` 이 될 수 있습니다). 반대로 Fanuc 의 백그라운드 편집 알람(`BG`, 예: 형식이 맞지 않는 프로그램을 올렸을 때의 `BG1090`)은 조작반이 빨간 알람으로 표시하므로 `2` 이지만, 자동운전은 그대로 시작되고 진행될 수 있습니다 (시뮬레이터에서 확인. 리셋이나 `M30` 에서 풀립니다). 지금 가공이 멈췄는지는 `/machine/channel/executionStatus` 로 판단하세요.
 
 - **숫자는 어느 기종에서든 이 셋뿐입니다.** 벤더 코드를 그대로 내보내지 않으므로, 어느 기종에 붙였는지 몰라도 `value` 로 바로 분기할 수 있습니다.
 - **원인은 `desc` 로 옵니다.** Fanuc 은 원인 계열(`{"value": 1, "desc": "Memory backup battery voltage low (CNC or Amplifier)"}`), Siemens 는 가장 무거운 알람의 본문(`{"value": 2, "desc": "Emergency stop"}`), Mitsubishi 는 알람 종류(`{"value": 2, "desc": "NC alarm"}`). `desc` 는 사람이 읽는 문자열이므로 **분기 조건으로 쓰지 마세요.** 분기는 `value` 로.
-- **Mitsubishi**: **제어기가 메시지를 칠하는 색 그대로**입니다. 빨강(NC 알람·PLC 알람 메시지)은 `2`, 노랑(NC 경고·스톱 코드·오퍼레이터 메시지)은 `1`. 벤더 API 는 NC 알람과 NC 경고를 한 종류로 주므로 줄마다 색을 되가릅니다. EZSocket `FCSB1224W100-A9` 이상에서는 제어기가 그 줄을 경고로 치는지 함께 알려 주므로(`GetAlarm3`) 그것을 따르고, 그 아래 판에서는 **카테고리 코드로** 가릅니다 (`GetAlarm2`): 운전 에러 `M00`/`M01`, 운전 경고 `M50`, 서보 경고 `S52`·`S53`, 스마트 안전 경고 `V5x`(`V5` 로 시작하는 것)가 노랑(`1`)이고, 그 밖의 NC 알람(`S01`~`S05`·`S51`·`Y`·`Z`·`Z7x`·`Z8x`·`EMG`·`L`·`U`·`N`·`P`·`V01`~`V07` 등)과 PLC 알람은 빨강(`2`)입니다. 모르는 카테고리는 `2` 입니다. 두 방법은 시뮬레이터에서 `M01`·`P114`·`EMG` 에 같은 등급을 냈습니다. 그래서 운전 모드 미선택(`M01 0101`)이나 오버라이드 0(`M01 0102`) 같은 대기 상태는 `1` 이고, 비상정지(`EMG`)는 `2` 입니다. ⚠ 소프트 스트로크 엔드는 Mitsubishi 가 `M01 0007` 운전 에러(노랑 → `1`)로 다루지만 Fanuc 은 OT 알람(`2`)입니다. 같은 상황을 두 제어기가 다른 등급으로 치는 자리라, 이 주소는 각 제어기의 등급을 그대로 따릅니다
+- **Mitsubishi**: **제어기가 메시지를 칠하는 색 그대로**입니다. 빨강(NC 알람·PLC 알람 메시지)은 `2`, 노랑(NC 경고·스톱 코드·오퍼레이터 메시지)은 `1`. 벤더 API 는 NC 알람과 NC 경고를 한 종류로 주므로 줄마다 색을 되가릅니다. EZSocket `FCSB1224W100-A9` 이상에서는 제어기가 그 줄을 경고로 치는지 함께 알려 주므로(`GetAlarm3`) 그것을 따르고, 그 아래 버전에서는 **카테고리 코드로** 가릅니다 (`GetAlarm2`): 운전 에러 `M00`/`M01`, 운전 경고 `M50`, 서보 경고 `S52`·`S53`, 스마트 안전 경고 `V5x`(`V5` 로 시작하는 것)가 노랑(`1`)이고, 그 밖의 NC 알람(`S01`~`S05`·`S51`·`Y`·`Z`·`Z7x`·`Z8x`·`EMG`·`L`·`U`·`N`·`P`·`V01`~`V07` 등)과 PLC 알람은 빨강(`2`)입니다. 모르는 카테고리는 `2` 입니다. 두 방법은 시뮬레이터에서 `M01`·`P114`·`EMG` 에 같은 등급을 냈습니다. 그래서 운전 모드 미선택(`M01 0101`)이나 오버라이드 0(`M01 0102`) 같은 대기 상태는 `1` 이고, 비상정지(`EMG`)는 `2` 입니다. ⚠ 소프트 스트로크 엔드는 Mitsubishi 가 `M01 0007` 운전 에러(노랑 → `1`)로 다루지만 Fanuc 은 OT 알람(`2`)입니다. 같은 상황을 두 제어기가 다른 등급으로 치는 자리라, 이 주소는 각 제어기의 등급을 그대로 따릅니다
 - 판정이 애매한 벤더 코드는 **보수적으로 `2`** 로 분류합니다. 정지를 경고로 낮춰 부르는 쪽이 그 반대보다 위험하기 때문입니다. Fanuc 제어기가 SDK 에 없는 코드를 내보내도 `2` 로 분류합니다. Siemens 는 서버가 이벤트마다 주는 심각도를 씁니다. 오류(`1000`)만 `2` 이고 벤더가 **경고(`500`)라 답한 것은 `1`** 입니다. `alarmList` 의 `severity` 와 **같은 기준**입니다.
 - 알람 **목록·번호·메시지**가 필요하면 `alarmList`, **개수**만 필요하면 `alarmCount` 를 쓰세요. 이 주소는 고빈도 폴링용 요약입니다. **목록보다 가벼운지는 기종마다 다릅니다.** Fanuc 은 목록을 읽지 않고 상태 정보로 판정합니다 (오퍼레이터 메시지 존재 확인 때문에 왕복이 하나 더 붙지만, 다른 상태 주소와 함께 물으면 그 하나만 늘어납니다). Mitsubishi 는 이 주소만 따로 물으면 종류별 존재만 확인해 알람이 없는 평상시 왕복 1회이고, `alarmList`·`alarmCount`·`emergencyStatus` 와 함께 물으면 목록 전체를 읽습니다. Siemens 는 세 주소가 같은 스냅샷에서 나오므로 `alarmList` 와 비용이 같습니다. 읽을 때마다 OPC-UA 서버에 걸린 알람 전체를 다시 요청하므로(`ConditionRefresh`, 같은 때 온 알람 읽기는 그 한 번을 나눠 받습니다) Siemens 에서는 1초 이상의 간격으로 읽기를 권장합니다. 더 짧게 읽어도 동작하지만 서버가 새로 고침을 그만큼 자주 합니다. 알람 읽기의 응답이 1초 가까이 걸리는 회선이면 간격을 더 넉넉히 두세요 (840D sl 벤치에서 `alarmList`·`alarmCount` 와 함께 1초마다 8시간 읽었을 때 서버의 세션·구독 수는 늘지 않았습니다).
 - ⚠️ **`alarmStatus` 가 `0` 이 아닌데 `alarmCount` 가 `0` 일 수 있습니다.** Fanuc 은 요약이 조작반 **상태표시줄**까지 보는 반면 목록은 알람·메시지만 담아, 요약에만 값이 있는 상태가 존재합니다 (배터리 저하·전원 경고·절연 저하 계열). 반대 방향(`alarmStatus` 가 `0` 인데 목록에 항목이 있음)은 없습니다.
-- **Siemens 는 `channel` 값을 쓰지 않습니다** (`alarmList`/`alarmCount` 와 같은 방침). 셋 다 NCK 전역 스냅샷에서 나오므로 한 번의 요청으로 함께 답하며, 서로 어긋나지 않습니다. 채널별로 나눌 수 없는 이유는 알람 이벤트에 채널 정보가 없기 때문입니다 (OPC-UA 매뉴얼이 정하는 알람 발생 영역은 `HMI`/`NCK`/`PLC` 셋입니다). 어느 기종이든 `channel` 값은 범위 검증됩니다.
+- **Siemens 는 `channel` 값을 쓰지 않습니다** (`alarmList`/`alarmCount` 와 같습니다). 셋 다 NCK 전역 스냅샷에서 나오므로 한 번의 요청으로 함께 답하며, 서로 어긋나지 않습니다. 채널별로 나눌 수 없는 이유는 알람 이벤트에 채널 정보가 없기 때문입니다 (OPC-UA 매뉴얼이 정하는 알람 발생 영역은 `HMI`/`NCK`/`PLC` 셋입니다). 어느 기종이든 `channel` 값은 범위 검증됩니다.
 - **Siemens 는 기계 제작사의 PLC 알람도 함께 봅니다** (유압·윤활·도어 인터록 등). 종전에는 NCK 알람만 보는 노드를 읽어 그런 알람이 떠 있어도 `0`(정상)이 나왔습니다.
 - **Siemens 는 제어기를 켠 직후에 알람이 늦게 도착할 수 있습니다** (`alarmList` 와 같은 스냅샷). 알람 구독을 만든 뒤(새 연결이나 재연결)의 첫 읽기에서 알람이 없으면 늦게 오는 알람을 최대 1초 기다렸다가 답하므로(요청의 `timeout` 에서 남은 시간 안에서만 기다립니다) 그 읽기는 그만큼 늦어지고, 그보다 늦게 온 알람은 다음 읽기에 반영됩니다. 840D sl 에서 켠 직후의 비상정지 감지에는 `emergencyStatus` 를 쓰세요 (그 기종에서는 PLC 신호를 읽습니다). 828D 등 다른 Siemens 의 `emergencyStatus` 는 같은 알람 스냅샷을 읽습니다.
 
@@ -330,7 +330,7 @@ codes: [{"value": 0, "name": "No alarm"}, {"value": 1, "name": "Warning"}, {"val
 ## /machine/channel/alarmCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -339,7 +339,7 @@ write: []
 활성 알람/메시지 **개수**입니다 (= `alarmList` 항목 수, severity 불문). 반환 `int`. 대시보드 배지처럼 개수만 필요할 때 쓰세요.
 
 - **비용 주의 (Fanuc)**: 목록을 받아 세므로 내부적으로 `alarmList` 와 **같은 비용**입니다. 저비용 존재 판정만 필요하면 `alarmStatus` 를 쓰세요
-- **비용 주의 (Siemens)**: 개수를 `alarmList` 와 **같은 이벤트 스냅샷**에서 세므로 같은 비용이며, `alarmStatus` 도 같은 스냅샷에서 나오므로 더 싸지 않습니다. NCK 전역 개수라 `channel` 값은 무시됩니다 (`alarmList` 와 동일 방침). 읽을 때마다 OPC-UA 서버에 걸린 알람 전체를 다시 요청하므로(`ConditionRefresh`, 같은 때 온 알람 읽기는 그 한 번을 나눠 받습니다) 1초 이상의 간격으로 읽기를 권장합니다. 더 짧게 읽어도 동작하지만 서버가 새로 고침을 그만큼 자주 합니다. 알람 읽기의 응답이 1초 가까이 걸리는 회선이면 간격을 더 넉넉히 두세요 (840D sl 벤치에서 `alarmList`·`alarmStatus` 와 함께 1초마다 8시간 읽었을 때 서버의 세션·구독 수는 늘지 않았습니다)
+- **비용 주의 (Siemens)**: 개수를 `alarmList` 와 **같은 이벤트 스냅샷**에서 세므로 같은 비용이며, `alarmStatus` 도 같은 스냅샷에서 나오므로 더 싸지 않습니다. NCK 전역 개수라 장비에 있는 채널이면 어느 `channel` 값이든 같은 개수입니다 (`alarmList` 와 같습니다). 읽을 때마다 OPC-UA 서버에 걸린 알람 전체를 다시 요청하므로(`ConditionRefresh`, 같은 때 온 알람 읽기는 그 한 번을 나눠 받습니다) 1초 이상의 간격으로 읽기를 권장합니다. 더 짧게 읽어도 동작하지만 서버가 새로 고침을 그만큼 자주 합니다. 알람 읽기의 응답이 1초 가까이 걸리는 회선이면 간격을 더 넉넉히 두세요 (840D sl 벤치에서 `alarmList`·`alarmStatus` 와 함께 1초마다 8시간 읽었을 때 서버의 세션·구독 수는 늘지 않았습니다)
 - **비용 주의 (Mitsubishi)**: Fanuc 과 같습니다. 목록을 받아 세므로 `alarmList` 와 같은 비용입니다
 - **Siemens 는 제어기를 켠 직후에 알람이 늦게 도착할 수 있습니다** (`alarmList` 와 같은 스냅샷). 알람 구독을 만든 뒤(새 연결이나 재연결)의 첫 읽기에서 알람이 없으면 늦게 오는 알람을 최대 1초 기다렸다가 답하므로(요청의 `timeout` 에서 남은 시간 안에서만 기다립니다) 그 읽기는 그만큼 늦어지고, 그보다 늦게 온 알람은 다음 읽기에 셉니다. 840D sl 에서 켠 직후의 비상정지 감지에는 `emergencyStatus` 를 쓰세요 (그 기종에서는 PLC 신호를 읽습니다). 828D 등 다른 Siemens 의 `emergencyStatus` 는 같은 알람 스냅샷을 읽습니다
 
@@ -348,16 +348,16 @@ write: []
 ## /machine/channel/alarmList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
 field_codes: {"severity": [{"value": "alarm", "name": "Alarm"}, {"value": "warning", "name": "Warning"}]}
 ```
 
-채널의 **활성 알람 + 오퍼레이터/매크로 메시지** 목록입니다. 반환 타입 `objectArray`, 없으면 빈 배열 `[]`. Siemens 는 알람이 NCK 전역이라 `channel` 값은 무시됩니다.
+채널의 **활성 알람 + 오퍼레이터/매크로 메시지** 목록입니다. 반환 타입 `objectArray`, 없으면 빈 배열 `[]`. Siemens 는 알람이 NCK 전역이라 장비에 있는 채널이면 어느 `channel` 값이든 답이 같습니다 (`channel` 값의 검사는 다른 채널 주소와 같습니다).
 
-**Siemens 에서 이 목록에 나오는 것은 제어기의 알람과 기계 PLC 의 메시지(`700000` 번대)입니다.** 파트 프로그램의 `MSG()` 문구는 알람이 아니라서 나오지 않습니다 (Fanuc 의 매크로 메시지 `#3006` 과 다른 점, 840D sl 벤치에서 확인). PLC 메시지는 `warning` 으로 나오며(840D sl 벤치에서는 이송 오버라이드 `0`, `M0` 정지 때 떴습니다), 어떤 메시지를 띄우는지는 그 기계의 PLC 프로그램이 정합니다.
+**Siemens 에서 이 목록에 나오는 것은 제어기의 알람과 기계 PLC 의 메시지(`700000` 번대)입니다.** 파트 프로그램의 `MSG()` 문구는 알람이 아니라서 나오지 않습니다 (Fanuc 의 매크로 메시지 `#3006` 과 다른 점, 840D sl 벤치에서 확인). PLC 메시지의 등급도 서버가 그 항목에 실은 심각도를 따릅니다 (840D sl 벤치에서 본 두 메시지, 곧 이송 오버라이드 `0` 과 `M0` 정지 때의 것은 `warning` 이었습니다). 어떤 메시지를 띄우는지는 그 기계의 PLC 프로그램이 정합니다.
 
 **Siemens 는 제어기를 켠 직후에 알람이 늦게 도착할 수 있습니다.** 840D sl 벤치를 비상정지를 건 채 재부팅하고 OPC-UA 포트가 열리고 10초가 안 되어 처음 읽었을 때, 알람 두 건이 목록이 끝났다는 표시보다 늦게 왔습니다 (17초 뒤부터는 처음부터 목록에 담겼습니다). 그래서 알람 구독을 만든 뒤(새 연결이나 재연결)의 첫 읽기에서 목록이 비어 있으면 디메시가 늦게 오는 알람을 최대 1초 기다렸다가 답합니다 (요청의 `timeout` 에서 남은 시간 안에서만 기다립니다). 그 읽기는 그만큼 늦어지고, 그보다 늦게 온 알람은 다음 읽기에 담깁니다. 840D sl 에서 켠 직후의 비상정지 감지에는 `emergencyStatus` 를 쓰세요 (그 기종에서는 알람이 아니라 PLC 신호를 읽습니다). 828D 등 다른 Siemens 의 `emergencyStatus` 는 이 목록과 같은 알람 스냅샷을 읽습니다.
 
@@ -370,7 +370,7 @@ field_codes: {"severity": [{"value": "alarm", "name": "Alarm"}, {"value": "warni
 - **code**: **조작반이 보여주는 식별자 그대로의 문자열**입니다. Fanuc 은 알람 타입 약어 + 4자리 번호(`"OT0501"`·`"PS0010"`, 오퍼레이터/매크로 메시지는 메시지 번호 `"2000"`), Siemens 는 알람 번호(`"4230"`·`"700015"`. 번호 범위가 출처를 말합니다: `0`~`9999` 일반, `10000`~`19999` 채널, `20000`~`29999` 축·스핀들, `60000`~`69999` 사이클, `100000`~`199999` HMI, `200000`~`299999` 드라이브(SINAMICS), `300000`~`399999` 드라이브·I/O, `400000`~`899999` PLC, 그중 `500000`~`899999` 는 기계 제작사가 정의. 진단 매뉴얼), Mitsubishi 는 구분 + 상세(`"M01 0101"`·`"S01 0051"`·`"EMG EXIN"`). 문자가 섞이고 앞자리 0 이 의미를 가지므로 **숫자로 변환하지 말고 문자열 그대로** 매뉴얼에서 찾으세요. 식별자를 못 얻으면 `null` 이 아니라 `""` 입니다 (Fanuc·Mitsubishi 는 실제로는 항상 채워집니다. Siemens 는 서버가 문구 없이 보낸 알람에서(아래 message), Heidenhain 은 번호가 없는 항목에서 `""` 입니다). 1.2.0 에서 정수 `number` 를 대체했습니다
 - **message**: 표시 텍스트. Siemens 는 디메시가 영어 문구를 요청하므로 조작반 언어와 무관하게 영어입니다 (840D sl 벤치의 조작반을 독일어로 바꿨을 때도 `Emergency stop` 처럼 영어였습니다. 영어 문구가 없는 장비는 확인하지 못했습니다). 서버가 문구 없이 보낸 알람도 버리지 않고 `code`·`message` 를 `""` 로 담으며 `alarmCount`·`alarmStatus` 에도 셉니다 (Siemens 는 번호를 문구에서 읽습니다). Heidenhain 은 제어기의 표시 언어로 옵니다 (아래)
 - **category**: Fanuc: 알람은 원인 계열 (`Servo`, `Overheat`, `Spindle`, `PLC` 등: 미정의 타입은 숫자 문자열), 메시지는 출처 (`Operator message` = PMC/외부입력, `Macro message` = 파트프로그램 #3006). Siemens: 서버가 이벤트에 싣는 출처 이름(`SourceName`) 그대로 (예: `NCU`: 비어 있으면 `Alarm`). Mitsubishi: 조작반에 뜨는 알람 구분 (`EMG`, `S01`, `M01` 등)
-- **severity**: **제어기가 그 항목에 매긴 등급**입니다. `"alarm"` = 제어기가 알람으로 표시한 것(조작반의 빨강) / `"warning"` = 경고·안내로 표시한 것. 가공이 멈췄는지를 뜻하지는 않습니다. Fanuc: 알람 목록의 알람은 백그라운드 편집 알람(`BG`)을 포함해 전부 alarm 이고 (조작반이 빨간 알람으로 표시합니다. `BG` 알람이 떠 있어도 자동운전은 시작될 수 있습니다), 오퍼레이터/매크로 메시지는 전부 warning. Siemens: 서버의 심각도(1~1000)를 500 경계로 번역. Mitsubishi: 제어기가 빨강으로 칠하는 것(NC 알람·PLC 알람)은 alarm, 노랑(NC 경고·스톱 코드·오퍼레이터 메시지)은 warning 이며 `alarmStatus` 와 같은 기준입니다. NC 알람 줄의 경고 여부는 EZSocket `FCSB1224W100-A9` 이상에서는 제어기의 판정(`GetAlarm3`)을 따르고, 그보다 앞선 판에서는 카테고리 코드로 가립니다 (`M00`/`M01`/`M50`/`S52`/`S53`/`V5x` 가 경고). "지금 가공이 멈췄는가"는 이 필드가 아니라 `executionStatus` 로 판단하되, **알람 중에는 그 값도 기종에 따라 `3`(Run)일 수 있습니다** (그 주소 설명 참조). warning 인데 정지 상태면 매크로 `#3006` 등 오퍼레이터 개입 대기입니다
+- **severity**: **제어기가 그 항목에 매긴 등급**입니다. `"alarm"` = 제어기가 알람으로 표시한 것(조작반의 빨강) / `"warning"` = 경고·안내로 표시한 것. 가공이 멈췄는지를 뜻하지는 않습니다. Fanuc: 알람 목록의 알람은 백그라운드 편집 알람(`BG`)을 포함해 전부 alarm 이고 (조작반이 빨간 알람으로 표시합니다. `BG` 알람이 떠 있어도 자동운전은 시작될 수 있습니다), 오퍼레이터/매크로 메시지는 전부 warning. Siemens: 서버의 심각도(1~1000)를 500 경계로 번역. Mitsubishi: 제어기가 빨강으로 칠하는 것(NC 알람·PLC 알람)은 alarm, 노랑(NC 경고·스톱 코드·오퍼레이터 메시지)은 warning 이며 `alarmStatus` 와 같은 기준입니다. NC 알람 줄의 경고 여부는 EZSocket `FCSB1224W100-A9` 이상에서는 제어기의 판정(`GetAlarm3`)을 따르고, 그보다 앞선 버전에서는 카테고리 코드로 가립니다 (`M00`/`M01`/`M50`/`S52`/`S53`/`V5x` 가 경고). "지금 가공이 멈췄는가"는 이 필드가 아니라 `executionStatus` 로 판단하되, **알람 중에는 그 값도 기종에 따라 `3`(Run)일 수 있습니다** (그 주소 설명 참조). warning 인데 정지 상태면 매크로 `#3006` 등 오퍼레이터 개입 대기입니다
 - Fanuc 은 한 번에 활성 **알람 최대 100건**(디메시가 잡은 읽기 크기), 오퍼레이터/매크로 **메시지 최대 17건**(FOCAS2 스펙이 전체 읽기에 정한 개수: 오퍼레이터 메시지 16 + 매크로 메시지 1)까지 실어 옵니다. Mitsubishi 는 알람 종류별로 **10건씩**이라 합계 **최대 40건**입니다 (벤더 API 상한). 상한은 종류마다 따로 걸리므로(Fanuc 은 알람과 메시지를 따로 읽고, Mitsubishi 는 종류마다 10건), 넘칠 때는 넘친 종류 안에서만 잘립니다.
 - **raisedAt**: 발생 시각. **`Z` 로 끝나는 UTC** 입니다 (`"2026-07-29T11:11:03Z"`). Siemens 는 실제 시각이고, 시각이 없는 항목(조작반에 `---` 로 보이는 것)은 `null` 입니다 (840D sl 벤치: 비상정지를 건 채 재부팅하면 생깁니다). Heidenhain 도 실제 시각입니다 (아래 참조). Fanuc·Mitsubishi 는 항상 `null` (활성 알람에 시각 정보가 없음)
   - 장비 화면(HMI)이 보여주는 시각과 **숫자가 다릅니다.** HMI 는 장비 시간대로 표시하고 이 값은 UTC 입니다. 같은 순간을 다르게 표기한 것이며, 변환은 장비의 시간대를 아는 쪽(호스트 앱)이 합니다. OPC-UA 이벤트에는 시간대 오프셋 필드가 있지만, 840D sl 벤치에서는 비어 있었습니다
@@ -381,7 +381,7 @@ field_codes: {"severity": [{"value": "alarm", "name": "Alarm"}, {"value": "warni
 ## /machine/channel/singleBlockOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -396,7 +396,7 @@ Heidenhain 은 스위치 신호가 아니라 실행 모드(`GetExecutionMode`)�
 ## /machine/channel/dryRunOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -407,7 +407,7 @@ write: []
 ## /machine/channel/optionalStopOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -422,7 +422,7 @@ write: []
 ## /machine/channel/blockSkipOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -435,7 +435,7 @@ write: []
 ## /machine/channel/machineLockOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -448,7 +448,7 @@ write: []
 ## /machine/channel/rapidOverride
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -465,7 +465,7 @@ Heidenhain 은 `GetOverrideInfo` 가 주는 급속이송 오버라이드(정수 
 ## /machine/channel/feedOverride
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -480,7 +480,7 @@ Heidenhain 은 `GetOverrideInfo` 가 주는 이송 오버라이드(정수 퍼센
 ## /machine/channel/feedCommanded
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -488,14 +488,14 @@ write: []
 
 지령 이송속도 (F 지령값)입니다. 반환 `float`. Fanuc 은 모달 F, Siemens 는 `cmdFeedRateIpo`, Mitsubishi 는 `F command feed speed`(FA)입니다.
 
-단위는 기계 설정을 따릅니다 (분당 이송이면 mm/min 또는 inch/min). Fanuc 은 프로그램의 F 를 그대로 내므로 회전당 이송(`G95`·`G99`)에서는 회전당 값입니다 (이송 방식은 `/machine/channel/gModalCategory/gModal?gModalCategory=5` 로 확인하세요). Siemens 는 `unit` 을 붙입니다: 제어기가 알려 주는 보간 이송의 단위(`feedRateIpoUnit`)대로 `mm/min`·`mm/rev`·`inch/min`·`inch/rev` 입니다 (Siemens NC 변수 목록 05/2017. 회전당 이송의 값은 확인하지 못했습니다). Mitsubishi 의 회전당 이송에서 이 값의 단위는 확인하지 못했습니다. mm 인지 inch 인지는 `/machine/channel/gModalCategory/gModal?gModalCategory=4` 로 확인하세요. `G21`/`G71`/`G710` 이면 metric, `G20`/`G70`/`G700` 이면 inch. Siemens 의 `G70`/`G71` 은 좌표값만 바꾸고 이송·공구 오프셋·워크 오프셋은 기본 시스템(`MD10240`) 단위를 유지하며, `G700`/`G710` 은 그것들까지 바꿉니다 (프로그래밍 매뉴얼). Siemens 밖의 기종은 `unit` 필드를 붙이지 않습니다 (기계마다 달라 고정할 수 없음).
+단위는 기계 설정을 따릅니다 (분당 이송이면 mm/min 또는 inch/min). Fanuc 은 프로그램의 F 를 그대로 내므로 회전당 이송(`G95`·`G99`)에서는 회전당 값입니다 (이송 방식은 `/machine/channel/gModalCategory/gModal?gModalCategory=5` 로 확인하세요). Siemens 는 `unit` 을 붙입니다: 제어기가 알려 주는 보간 이송의 단위(`feedRateIpoUnit`)대로 `mm/min`·`mm/rev`·`inch/min`·`inch/rev` 입니다 (Siemens NC 변수 목록 05/2017. 회전당 이송의 값은 확인하지 못했습니다). 그 단위를 읽지 못하면 `unit` 없이 값만 나옵니다. Mitsubishi 의 회전당 이송에서 이 값의 단위는 확인하지 못했습니다. mm 인지 inch 인지는 `/machine/channel/gModalCategory/gModal?gModalCategory=4` 로 확인하세요. `G21`/`G71`/`G710` 이면 metric, `G20`/`G70`/`G700` 이면 inch. Siemens 의 `G70`/`G71` 은 좌표값만 바꾸고 이송·공구 오프셋·워크 오프셋은 기본 시스템(`MD10240`) 단위를 유지하며, `G700`/`G710` 은 그것들까지 바꿉니다 (프로그래밍 매뉴얼). Siemens 밖의 기종은 `unit` 필드를 붙이지 않습니다 (기계마다 달라 고정할 수 없음).
 
 **Heidenhain** 은 Heidenhain 이 제어기에 둔 PLC API 정의에서 "프로그램한 분당 이송" 인 값을 PLC 데이터로 읽습니다. 마지막에 지령한 F 라 급속이송(FMAX) 블록에서도 그대로이고, 저희 테스트 환경(TNC7 프로그래밍 스테이션)에서 프로그램의 F 와 같았습니다 (mm/min). 조작반의 측정 단위를 inch 로 바꾸고 인치 프로그램에서 `F100`(10 inch/min)을 지령해도 mm/min 으로 왔습니다 (`254`). 인치 프로그램의 F 는 0.1 inch/min 단위입니다 (TNC7 사용 설명서 'Cutting data'). 회전당 이송(`FU`. 같은 설명서는 스핀들 1회전에 가는 mm 이고 주로 선삭에 쓴다고 적습니다)을 지령하면 지령 회전수로 환산한 분당 값입니다: 테스트 환경에서 `S1000` 에 `FU0.3` 이 `300` 이었고, 스핀들 오버라이드를 50% 로 낮춰 실제 회전수가 500 일 때도 `300` 이었습니다. 음수가 오면 뜻을 몰라 상태 `-17` 입니다. PLC 데이터라 연결 설정에 `access_password` 가 있어야 하며, 없거나 제어기가 거절하면 상태 `-20` 입니다. 디메시가 아는 심볼 이름을 그 장비에서 찾지 못해도 상태 `-20` 입니다. 심볼 이름은 장비의 PLC 프로그램마다 다를 수 있으니, 그 장비에서 이 값을 담은 심볼 이름을 알면 `/machine/plcAddress/plcType/plcValue` 로 읽으세요.
 
 ## /machine/channel/feedActual
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -507,14 +507,14 @@ write: []
 
 Fanuc 은 `actf`, Siemens 는 `actFeedRateIpo` 입니다. Mitsubishi 는 벤더가 실효 이송을 **자동 운전용과 수동 조작용으로 나눠** 주므로 둘을 함께 읽어 냅니다. 조그·핸들로 움직이는 중의 값은 수동 조작용 값에서 오는데, 그 상황의 값은 저희가 확인하지 못했습니다.
 
-단위는 기계 설정을 따릅니다 (mm/min 또는 inch/min). **Fanuc 은 `unit` 을 붙입니다** (`mm/min`·`inch/min`). 값은 늘 분당 실제 이송입니다. 조작반의 F 표시는 파라미터 `3107#3`·`3191#5` 에 따라 회전당(`MM/REV`)이 되기도 하는데 (파라미터 설명서), 그때도 디메시 값은 분당이고 `unit` 이 그것을 알려 줍니다 (31i 벤치와 테스트 환경의 0i-F 선반에서 확인: 조작반 `0.10 MM/REV`, 디메시 `50.0` `mm/min`). 회전당 값이 필요하면 `/machine/channel/spindle/spindleSpeedActual` 로 나누되, 두 값은 서로 다른 순간에 읽힙니다. 연결할 때 제어기가 알려 준 단위이며, 그 단위를 알려 주는 함수(`cnc_rdspeed`)가 없는 옛 계열(FOCAS2 설명서의 지원 표로 Series 16/18/21·0i-A·15·15i 선반)에서는 `unit` 없이 제어기가 준 값 그대로입니다. **Fanuc 은 단위와 소수점 자릿수를 연결할 때 정하므로, `G20`/`G21` 처럼 단위 설정을 바꾸면 다시 연결하세요** (SDK 는 `deemesh_disconnect` 뒤 `deemesh_connect`, 허브는 `POST /admin/reload`). 다시 연결하기 전에는 옛 자릿수로 나와 10배 틀릴 수 있습니다. **Siemens 도 `unit` 을 붙입니다**: 제어기가 알려 주는 보간 이송의 단위(`feedRateIpoUnit`)대로 `mm/min`·`mm/rev`·`inch/min`·`inch/rev` 입니다 (Siemens NC 변수 목록 05/2017). 840D sl 벤치의 유휴 상태에서 `mm/min` 이었고, 회전당 이송(`G95`)에서 무엇이 오는지는 확인하지 못했습니다. 그 밖의 기종은 `unit` 을 붙이지 않습니다 (기계마다 달라 고정할 수 없음). `unit` 이 없으면 `/machine/channel/gModalCategory/gModal?gModalCategory=4` 로 확인하세요. `G21`/`G71`/`G710` 이면 metric, `G20`/`G70`/`G700` 이면 inch. Siemens 의 `G70`/`G71` 은 좌표값만 바꾸고 이송·공구 오프셋·워크 오프셋은 기본 시스템(`MD10240`) 단위를 유지하며, `G700`/`G710` 은 그것들까지 바꿉니다 (프로그래밍 매뉴얼).
+단위는 기계 설정을 따릅니다 (mm/min 또는 inch/min). **Fanuc 은 `unit` 을 붙입니다** (`mm/min`·`inch/min`). 값은 늘 분당 실제 이송입니다. 조작반의 F 표시는 파라미터 `3107#3`·`3191#5` 에 따라 회전당(`MM/REV`)이 되기도 하는데 (파라미터 설명서), 그때도 디메시 값은 분당이고 `unit` 이 그것을 알려 줍니다 (31i 벤치와 테스트 환경의 0i-F 선반에서 확인: 조작반 `0.10 MM/REV`, 디메시 `50.0` `mm/min`). 회전당 값이 필요하면 `/machine/channel/spindle/spindleSpeedActual` 로 나누되, 두 값은 서로 다른 순간에 읽힙니다. 연결할 때 제어기가 알려 준 단위이며, 그 단위를 알려 주는 함수(`cnc_rdspeed`)가 없는 옛 계열(FOCAS2 설명서의 지원 표로 Series 16/18/21·0i-A·15·15i 선반)에서는 `unit` 없이 제어기가 준 값 그대로입니다. **Fanuc 은 단위와 소수점 자릿수를 연결할 때 정하므로, `G20`/`G21` 처럼 단위 설정을 바꾸면 다시 연결하세요** (SDK 는 `deemesh_disconnect` 뒤 `deemesh_connect`, 허브는 `POST /admin/reload`). 다시 연결하기 전에는 옛 자릿수로 나와 10배 틀릴 수 있습니다. **Siemens 도 `unit` 을 붙입니다**: 제어기가 알려 주는 보간 이송의 단위(`feedRateIpoUnit`)대로 `mm/min`·`mm/rev`·`inch/min`·`inch/rev` 입니다 (Siemens NC 변수 목록 05/2017). 그 단위를 읽지 못하면 `unit` 없이 값만 나옵니다. 840D sl 벤치의 유휴 상태에서 `mm/min` 이었고, 회전당 이송(`G95`)에서 무엇이 오는지는 확인하지 못했습니다. 그 밖의 기종은 `unit` 을 붙이지 않습니다 (기계마다 달라 고정할 수 없음). `unit` 이 없으면 `/machine/channel/gModalCategory/gModal?gModalCategory=4` 로 확인하세요. `G21`/`G71`/`G710` 이면 metric, `G20`/`G70`/`G700` 이면 inch. Siemens 의 `G70`/`G71` 은 좌표값만 바꾸고 이송·공구 오프셋·워크 오프셋은 기본 시스템(`MD10240`) 단위를 유지하며, `G700`/`G710` 은 그것들까지 바꿉니다 (프로그래밍 매뉴얼).
 
 **Heidenhain** 은 Heidenhain 이 제어기에 둔 PLC API 정의에서 "현재 윤곽 이송" 인 값을 PLC 데이터로 읽습니다. 조작반 상태 줄의 F 와 같았습니다 (저희 테스트 환경 TNC7 프로그래밍 스테이션에서 오버라이드 90%·1% 일 때 270·3 mm/min). 조작반의 측정 단위를 inch 로 바꿔도 mm/min 으로 왔습니다 (조작반의 F 가 `10.6` inch/min 일 때 `270`). 회전당 이송(`S1000` 에 `FU0.3`)을 지령해도 분당으로 왔고 조작반의 F 와 같았습니다 (이송 오버라이드 90% 에서 `270`). TNC7 사용 설명서('Positions workspace')도 그 화면의 F 는 어느 단위로 프로그램하든 분당으로 바꿔 보인다고 적습니다. PLC 데이터라 연결 설정에 `access_password` 가 있어야 하며, 없거나 제어기가 거절하면 상태 `-20` 입니다. 디메시가 아는 심볼 이름을 그 장비에서 찾지 못해도 상태 `-20` 입니다. 심볼 이름은 장비의 PLC 프로그램마다 다를 수 있으니, 그 장비에서 이 값을 담은 심볼 이름을 알면 `/machine/plcAddress/plcType/plcValue` 로 읽으세요.
 
 ## /machine/channel/axisCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -526,12 +526,12 @@ write: []
 
 **경로마다 다릅니다.** 다경로 장비에서 채널별로 축 구성이 다르며, 축이 하나도 없는 경로는 `0` 입니다. 그 채널의 축 주소들은 기종과 관계없이 상태 `-18` 로 답합니다. Siemens·Heidenhain 에서 연결할 때 그 채널의 축 구성을 읽지 못했으면 값을 지어내지 않고 상태 `-17` 로 답하며, 다시 연결하면 다시 읽습니다.
 
-**Heidenhain** 은 연결 때 `GetChannelInfo` 가 준 채널의 축 목록에서 종류가 스핀들이 아닌 축(주축·보조축의 직선축과 회전축)을 셉니다. HEIDENHAIN DNC 레퍼런스는 이 목록의 축 이름과 종류가 운전 중에 바뀔 수 있다고 밝힙니다. 디메시는 연결 때 읽은 목록을 쓰므로 그 뒤의 변화는 다시 연결할 때 반영됩니다. 테스트 환경에서는 선삭 모드 동안 회전축이 선삭 스핀들로 쓰여 이 목록에서 빠졌습니다 (밀링 모드로 연결하면 `X Y Z A C`, 선삭 모드로 연결하면 `X Y Z A`). 모드를 바꿀 때 무엇이 바뀌는지는 기계 제작사가 정합니다 (TNC7 사용 설명서 'Switching the operating mode with FUNCTION MODE': 모드를 바꾸면 기계 제작사의 매크로가 돌고 그가 정한 기구 모델이 걸립니다). 축 목록은 밀링 모드에서 연결해 읽기를 권하고, 모드를 바꾼 뒤 목록을 새로 하려면 다시 연결하세요.
+**Heidenhain** 은 연결 때 `GetChannelInfo` 가 준 채널의 축 목록에서 종류가 스핀들이 아닌 축(주축·보조축의 직선축과 회전축)을 셉니다. HEIDENHAIN DNC 레퍼런스는 이 목록의 축 이름과 종류가 운전 중에 바뀔 수 있다고 밝힙니다. 디메시는 연결 때 읽은 목록을 쓰므로 그 뒤의 변화는 다시 연결할 때 반영됩니다. 테스트 환경에서는 선삭 모드 동안 회전축이 선삭 스핀들로 쓰여 이 목록에서 빠졌습니다 (밀링 모드로 연결하면 `X Y Z A C`, 선삭 모드로 연결하면 `X Y Z A`). 모드를 바꿀 때 무엇이 바뀌는지는 기계 제작사가 정합니다 (TNC7 사용 설명서 'Switching the operating mode with FUNCTION MODE': 모드를 바꾸면 기계 제작사의 매크로가 실행되고 그가 정한 기구 모델이 걸립니다). 축 목록은 밀링 모드에서 연결해 읽기를 권하고, 모드를 바꾼 뒤 목록을 새로 하려면 다시 연결하세요.
 
 ## /machine/channel/axis/axisName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -541,7 +541,7 @@ write: []
 
 **여기 나오는 이름을 `axis` 필터에 그대로 쓸 수 있습니다** (`axis=Z`, `axis=X,Z`). 대소문자는 가리지 않으며, 그 채널에 없는 이름은 상태 `-18` 입니다. 이름은 채널 안에서만 뜻이 있어 채널마다 따로 봅니다.
 
-출처는 Fanuc 파라미터 `1020`(확장 축 이름이면 `1025`·`1026` 을 이은 것, 연결 때 캐시), Siemens `/Channel/GeometricAxis/name`, Mitsubishi 축 파라미터 `#1013` 이고, Heidenhain 은 연결 때 `GetChannelInfo` 가 준 채널의 축 목록에 실린 이름(프로그래밍에 쓰는 축 이름)입니다. Heidenhain 의 `axis` 번호는 그 목록에서 스핀들을 뺀 순서입니다. HEIDENHAIN DNC 레퍼런스는 이 이름이 운전 중에 바뀔 수 있다고 밝힙니다. 디메시는 연결 때 읽은 이름을 쓰므로(`axis` 필터에 쓴 이름을 번호로 옮길 때도 같습니다) 그 뒤의 변화는 다시 연결할 때 반영됩니다. 테스트 환경에서는 선삭 모드 동안 회전축이 선삭 스핀들로 쓰여 이 목록에서 빠졌습니다 (밀링 모드로 연결하면 `X Y Z A C`, 선삭 모드로 연결하면 `X Y Z A`). 모드를 바꿀 때 무엇이 바뀌는지는 기계 제작사가 정합니다 (TNC7 사용 설명서 'Switching the operating mode with FUNCTION MODE': 모드를 바꾸면 기계 제작사의 매크로가 돌고 그가 정한 기구 모델이 걸립니다). 조작반 위치 창의 축 개수와 순서는 기계 설정이 정하므로(설명서 'Positions workspace') `axis` 번호가 그 줄 순서와 다를 수 있습니다. 이름으로 확인하세요. 축 목록은 밀링 모드에서 연결해 읽기를 권하고, 모드를 바꾼 뒤 목록을 새로 하려면 다시 연결하세요.
+출처는 Fanuc 파라미터 `1020`(확장 축 이름이면 `1025`·`1026` 을 이은 것, 연결 때 캐시), Siemens `/Channel/GeometricAxis/name`, Mitsubishi 축 파라미터 `#1013` 이고, Heidenhain 은 연결 때 `GetChannelInfo` 가 준 채널의 축 목록에 실린 이름(프로그래밍에 쓰는 축 이름)입니다. Heidenhain 의 `axis` 번호는 그 목록에서 스핀들을 뺀 순서입니다. HEIDENHAIN DNC 레퍼런스는 이 이름이 운전 중에 바뀔 수 있다고 밝힙니다. 디메시는 연결 때 읽은 이름을 쓰므로(`axis` 필터에 쓴 이름을 번호로 옮길 때도 같습니다) 그 뒤의 변화는 다시 연결할 때 반영됩니다. 테스트 환경에서는 선삭 모드 동안 회전축이 선삭 스핀들로 쓰여 이 목록에서 빠졌습니다 (밀링 모드로 연결하면 `X Y Z A C`, 선삭 모드로 연결하면 `X Y Z A`). 모드를 바꿀 때 무엇이 바뀌는지는 기계 제작사가 정합니다 (TNC7 사용 설명서 'Switching the operating mode with FUNCTION MODE': 모드를 바꾸면 기계 제작사의 매크로가 실행되고 그가 정한 기구 모델이 걸립니다). 조작반 위치 창의 축 개수와 순서는 기계 설정이 정하므로(설명서 'Positions workspace') `axis` 번호가 그 줄 순서와 다를 수 있습니다. 이름으로 확인하세요. 축 목록은 밀링 모드에서 연결해 읽기를 권하고, 모드를 바꾼 뒤 목록을 새로 하려면 다시 연결하세요.
 
 **Fanuc** 은 프로그램 축 이름(파라미터 `1020`, 확장 축 이름 `1000#0` 이 켜져 있으면 `1025`·`1026` 을 이은 세 글자까지)을 냅니다 (Fanuc 파라미터 설명서 B-64490EN/05 §4.12). 조작반 화면에는 이 이름에 첨자가 붙을 수 있습니다. 파라미터 `3131` 이 정한 첨자이고, 다경로 장비에서 첨자를 정하지 않았으면 경로 번호가 저절로 붙습니다 (같은 설명서 §4.20. 그래서 2경로 장비의 화면은 `X1`·`X2` 입니다). 첨자는 이 값에 붙지 않으며, 화면에 보이는 이름은 `machineAxisName`·`relativeAxisName` 이 냅니다. **첨자가 붙은 이름도 `axis` 필터에 쓸 수 있습니다** (`axis=X1`). 병렬 운전·동기 제어·탠덤 제어의 축은 같은 경로에서 프로그램 축 이름이 같을 수 있고(같은 설명서 `3131`), 그 이름으로는 어느 축인지 정할 수 없어 `axis` 필터가 상태 `-18` 로 거절합니다. 그런 축은 번호나 첨자가 붙은 이름으로 부르세요. 선반의 G 코드 체계 A 에서 프로그램이 쓰는 `U`·`W` 는 X·Z 축의 증분 지령이라(같은 설명서 `1020`) 축 이름이 아닙니다.
 
@@ -550,7 +550,7 @@ write: []
 ## /machine/channel/axis/machineAxisName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -567,7 +567,7 @@ Mitsubishi·Heidenhain 에서는 상태 `-20` 입니다. 디메시가 이 주소
 ## /machine/channel/axis/relativeAxisName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -586,7 +586,7 @@ Siemens·Mitsubishi·Heidenhain 에서는 상태 `-20` 입니다. 디메시가 �
 ## /machine/channel/axis/machinePosition
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -609,7 +609,7 @@ write: []
 ## /machine/channel/axis/workPosition
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -619,7 +619,7 @@ write: []
 
 이 값은 **공구 선단** 기준이며 활성 영점이동·회전·배율·미러·공구 길이 보정이 **모두 적용된 결과**입니다. 장비가 계산한 최종 좌표라 `machinePosition` 에서 직접 구할 필요가 없습니다 (뺄셈으로는 맞지 않습니다).
 
-**표를 고친 값이 이 좌표에 반영되는 시점은 기종에 따라 다릅니다.** Siemens 는 워크오프셋과 공구 보정을 **활성화 시점에 확정**합니다. 워크오프셋은 G500·G54~G599 를 프로그래밍할 때 표(`$P_UIFR`)가 채널의 활성 프레임(`$P_IFRAME`)으로 복사되고(Basic Functions K2), 공구 오프셋 데이터의 변경은 다음에 T 또는 D 번호가 프로그래밍될 때 효력을 갖습니다(Programming Fundamentals. 즉시 반영은 `MD9440` 이 켜진 장비에서만이고, 매뉴얼이 충돌 위험을 경고하는 설정입니다). 그래서 운전 중 조작반에서 G54 나 공구 길이를 고쳐도 돌고 있는 프로그램의 이 값은 다음 활성화(또는 리셋 후 재시작)까지 그대로입니다 (840D sl 벤치에서 확인: G54 X 80.4→95.0, 공구 길이 100→105 모두 반영 없음). 좌표를 감시하는 앱은 "표를 바꿨는데 좌표가 안 움직인다" 를 이상으로 보지 마세요. Fanuc 은 공구 길이 보정의 반영 시점을 파라미터 `5001#6`(EVO: `0` 이면 다음 G43/H 블록, `1` 이면 다음 버퍼링 블록)이, 반경 보정은 `5001#4`(EVR)가 정하고, 워크오프셋 변경은 이 값에 즉시 반영됩니다 (시뮬레이터에서 확인). Mitsubishi 는 자동운전 중(싱글블록 정지 포함)에 고친 공구 보정량·워크좌표계 오프셋이 다음 블록 또는 몇 블록 뒤부터 유효합니다 (Instruction Manual). 다만 자동운전 중의 `workOffsetValue` 쓰기는 제어기가 거절해 상태 `-22` 입니다 (시뮬레이터에서 확인. 공구 보정용 파라미터 `#11017` 을 `1` 로 두어도 같았습니다). 공구 보정량 쓰기는 자동운전 중에도 받았습니다 (시뮬레이터에서 확인).
+**표를 고친 값이 이 좌표에 반영되는 시점은 기종에 따라 다릅니다.** Siemens 는 워크오프셋과 공구 보정을 **활성화 시점에 확정**합니다. 워크오프셋은 G500·G54~G599 를 프로그래밍할 때 표(`$P_UIFR`)가 채널의 활성 프레임(`$P_IFRAME`)으로 복사되고(Basic Functions K2), 공구 오프셋 데이터의 변경은 다음에 T 또는 D 번호가 프로그래밍될 때 효력을 갖습니다(Programming Fundamentals. 즉시 반영은 `MD9440` 이 켜진 장비에서만이고, 매뉴얼이 충돌 위험을 경고하는 설정입니다). 그래서 운전 중 조작반에서 G54 나 공구 길이를 고쳐도 실행 중인 프로그램의 이 값은 다음 활성화(또는 리셋 후 재시작)까지 그대로입니다 (840D sl 벤치에서 확인: G54 X 80.4→95.0, 공구 길이 100→105 모두 반영 없음). 좌표를 감시하는 앱은 "표를 바꿨는데 좌표가 안 움직인다" 를 이상으로 보지 마세요. Fanuc 은 공구 길이 보정의 반영 시점을 파라미터 `5001#6`(EVO: `0` 이면 다음 G43/H 블록, `1` 이면 다음 버퍼링 블록)이, 반경 보정은 `5001#4`(EVR)가 정하고, 워크오프셋 변경은 이 값에 즉시 반영됩니다 (시뮬레이터에서 확인). Mitsubishi 는 자동운전 중(싱글블록 정지 포함)에 고친 공구 보정량·워크좌표계 오프셋이 다음 블록 또는 몇 블록 뒤부터 유효합니다 (Instruction Manual). 다만 자동운전 중의 `workOffsetValue` 쓰기는 제어기가 거절해 상태 `-22` 입니다 (시뮬레이터에서 확인. 공구 보정용 파라미터 `#11017` 을 `1` 로 두어도 같았습니다). 공구 보정량 쓰기는 자동운전 중에도 받았습니다 (시뮬레이터에서 확인).
 
 단위는 기계 설정을 따릅니다 (mm 또는 inch, 회전축은 도). **Fanuc 은 `unit` 을 붙입니다** (`mm`·`inch`·`deg`). 연결할 때 제어기가 알려 준 단위이고, 그 단위를 알려 주는 함수(`cnc_rdposition`)가 없는 옛 계열(FOCAS2 설명서의 지원 표로 Series 16/18/21·0i-A·15·15i 선반)에서만 빠집니다. **Fanuc 은 단위와 소수점 자릿수를 연결할 때 정하므로, `G20`/`G21` 처럼 단위 설정을 바꾸면 다시 연결하세요** (SDK 는 `deemesh_disconnect` 뒤 `deemesh_connect`, 허브는 `POST /admin/reload`). 다시 연결하기 전에는 옛 자릿수로 나와 10배 틀릴 수 있습니다. 다른 기종은 `unit` 을 붙이지 않습니다 (기계마다 달라 고정할 수 없음). `unit` 이 없으면 `/machine/channel/gModalCategory/gModal?gModalCategory=4` 로 확인하세요. `G21`/`G71`/`G710` 이면 metric, `G20`/`G70`/`G700` 이면 inch. Siemens 의 `G70`/`G71` 은 좌표값만 바꾸고 이송·공구 오프셋·워크 오프셋은 기본 시스템(`MD10240`) 단위를 유지하며, `G700`/`G710` 은 그것들까지 바꿉니다 (프로그래밍 매뉴얼).
 
@@ -630,7 +630,7 @@ Heidenhain 은 `GetCutterLocation` 입니다. 레퍼런스가 공구 끝의 공�
 ## /machine/channel/axis/relativePosition
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -645,7 +645,7 @@ write: []
 ## /machine/channel/axis/distanceToGo
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -660,7 +660,7 @@ write: []
 ## /machine/channel/axis/totalWorkOffsetValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -696,7 +696,7 @@ write: []
 ## /machine/channel/axis/axisFeedActual
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -713,7 +713,7 @@ Siemens 매뉴얼(NC 변수 목록 05/2017, 축 상태 데이터의 `actFeedRate
 ## /machine/channel/axis/axisLoad
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -734,7 +734,7 @@ write: []
 ## /machine/channel/axis/axisLoadCommandedPeak
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_ezsocket_mitsubishi"]
 write: []
@@ -753,7 +753,7 @@ write: []
 ## /machine/channel/axis/axisCurrent
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -768,7 +768,7 @@ write: []
 ## /machine/channel/axis/axisTemperature
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -785,7 +785,7 @@ write: []
 ## /machine/channel/axis/axisPower
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -808,7 +808,7 @@ write: []
 ## /machine/channel/axis/axisEnergyNet
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -823,7 +823,7 @@ write: []
 ## /machine/channel/axis/axisEnergyConsumed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -838,7 +838,7 @@ write: []
 ## /machine/channel/axis/axisEnergyRegenerated
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -853,7 +853,7 @@ write: []
 ## /machine/channel/axis/axisReferencedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -874,7 +874,7 @@ Heidenhain 은 PLC API 의 축별 원점 정보 심볼을 읽습니다. Heidenha
 ## /machine/channel/axis/axisAtReferencePositionOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -891,7 +891,7 @@ Fanuc 은 CNC→PMC 표준 신호 ZP(`F094` 의 축별 비트, "reference positi
 ## /machine/channel/axis/axisInterlockOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -904,7 +904,7 @@ write: []
 ## /machine/channel/axis/axisSoftLimitPositive
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -931,7 +931,7 @@ write: []
 ## /machine/channel/axis/axisSoftLimitNegative
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -958,7 +958,7 @@ write: []
 ## /machine/channel/axis/axisSoftLimitAreaCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -966,14 +966,14 @@ write: []
 
 이 제어기가 소프트 리미트(저장형 스트로크 체크 1)에 대해 가진 **영역(값 한 벌)의 수**입니다. `axisSoftLimitArea/axisSoftLimitPositive`·`…Negative` 의 `axisSoftLimitArea` 필터가 받는 상한이며, 그 폴더를 `1` 부터 이 값까지 순회하면 모든 영역의 설정값을 읽을 수 있습니다. 값은 축과 무관하지만 `axis` 필터는 다른 축 주소처럼 범위를 검증합니다.
 
-- **Fanuc**: 영역 III 의 파라미터(`1350`)가 파라미터 표에 있으면 `8`, 없으면 `2` 입니다. 연결할 때 한 번 확인합니다. 저희가 시험한 장비에서는 영역 확장 옵션과 무관하게 `1350`~`1361` 이 표에 있어 `8` 이 나왔는데, III~VIII 를 실제로 고를 수 있는지는 그 옵션에 달려 있습니다 (옵션이 없으면 제어기가 `EXLM2`·`EXLM3` 신호를 보지 않습니다). 옵션 유무를 FOCAS2 로 가려내는 방법은 아직 확인하지 못해, 이 값은 표의 크기입니다.
+- **Fanuc**: 영역 III 의 파라미터(`1350`)가 파라미터 표에 있으면 `8`, 없으면 `2` 입니다. 연결할 때 한 번 확인합니다 (쓰는 FOCAS2 라이브러리에 파라미터 표를 묻는 함수가 없으면 확인하지 못해 `2` 입니다). 저희가 시험한 장비에서는 영역 확장 옵션과 무관하게 `1350`~`1361` 이 표에 있어 `8` 이 나왔는데, III~VIII 를 실제로 고를 수 있는지는 그 옵션에 달려 있습니다 (옵션이 없으면 제어기가 `EXLM2`·`EXLM3` 신호를 보지 않습니다). 옵션 유무를 FOCAS2 로 가려내는 방법은 아직 확인하지 못해, 이 값은 표의 크기입니다.
 - **Siemens**: 언제나 `2` (1차·2차 소프트웨어 리밋 스위치).
 - **Mitsubishi**: 언제나 `1` (`#2013`/`#2014` 한 벌).
 
 ## /machine/channel/axis/axisSoftLimitPositiveAreaNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -982,7 +982,7 @@ write: []
 그 축의 **양의 방향 소프트 리미트에 지금 효력이 있는 영역의 번호**입니다 (`1` 부터 `axisSoftLimitAreaCount` 까지). `axisSoftLimitPositive` 가 어느 영역의 값을 내고 있는지를 말하며, 설정을 바꾸려면 이 번호를 `axisSoftLimitArea/axisSoftLimitPositive` 의 `axisSoftLimitArea` 필터에 넣습니다. 방향별로 따로 있는 이유는 Fanuc 과 Siemens 모두 방향마다 다른 영역을 고를 수 있어서입니다.
 
 - **Fanuc**: PLC 선택 신호에서 계산합니다. 파라미터 `1301#0`(`DLM`)이 `1` 이면 `+EXLx`(`Gn104` 의 축 비트)가 `0`=I, `1`=II 를 고르고, 아니면 `1300#2`(`LMS`)가 `1` 일 때 `EXLM3`·`EXLM2`·`EXLM`(`Gn531.7`·`Gn531.6`·`Gn007.6`)의 세 비트 값에 `1` 을 더한 것(`000`=1 … `111`=8)입니다. 둘 다 `0` 이면 `1` 입니다. 영역 확장 옵션이 없는 장비에서는 제어기가 `EXLM2`·`EXLM3` 를 보지 않는데 이 값은 신호 그대로 계산하므로, 그런 장비의 PLC 가 그 두 신호를 세워 두었다면 제어기가 실제로 쓰는 영역과 달라집니다 (31i 벤치에서 확인).
-- **Siemens**: 축 인터페이스 신호 `DBX12.3`(2차 소프트웨어 리밋 스위치 플러스)이 `1` 이면 `2`, 아니면 `1` 입니다.
+- **Siemens**: 축 인터페이스 신호 `DBX12.3`(2차 소프트웨어 리밋 스위치 플러스)이 `1` 이면 `2`, 아니면 `1` 입니다. 그 신호를 읽지 못하면(접속 계정에 축 인터페이스 DB 의 읽기 권한이 없을 때 등) 상태 `-17` 이고 에러 문구가 그 DB 를 알립니다.
 - **Mitsubishi**: 영역이 하나라 언제나 `1` 입니다.
 
 **쓰기는 없습니다. 어느 영역을 쓸지는 기계가 정합니다.** 영역이 여러 벌인 이유가 심압대 위치나 어태치먼트 같은 기계 상황에 따라 유효 스트로크를 바꾸려는 것이고, 그 판단은 기계 제작사의 래더가 PLC 신호로 매 스캔 내립니다. 이 값은 그 결과를 보고하는 관측값이라 `executionStatus` 와 같은 부류입니다. 바깥에서 그 신호를 쓰면 래더가 다음 스캔에 덮어 아무것도 안 바뀌거나, 래더가 안 쓰는 장비에서는 기계 상황과 무관하게 보호 영역이 바뀝니다. 전환이 필요하면 래더나 조작반 스위치로 하세요. 영역의 설정값 자체는 `axisSoftLimitArea/axisSoftLimitPositive` 로 씁니다.
@@ -990,7 +990,7 @@ write: []
 ## /machine/channel/axis/axisSoftLimitNegativeAreaNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -999,7 +999,7 @@ write: []
 그 축의 **음의 방향 소프트 리미트에 지금 효력이 있는 영역의 번호**입니다 (`1` 부터 `axisSoftLimitAreaCount` 까지). `axisSoftLimitNegative` 가 어느 영역의 값을 내고 있는지를 말하며, 설정을 바꾸려면 이 번호를 `axisSoftLimitArea/axisSoftLimitNegative` 의 `axisSoftLimitArea` 필터에 넣습니다. 방향별로 따로 있는 이유는 Fanuc 과 Siemens 모두 방향마다 다른 영역을 고를 수 있어서입니다.
 
 - **Fanuc**: PLC 선택 신호에서 계산합니다. 파라미터 `1301#0`(`DLM`)이 `1` 이면 `-EXLx`(`Gn105` 의 축 비트)가 `0`=I, `1`=II 를 고르고, 아니면 `1300#2`(`LMS`)가 `1` 일 때 `EXLM3`·`EXLM2`·`EXLM`(`Gn531.7`·`Gn531.6`·`Gn007.6`)의 세 비트 값에 `1` 을 더한 것(`000`=1 … `111`=8)입니다. 둘 다 `0` 이면 `1` 입니다. 영역 확장 옵션이 없는 장비에서는 제어기가 `EXLM2`·`EXLM3` 를 보지 않는데 이 값은 신호 그대로 계산하므로, 그런 장비의 PLC 가 그 두 신호를 세워 두었다면 제어기가 실제로 쓰는 영역과 달라집니다 (31i 벤치에서 확인).
-- **Siemens**: 축 인터페이스 신호 `DBX12.2`(2차 소프트웨어 리밋 스위치 마이너스)가 `1` 이면 `2`, 아니면 `1` 입니다.
+- **Siemens**: 축 인터페이스 신호 `DBX12.2`(2차 소프트웨어 리밋 스위치 마이너스)가 `1` 이면 `2`, 아니면 `1` 입니다. 그 신호를 읽지 못하면(접속 계정에 축 인터페이스 DB 의 읽기 권한이 없을 때 등) 상태 `-17` 이고 에러 문구가 그 DB 를 알립니다.
 - **Mitsubishi**: 영역이 하나라 언제나 `1` 입니다.
 
 **쓰기는 없습니다. 어느 영역을 쓸지는 기계가 정합니다.** 영역이 여러 벌인 이유가 심압대 위치나 어태치먼트 같은 기계 상황에 따라 유효 스트로크를 바꾸려는 것이고, 그 판단은 기계 제작사의 래더가 PLC 신호로 매 스캔 내립니다. 이 값은 그 결과를 보고하는 관측값이라 `executionStatus` 와 같은 부류입니다. 바깥에서 그 신호를 쓰면 래더가 다음 스캔에 덮어 아무것도 안 바뀌거나, 래더가 안 쓰는 장비에서는 기계 상황과 무관하게 보호 영역이 바뀝니다. 전환이 필요하면 래더나 조작반 스위치로 하세요. 영역의 설정값 자체는 `axisSoftLimitArea/axisSoftLimitNegative` 로 씁니다.
@@ -1007,7 +1007,7 @@ write: []
 ## /machine/channel/axis/axisSoftLimitArea/axisSoftLimitPositive
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis", "axisSoftLimitArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1028,7 +1028,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/axis/axisSoftLimitArea/axisSoftLimitNegative
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis", "axisSoftLimitArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1049,7 +1049,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/axis/axisWorkAreaLimitPositive
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1072,7 +1072,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/axis/axisWorkAreaLimitNegative
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1095,7 +1095,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/axis/axisWorkAreaLimitOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -1112,7 +1112,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/axis/axisWorkAreaLimitPositiveOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -1129,7 +1129,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/channel/axis/axisWorkAreaLimitNegativeOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -1146,7 +1146,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/channel/spindleCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1163,7 +1163,7 @@ write: []
 ## /machine/channel/spindle/spindleOverride
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -1178,13 +1178,13 @@ Heidenhain 은 `GetOverrideInfo` 가 주는 스핀들 오버라이드(정수 퍼
 ## /machine/channel/spindle/spindleSpeedCommanded
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
 ```
 
-스핀들 **S 지령값**입니다. 반환 `float`. **`unit` 을 붙이지 않습니다**. 지령의 뜻이 스핀들 속도 모드에 따라 갈리기 때문입니다 (회전수 일정이면 회전수, 주속 일정이면 주속). Fanuc·Siemens·Mitsubishi 가 그렇고, Heidenhain 은 주속 일정이면 값 대신 상태 `-22` 입니다 (아래). 지금 어느 모드인지는 `/machine/channel/gModalCategory/gModal?gModalCategory=8` 로 확인하세요. 응답의 `desc` 가 기종 무관 의미를 말합니다: `constant surface speed` 면 주속 일정(`G96`, Siemens 는 `G961`/`G962` 도), `constant spindle speed (rpm)` 이면 회전수 일정(`G97`, Siemens 는 `G971`/`G972`/`G973` 과 같은 그룹의 `G94`/`G95` 도)입니다. **Fanuc 은 채널 모달 S 값** (`spindle` 필터 무시: S 지령이 채널 단위 개념), Siemens 는 스핀들별 `cmdSpeed`, Mitsubishi 는 스핀들별 S 지령 모달값입니다. **Siemens 는 회전 방향에 따라 부호가 붙습니다** (`M4` 에서 음수, 840D sl 벤치). Fanuc 은 `M3`·`M4` 모두 양수입니다 (31i 벤치). Mitsubishi 는 확인하지 못했습니다.
+스핀들 **S 지령값**입니다. 반환 `float`. **`unit` 을 붙이지 않습니다**. 지령의 뜻이 스핀들 속도 모드에 따라 갈리기 때문입니다 (회전수 일정이면 회전수, 주속 일정이면 주속). Fanuc·Siemens·Mitsubishi 가 그렇고, Heidenhain 은 주속 일정이면 값 대신 상태 `-22` 입니다 (아래). 지금 어느 모드인지는 `/machine/channel/gModalCategory/gModal?gModalCategory=8` 로 확인하세요. 응답의 `desc` 가 기종 무관 의미를 말합니다: `constant surface speed` 면 주속 일정(`G96`, Siemens 는 `G961`/`G962` 도), `constant spindle speed (rpm)` 이면 회전수 일정(`G97`, Siemens 는 `G971`/`G972`/`G973` 과 같은 그룹의 `G94`/`G95` 도)입니다. **Fanuc 은 채널 모달 S 값** (그 채널에 있는 스핀들이면 어느 `spindle` 값이든 같은 값: S 지령이 채널 단위 개념), Siemens 는 스핀들별 `cmdSpeed`, Mitsubishi 는 스핀들별 S 지령 모달값입니다. **Siemens 는 회전 방향에 따라 부호가 붙습니다** (`M4` 에서 음수, 840D sl 벤치). Fanuc 은 `M3`·`M4` 모두 양수입니다 (31i 벤치). Mitsubishi 는 확인하지 못했습니다.
 
 이 주소의 예전 이름은 `/machine/channel/spindle/speedCommanded` 입니다. 옛 주소 그대로도 동작하지만, 이 문서는 새 이름만 안내합니다.
 
@@ -1193,7 +1193,7 @@ write: []
 ## /machine/channel/spindle/spindleSpeedActual
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1210,7 +1210,7 @@ write: []
 ## /machine/channel/spindle/spindleLoad
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1227,7 +1227,7 @@ write: []
 ## /machine/channel/spindle/spindleCurrent
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1242,7 +1242,7 @@ write: []
 ## /machine/channel/spindle/spindleTemperature
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1259,7 +1259,7 @@ write: []
 ## /machine/channel/spindle/spindlePower
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -1276,7 +1276,7 @@ write: []
 ## /machine/channel/spindle/spindleEnergyNet
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -1291,7 +1291,7 @@ write: []
 ## /machine/channel/spindle/spindleEnergyConsumed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -1306,7 +1306,7 @@ write: []
 ## /machine/channel/spindle/spindleEnergyRegenerated
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -1321,7 +1321,7 @@ write: []
 ## /machine/channel/activeWorkOffset
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1347,7 +1347,7 @@ Fanuc 의 값은 **실행 중인 블록** 기준입니다. 선독한 블록이 �
 ## /machine/channel/workOffset/axis/workOffsetValue
 ```yaml
 value_type: "float"
-null_able: true
+nullable: true
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -1358,7 +1358,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 `workOffset` 필터는 **현장 표기를 직접 입력**합니다. G코드 기종은 G코드 표기, Heidenhain 은 프리셋 번호입니다 (`plcAddress` 처럼 열린 이름공간: 별도 번호 체계 없음). 대소문자 무시, 공백·별칭 불허:
 
 - **Fanuc · Mitsubishi**: `EXT`(공통 오프셋: 전 좌표계 가산, 조작반 EXT 행), `G54`~`G59`, 확장 `G54.1P1`~`G54.1P300`. 옵션에 없는 P번호는 Fanuc 에서 상태 `-18`(필터 값 오류)입니다 (읽기·쓰기 모두). Mitsubishi 는 옵션 밖의 번호에도 상태 `0` 과 값 `0` 을 낼 수 있습니다 (시뮬레이터에서 확인: 확장 워크좌표계 48세트 옵션인 선반 구성에서 프로그램의 `G54.1 P49` 는 거절됐는데 이 주소는 `G54.1P49`~`G54.1P96` 에 값 `0` 을 냈고, `G54.1P97` 부터는 제어기가 그 번호를 거절했습니다). 제어기가 거절한 번호는 읽기·쓰기 모두 상태 `-18` 입니다. 그 장비가 몇 세트까지 쓰는지는 조작반 진단 화면의 옵션 목록에서 확인하세요 (시뮬레이터에서는 그 목록에 세트 수가 보였습니다). 두 기종이 **같은 표기를 받고 같은 문구로 거절**합니다
-- **Siemens**: `G500`, `G54`~`G57`, `G505`~`G599`. 실제로 몇 개까지 있는지는 장비 설정에 달려 있어, 없는 지정자는 상태 `-18` 과 함께 **그 장비에서 허용되는 목록**을 알려줍니다
+- **Siemens**: `G500`, `G54`~`G57`, `G505`~`G599`. 실제로 몇 개까지 있는지는 장비 설정에 달려 있어, 없는 지정자는 상태 `-18` 과 함께 **그 장비에서 허용되는 목록**을 알려줍니다 (연결할 때 그 개수를 읽지 못한 채널에서는 표기만 보고 장비에 물으며, 없는 지정자는 상태 `-17` 로 돌아옵니다)
 - **Heidenhain**: 프리셋 테이블의 번호(`0`, `1` …, 조작반 프리셋 테이블의 행 번호). G코드 표기는 상태 `-18`(필터 값 오류)로 거절하고, 표에 없는 번호는 상태 `-18` 과 함께 **표에 있는 번호 범위**를 알려줍니다
 
 ⚠️ **`G500` 은 Fanuc `EXT` 와 다릅니다.** `EXT` 는 어느 `G5x` 가 활성이든 **그 위에 더해지는** 공통 오프셋이지만, `G500` 은 `G54`~`G57` 과 **같은 모달 그룹의 배타적 멤버**라 그것들과 동시에 활성일 수 없습니다. `G500` 이 걸린 상태는 설정 오프셋이 꺼진 상태이고 그 자리의 값은 보통 `0` 입니다. 지금 어느 것이 골라져 있는지는 `/machine/channel/activeWorkOffset` 으로 확인하세요 (그 값을 그대로 `workOffset` 에 넣을 수 있습니다). Siemens 에서 `EXT` 처럼 전 좌표계에 가산되는 몫은 이 주소가 아니라 **별도의 프레임**(조작반의 `Basic reference`·`Total basic WO` 행)에 있고, 디메시는 그것들을 개별 주소로 내지 않습니다. 합쳐진 결과는 `/machine/channel/axis/totalWorkOffsetValue` 가 답합니다.
@@ -1384,7 +1384,7 @@ Siemens 에서 두 주소가 다른 동안이 곧 "바꿨지만 아직 안 걸�
 
 `axis` 는 축 번호(1~)입니다. 축 이름은 네 기종 모두 받습니다 (`/machine/channel/axis/axisName` 이 내는 이름, 대소문자 무관). `axis=1-3`·`workOffset=G54,G55` 확장 지원합니다. Fanuc 은 같은 workOffset 의 축 확장이 FOCAS 호출 1회로 묶입니다. Heidenhain 은 `workOffset=0-24` 처럼 번호 범위로 확장하고, 한 요청의 프리셋·축을 표 한 번 읽기로 답합니다.
 
-쓰기는 `{"value": 25.4}` (단일 축). **Fanuc·Mitsubishi 지원. Siemens 는 디메시가 이 쓰기를 막아 두어 상태 `-20` 을 돌려줍니다 (미구현이 아니라 의도한 제외).** 이 값이 든 노드는 벤더 변수 매뉴얼에서 읽기·쓰기(`$P_UIFR`)로 되어 있지만, 같은 매뉴얼이 **설정 프레임을 활성화하려면 PI 서비스 `SETUFR` 를 불러야 한다**고 못박습니다 (변수 목록 매뉴얼, Area C Block FU). 디메시는 OPC-UA 로 그 서비스를 부르지 못합니다 (테스트 벤치 서버의 `/Methods` 에는 그 서비스를 부르는 메서드가 없었습니다). 그래서 이 노드에 값만 쓰면, 테스트 벤치에서는 쓰기가 받아들여지는데 실제로 걸리는 오프셋도 조작반 표시도 그대로였고 그 값이 버려지지도 않았습니다. 활성화되기 전의 값으로 남아 있다가, 나중에 누군가 조작반에서 그 좌표계에 값을 입력하는 순간 함께 걸렸습니다 (다른 좌표계에 쓰거나 NCK 를 재시작하면 지워졌습니다). 성공처럼 보이면서 그 자리에서는 아무것도 하지 않다가 나중에 예상하지 못한 때 걸리는 쓰기라, **디메시는 이 쓰기를 장비에 보내지 않고 상태 `-20` 으로 돌려줍니다.** 디메시를 거쳐서는 이런 값이 남지 않습니다. Siemens 에서 오프셋을 바꾸려면 조작반에서 설정하거나, 가공 프로그램이 바꾸게 하세요. 디메시로 R 파라미터에 값을 쓰고(`/machine/channel/variable/variableValue`), 프로그램이 그 값을 설정 프레임에 옮긴 뒤 그 좌표계를 다시 선택하면 됩니다. 예를 들어 `$P_UIFR[1,X,TR]=R90` 다음 줄에 `G54` 를 두면 G54 의 X 평행이동이 R90 의 값이 되고 곧바로 걸립니다 (테스트 벤치에서 확인). 번호는 `G500` 이 `0`, `G54`~`G57` 이 `1`~`4`, `G505` 부터는 `5` 부터입니다. 이렇게 바꾼 값은 프로그램이 돌 때 반영되고, 그때까지 R 파라미터 값은 그대로 남습니다. `TR` 은 기본 오프셋만 바꾸므로 미세 조정(`Fine`)이 들어 있는 장비에서는 이 주소가 돌려주는 값(기본 오프셋 + 미세 조정)이 쓴 값과 다릅니다 (미세 조정은 `FI`). 프레임 전체를 새로 만드는 `CTRANS` 형은 회전·배율·미러와 다른 축의 값까지 바꾸므로 칸 하나를 바꾸는 형을 쓰세요. 문법은 Siemens 기본 기능 매뉴얼의 프레임 절(K2)을 따르세요. **Heidenhain 도 상태 `-20` 입니다.** 프리셋 테이블에 쓴 값은 프리셋을 다시 활성화해야 좌표에 걸리는데(위 표), 디메시는 그 활성화를 하지 않으므로 Siemens 와 같은 이유로 쓰기를 받지 않습니다. 조작반에서 설정하세요.
+쓰기는 `{"value": 25.4}` (단일 축). **Fanuc·Mitsubishi 지원. Siemens 는 디메시가 이 쓰기를 막아 두어 상태 `-20` 을 돌려줍니다 (미구현이 아니라 의도한 제외).** 이 값이 든 노드는 벤더 변수 매뉴얼에서 읽기·쓰기(`$P_UIFR`)로 되어 있지만, 같은 매뉴얼이 **설정 프레임을 활성화하려면 PI 서비스 `SETUFR` 를 불러야 한다**고 못박습니다 (변수 목록 매뉴얼, Area C Block FU). 디메시는 OPC-UA 로 그 서비스를 부르지 못합니다 (테스트 벤치 서버의 `/Methods` 에는 그 서비스를 부르는 메서드가 없었습니다). 그래서 이 노드에 값만 쓰면, 테스트 벤치에서는 쓰기가 받아들여지는데 실제로 걸리는 오프셋도 조작반 표시도 그대로였고 그 값이 버려지지도 않았습니다. 활성화되기 전의 값으로 남아 있다가, 나중에 누군가 조작반에서 그 좌표계에 값을 입력하는 순간 함께 걸렸습니다 (다른 좌표계에 쓰거나 NCK 를 재시작하면 지워졌습니다). 성공처럼 보이면서 그 자리에서는 아무것도 하지 않다가 나중에 예상하지 못한 때 걸리는 쓰기라, **디메시는 이 쓰기를 장비에 보내지 않고 상태 `-20` 으로 돌려줍니다.** 디메시를 거쳐서는 이런 값이 남지 않습니다. Siemens 에서 오프셋을 바꾸려면 조작반에서 설정하거나, 가공 프로그램이 바꾸게 하세요. 디메시로 R 파라미터에 값을 쓰고(`/machine/channel/variable/variableValue`), 프로그램이 그 값을 설정 프레임에 옮긴 뒤 그 좌표계를 다시 선택하면 됩니다. 예를 들어 `$P_UIFR[1,X,TR]=R90` 다음 줄에 `G54` 를 두면 G54 의 X 평행이동이 R90 의 값이 되고 곧바로 걸립니다 (테스트 벤치에서 확인). 번호는 `G500` 이 `0`, `G54`~`G57` 이 `1`~`4`, `G505` 부터는 `5` 부터입니다. 이렇게 바꾼 값은 프로그램이 실행될 때 반영되고, 그때까지 R 파라미터 값은 그대로 남습니다. `TR` 은 기본 오프셋만 바꾸므로 미세 조정(`Fine`)이 들어 있는 장비에서는 이 주소가 돌려주는 값(기본 오프셋 + 미세 조정)이 쓴 값과 다릅니다 (미세 조정은 `FI`). 프레임 전체를 새로 만드는 `CTRANS` 형은 회전·배율·미러와 다른 축의 값까지 바꾸므로 칸 하나를 바꾸는 형을 쓰세요. 문법은 Siemens 기본 기능 매뉴얼의 프레임 절(K2)을 따르세요. **Heidenhain 도 상태 `-20` 입니다.** 프리셋 테이블에 쓴 값은 프리셋을 다시 활성화해야 좌표에 걸리는데(위 표), 디메시는 그 활성화를 하지 않으므로 Siemens 와 같은 이유로 쓰기를 받지 않습니다. 조작반에서 설정하세요.
 
 **Mitsubishi 는 쓴 값을 그 축의 자릿수로 반올림해 저장하고 상태 `0` 을 돌려줍니다.** 자릿수는 설정 단위 파라미터 `#1003` 이 정합니다 (테스트 환경에서 1µm 설정은 `12.345678` 을 `12.346` 으로, 1nm 설정은 그대로 저장). 무엇이 들어갔는지는 다시 읽어 확인하세요. **Fanuc 은 그 축의 소수점 자릿수보다 잘게 준 값을 반올림하지 않고 상태 `-16` 으로 거절하고**, 에러 문구에 넣을 수 있는 가장 가까운 값을 싣습니다 (테스트 환경에서 확인). 계산에서 생긴 부동소수 오차(`0.30000000000000004` 처럼 유효숫자 15자리 뒤의 차이)는 그 값(`0.3`)으로 받습니다. 제어기가 받지 않는 값(설정 범위 밖)은 Fanuc·Mitsubishi 모두 상태 `-16` 입니다 (Fanuc 은 아직 확인하지 못했습니다). 데이터 보호 키 1(PLC 신호 `*KEY1`, `Y708`. 공구 데이터와 좌표 데이터를 보호합니다)이 꺼져 있으면 상태 `-22`(기계 상태)이니 키를 켠 뒤 다시 쓰세요 (시뮬레이터에서 확인. 디메시가 거절된 뒤 그 신호를 읽어 가립니다).
 
@@ -1393,7 +1393,7 @@ Siemens 에서 두 주소가 다른 동안이 곧 "바꿨지만 아직 안 걸�
 ## /machine/channel/workOffset/axis/workOffsetFineValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1416,7 +1416,7 @@ Siemens 에서 이 주소의 쓰기는 상태 `-20` 입니다. 디메시가 이 
 ## /machine/channel/workOffset/axis/workOffsetRotation
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -1439,7 +1439,7 @@ write: []
 ## /machine/channel/workOffset/axis/workOffsetScale
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1460,7 +1460,7 @@ write: []
 ## /machine/channel/workOffset/axis/workOffsetMirrorOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1481,7 +1481,7 @@ write: []
 ## /machine/channel/gModalCategory/gModal
 ```yaml
 value_type: "string"
-null_able: true
+nullable: true
 required_filters: ["channel", "gModalCategory"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1501,7 +1501,7 @@ filter_codes: {"gModalCategory": [{"value": 1, "name": "motion"}, {"value": 2, "
 - `7` = coordinateSystem: 워크좌표계. Fanuc·Mitsubishi 는 G54~G59 이고 추가 워크좌표계는 `G54.1` 입니다 (Fanuc 은 시뮬레이터와 31i-B 실장비에서, Mitsubishi 는 시뮬레이터에서 확인했습니다). 다만 Fanuc 에서 커스텀 매크로 옵션이 없어 추가 워크좌표계 번호(`#4330`)를 읽을 수 없는 제어기는 추가 워크좌표계가 `G54` 로 나올 수 있습니다. Siemens 는 `G500`·`G54`~`G57`·`G505`~`G599` 입니다. 몇 번째 추가 워크좌표계인지(P 번호)까지는 `/machine/channel/activeWorkOffset`
 - `8` = spindleSpeedMode: 주속 일정(G96) / 회전수 일정(G97)
 
-값은 그 기종의 G코드 문자열 + 핵심 조합엔 `desc` 로 기종 무관 의미 (예: Fanuc `{"value":"G21","desc":"metric"}`, Siemens `{"value":"G710","desc":"metric"}`). 벤더 원시 그룹 접근은 `gModalGroup/gModal`(하나) 또는 `gModalList`(전체)를 쓰세요. 그 그룹에 걸린 모달이 없으면(그 기종이 지원하지 않는 조합 포함) 값이 `null` 입니다. `gModalList` 의 그 자리와 같은 표현입니다. Mitsubishi 는 제어기가 그 그룹을 거절하면 `null` 이고, 통신 오류는 `null` 이 아니라 에러로 돌아옵니다. **Siemens 는 `feedMode`(`5`)와 `spindleSpeedMode`(`8`)가 같은 그룹이라 값이 항상 같습니다.** SINUMERIK 은 이송 방식(`G93`·`G94`·`G95`)과 주속 방식(`G96`·`G97`)을 한 G그룹에 넣어 활성값이 하나뿐이고, 물어본 쪽에 따라 `desc` 만 갈립니다:
+값은 그 기종의 G코드 문자열 + 핵심 조합엔 `desc` 로 기종 무관 의미 (예: Fanuc `{"value":"G21","desc":"metric"}`, Siemens `{"value":"G710","desc":"metric"}`). 벤더 원시 그룹 접근은 `gModalGroup/gModal`(하나) 또는 `gModalList`(전체)를 쓰세요. 그 그룹에 걸린 모달이 없으면 값이 `null` 입니다. `gModalList` 의 그 자리와 같은 표현입니다. 그 기종·채널에 그 분류의 그룹이 없는 경우는 `null` 이 아니라 상태 `-18` 또는 `-20` 이고 에러 문구가 사유를 알립니다 (위 `3` 의 Fanuc 선반, Mitsubishi 에서 그 기종에 없는 분류, Siemens 에서 그 제어기의 G 그룹 수를 넘는 분류). Mitsubishi 는 제어기가 그 그룹을 거절하면 `null` 이고, 통신 오류는 `null` 이 아니라 에러로 돌아옵니다. **Siemens 는 `feedMode`(`5`)와 `spindleSpeedMode`(`8`)가 같은 그룹이라 값이 항상 같습니다.** SINUMERIK 은 이송 방식(`G93`·`G94`·`G95`)과 주속 방식(`G96`·`G97`)을 한 G그룹에 넣어 활성값이 하나뿐이고, 물어본 쪽에 따라 `desc` 만 갈립니다:
 
 ```
 기계가 G94 상태
@@ -1518,7 +1518,7 @@ filter_codes: {"gModalCategory": [{"value": 1, "name": "motion"}, {"value": 2, "
 ## /machine/channel/gModalGroup/gModal
 ```yaml
 value_type: "string"
-null_able: true
+nullable: true
 required_filters: ["channel", "gModalGroup"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1541,7 +1541,7 @@ write: []
 ## /machine/channel/gModalList
 ```yaml
 value_type: "stringArray"
-null_able: true
+nullable: true
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1566,7 +1566,7 @@ write: []
 ## /machine/channel/auxModal/auxModalValue
 ```yaml
 value_type: "float"
-null_able: true
+nullable: true
 required_filters: ["channel", "auxModal"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1607,7 +1607,7 @@ Mitsubishi 는 **블록에 쓴 순서**대로 자리를 채웁니다 (값 순이
 ## /machine/channel/partCountActual
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens"]
@@ -1615,7 +1615,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 
 지금까지 가공된 수량입니다. 작업을 바꿀 때 리셋하는 카운터입니다. `channel` 필터. 반환 `int`, 읽기·쓰기 모두 지원합니다. 쓰기는 `{"value": 0}` 으로 리셋합니다. Fanuc 라이브러리에 이 쓰기가 쓰는 함수(`cnc_wrparam`)가 없으면 쓰기가 상태 `-20` 입니다 (들어 있는 함수는 Fanuc 라이브러리 제품에 따라 다릅니다).
 
-**이 값은 "실제로 생산한 개수" 가 아닙니다.** 제어기가 프로그램 종료(`M02`/`M30`)에 반응해 올리는 카운터이고, 그 반응 여부부터 장비 설정에 달렸습니다. 설정이 꺼져 있으면 올라가지 않고, 드라이런으로 돌려도 올라가며, 같은 프로그램을 두 번 돌리면 2가 됩니다. 작업자가 조작반에서 바꿀 수도 있습니다. **양품인지 아닌지는 제어기가 알지 못합니다.** 실적 집계에 쓰려면 호스트 앱이 프로그램·시간 정보를 겹쳐 판단해야 합니다.
+**이 값은 "실제로 생산한 개수" 가 아닙니다.** 제어기가 프로그램 종료(`M02`/`M30`)에 반응해 올리는 카운터이고, 그 반응 여부부터 장비 설정에 달렸습니다. 설정이 꺼져 있으면 올라가지 않고, 드라이런으로 실행해도 올라가며, 같은 프로그램을 두 번 실행하면 2가 됩니다. 작업자가 조작반에서 바꿀 수도 있습니다. **양품인지 아닌지는 제어기가 알지 못합니다.** 실적 집계에 쓰려면 호스트 앱이 프로그램·시간 정보를 겹쳐 판단해야 합니다.
 
 **Fanuc 은 쓰기 직후 다시 읽으면 이전 값이 올 수 있습니다.** 제어기가 파라미터를 반영하는 데 시간이 걸립니다 (실측: 즉시 읽으면 8회 중 6회가 이전 값, `50`ms 뒤에는 모두 정상). 쓴 값을 확인하려면 잠시 뒤에 읽으세요. 같은 Fanuc 이라도 매크로 변수 쓰기는 즉시 반영되고, 파라미터만 그렇습니다. Siemens 는 즉시 반영됩니다.
 
@@ -1624,7 +1624,7 @@ Fanuc 은 파라미터 `6711` (`M02`/`M30` 또는 파라미터 `6710` 에 정한
 ## /machine/channel/partCountRequired
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens"]
@@ -1641,7 +1641,7 @@ Fanuc 은 파라미터 `6713` (`0` 이면 제어기가 목표를 무한으로 �
 ## /machine/channel/partCountTotal
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -1658,7 +1658,7 @@ Fanuc 은 파라미터 `6712` (`partCountActual` 과 같은 조건에서 함께 
 ## /machine/channel/programRunDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1672,12 +1672,12 @@ write: []
 
 Fanuc 은 파라미터 `6758`(분) + `6757`(분 미만 ms) 를 한 번의 호출로 함께 읽고, Siemens 는 `actProgNetTime`, Mitsubishi 는 사이클 시간(`GetCycleTime`, 레퍼런스 IB-1501209 가 밝히는 범위는 `99:59:59` 까지)입니다.
 
-**Mitsubishi 는 EZSocket `FCSB1224W100-A9` 이상이 필요합니다.** 그보다 앞선 판에서는 상태 `-20` 이고, M800 계열은 그 판 이상을 설치하면 읽힙니다. M700 계열은 판과 관계없이 읽을 수 없습니다. 레퍼런스(IB-1501209)의 지원 표가 이 기능을 M800 계열에만 두고 있기 때문이며, 제어기가 미지원으로 답하면 상태 `-20` 입니다 (M700 계열 장비에서는 확인하지 못했습니다).
+**Mitsubishi 는 EZSocket `FCSB1224W100-A9` 이상이 필요합니다.** 그보다 앞선 버전에서는 상태 `-20` 이고, M800 계열은 그 버전 이상을 설치하면 읽힙니다. M700 계열은 버전과 관계없이 읽을 수 없습니다. 레퍼런스(IB-1501209)의 지원 표가 이 기능을 M800 계열에만 두고 있기 때문이며, 제어기가 미지원으로 답하면 상태 `-20` 입니다 (M700 계열 장비에서는 확인하지 못했습니다).
 
 ## /machine/channel/operatingDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1702,7 +1702,7 @@ Heidenhain 은 `GetMachineRunningTime` 입니다. 레퍼런스가 설치 뒤 자
 ## /machine/channel/cuttingDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -1727,7 +1727,7 @@ Fanuc 은 파라미터 `6754`(분) + `6753`(분 미만 ms) 를 합산하고, Sie
 ## /machine/channel/mainProgramName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1737,39 +1737,44 @@ HMI 에서 **선택된 메인 프로그램**의 이름입니다. 반환 `string`
 
 출처는 Fanuc `cnc_pdf_rdmain`, Siemens `/Channel/ProgramInfo/selectedWorkPProg`, Mitsubishi `GetProgramNumber2`(선택된 메인) 입니다.
 
-Heidenhain 은 `GetExecutionPoint` 가 주는 선택된 프로그램의 파일 이름(확장자 포함, 경로 없음)입니다. TNC 는 운전 모드마다 프로그램을 따로 두어, 테스트 환경에서 MDI 모드로 가면 MDI 프로그램(`$mdi.h`, TNC7 사용 설명서에 따르면 인치면 `$mdi_inch.h`)이 나왔고 수동 모드에서는 프로그램 실행 모드에서 고른 프로그램이 그대로 나왔습니다.
+Heidenhain 은 `GetExecutionPoint` 가 주는 선택된 프로그램의 파일 이름(확장자 포함, 경로 없음)입니다. TNC 는 운전 모드마다 프로그램을 따로 두는데, 테스트 환경에서 수동 모드에서는 프로그램 실행 모드에서 고른 프로그램이 그대로 나왔습니다 (MDI 모드는 아래).
 
-**선택된 프로그램이 없으면 빈 문자열입니다.** Fanuc(조작반에 `No Program` 이 보일 때)·Mitsubishi(조작반의 프로그램 번호 칸이 비어 있을 때)·Heidenhain 에서 테스트 환경에서, Siemens 는 840D sl 벤치에서 확인했습니다 (조작반의 프로그램 칸이 비어 있을 때입니다. 제어기는 그때 기본 프로그램 `MPF0` 을 가리키지만 디메시는 그것을 내지 않습니다). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (조작반이 그때 프로그램 칸을 비웁니다, 840D sl 벤치에서 확인). Fanuc 은 테스트 환경에서 조작반으로 선택된 메인을 지우자 같은 폴더의 다른 프로그램이 곧바로 선택됐고, 폴더의 마지막 프로그램을 지운 뒤에야 빈 문자열이 됐습니다. MDI 모드로 가도 Fanuc 은 선택된 메인 그대로입니다 (테스트 환경에서 확인).
+**선택된 프로그램이 없으면 빈 문자열입니다.** Fanuc(조작반에 `No Program` 이 보일 때)·Mitsubishi(조작반의 프로그램 번호 칸이 비어 있을 때)·Heidenhain 에서 테스트 환경에서, Siemens 는 840D sl 벤치에서 확인했습니다 (조작반의 프로그램 칸이 비어 있을 때입니다. 제어기는 그때 기본 프로그램 `MPF0` 을 가리키지만 디메시는 그것을 내지 않습니다). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (조작반이 그때 프로그램 칸을 비웁니다, 840D sl 벤치에서 확인). Fanuc 은 테스트 환경에서 조작반으로 선택된 메인을 지우자 같은 폴더의 다른 프로그램이 곧바로 선택됐고, 폴더의 마지막 프로그램을 지운 뒤에야 빈 문자열이 됐습니다.
+
+**MDI 모드 동안에는 빈 문자열입니다** (네 기종 공통). 조작반도 MDI 동안 메인이 아니라 MDI 를 보입니다. 고른 메인은 그대로 남아 MDI 를 벗어나면 다시 나옵니다. MDI 인지는 `/machine/channel/operateMode` 로 보세요 (Siemens 는 MDA 에 기계 기능이 겹친 값 `14`·`15`·`16`·`18`·`19` 도 MDA 입니다).
 
 ## /machine/channel/mainProgramPath
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 ```
 
-HMI 에서 **선택된 메인 프로그램**의 전체 경로입니다 (`mainProgramName` 의 경로 버전). 실행 중 서브프로그램에 들어가도 변하지 않습니다. Heidenhain 은 운전 모드마다 선택된 프로그램이 따로라(`mainProgramName` 참조) MDI 모드에서는 MDI 프로그램의 경로가 나오고, 선택된 프로그램을 지우거나 이름을 바꿔도 이 값은 옛 경로를 가리킵니다 (테스트 환경에서 확인).
+HMI 에서 **선택된 메인 프로그램**의 전체 경로입니다 (`mainProgramName` 의 경로 버전). 실행 중 서브프로그램에 들어가도 변하지 않습니다. Heidenhain 은 선택된 프로그램을 지우거나 이름을 바꿔도 이 값은 옛 경로를 가리킵니다 (테스트 환경에서 확인).
 
-선택된 프로그램이 없으면 빈 문자열입니다 (Fanuc·Mitsubishi 는 테스트 환경에서 확인, Heidenhain 도 같습니다. Siemens 는 840D sl 벤치에서 확인. Fanuc 에서 그 상태가 되는 때는 `mainProgramName` 참조). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (조작반이 그때 프로그램 칸을 비웁니다, 840D sl 벤치에서 확인). MDI 모드로 가도 Fanuc 은 선택된 메인 그대로입니다 (테스트 환경에서 확인).
+선택된 프로그램이 없으면 빈 문자열입니다 (Fanuc·Mitsubishi 는 테스트 환경에서 확인, Heidenhain 도 같습니다. Siemens 는 840D sl 벤치에서 확인. Fanuc 에서 그 상태가 되는 때는 `mainProgramName` 참조). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (조작반이 그때 프로그램 칸을 비웁니다, 840D sl 벤치에서 확인).
+
+**MDI 모드 동안에는 빈 문자열입니다** (네 기종 공통, 까닭과 MDI 를 가리는 법은 `mainProgramName` 참조).
 
 **쓰기 = 프로그램 선택**: 그 경로의 프로그램을 해당 채널의 실행 대상(메인 프로그램)으로 고릅니다. 값은 경로 문자열입니다: `{"value": "//CNC_MEM/USER/O0001"}`.
 
-- 경로 표기는 기종을 따릅니다. Fanuc `//CNC_MEM/USER/O0001`(데이터 서버는 `//DATA_SV/...`), Siemens `//NC/MPF/PART1.MPF` (`programPath`·`entryList` 가 돌려주는 표기 그대로. `SPF`·`WKS` 도 동일. 1.8.1 까지의 표기 `//NC/Part programs/...`·`//NC/Subprograms/...`·`//NC/Workpieces/...` 로 보내도 받습니다), Mitsubishi `//PRG/USER/O0001` (`ncMemoryRootPath` 아래 표기 그대로), Heidenhain `//TNC/nc_prog/PART1.H`(USB 드라이브에서 고른 프로그램은 `//USB0/...`, 테스트 환경에서 확인). NC 파일시스템 경로는 벤더 고유라 `plcAddress` 와 같은 이유로 통일하지 않습니다. Siemens 에서 로컬 드라이브의 프로그램을 고르면 제어기는 그 프로그램을 실행용 버퍼로 옮겨 돌리지만(외부에서 실행), 이 주소는 고른 원래 경로(`//LOCAL_DRIVE/...`)를 돌려줍니다 (840D sl 벤치에서 확인). USB 같은 외부 드라이브에서 고른 프로그램도 파일 탐색과 같은 경로(`//DEV_3/...`)를 돌려줍니다. USB 드라이브의 이름(`DEV_3` 등)은 꽂은 구멍에 따라 정해져, 같은 메모리도 다른 구멍에 꽂으면 이름이 바뀝니다 (840D sl 벤치에서 확인). 840D sl 이 아닌 기종에서는 제어기가 알려 준 원래 경로를 제어기 표기 그대로(`//LOCAL_DRIVE:/...` 같은) 돌려주고, 그 경로는 `ncMemoryPath` 로 쓰지 못할 수 있습니다 (828D 로는 확인하지 못했습니다)
+- 경로 표기는 기종을 따릅니다. Fanuc `//CNC_MEM/USER/O0001`(데이터 서버는 `//DATA_SV/...`), Siemens `//NC/MPF/PART1.MPF` (`programPath`·`entryList` 가 돌려주는 표기 그대로. `SPF`·`WKS` 도 동일. 1.8.1 까지의 표기 `//NC/Part programs/...`·`//NC/Subprograms/...`·`//NC/Workpieces/...` 로 보내도 받습니다), Mitsubishi `//PRG/USER/O0001` (`ncMemoryRootPath` 아래 표기 그대로), Heidenhain `//TNC/nc_prog/PART1.H`(USB 드라이브에서 고른 프로그램은 `//USB0/...`, 테스트 환경에서 확인). NC 파일시스템 경로는 벤더 고유라 `plcAddress` 와 같은 이유로 통일하지 않습니다. Siemens 에서 로컬 드라이브의 프로그램을 고르면 제어기는 그 프로그램을 실행용 버퍼로 옮겨 실행하지만(외부에서 실행), 이 주소는 고른 원래 경로(`//LOCAL_DRIVE/...`)를 돌려줍니다 (840D sl 벤치에서 확인). 제어기가 적어 두는 원래 경로를 디메시가 읽지 못하면 실행용 버퍼의 경로가 그대로 나옵니다. USB 같은 외부 드라이브에서 고른 프로그램도 파일 탐색과 같은 경로(`//DEV_3/...`)를 돌려줍니다. USB 드라이브의 이름(`DEV_3` 등)은 꽂은 구멍에 따라 정해져, 같은 메모리도 다른 구멍에 꽂으면 이름이 바뀝니다 (840D sl 벤치에서 확인). 840D sl 이 아닌 기종에서는 제어기가 알려 준 원래 경로를 제어기 표기 그대로(`//LOCAL_DRIVE:/...` 같은) 돌려주고, 그 경로는 `ncMemoryPath` 로 쓰지 못할 수 있습니다 (828D 로는 확인하지 못했습니다)
 - **파일이어야 합니다.** 폴더 경로를 주면 상태 `-18`. 없는 경로도 상태 `-18`. 디메시가 받는 루트(`ncMemoryRootPath`·`ncMemoryExternalRootPathList` 가 알려 주는 것)가 아닌 루트로 시작하는 값은 장비에 보내지 않고 상태 `-16`(쓰기 값 오류)입니다 (네 기종 공통)
 - 선택만 할 뿐 **가공을 시작하지는 않습니다** (사이클 스타트는 조작반/PLC 몫)
+- **MDI 모드에서는 네 기종 모두 상태 `-22` 입니다.** MDI 동안에는 이 주소를 다시 읽어도 빈 문자열이라 고른 결과를 확인할 수 없기 때문입니다. 폴더 경로와 없는 경로는 MDI 모드에서도 상태 `-18` 입니다 (대상이 있는지를 먼저 가립니다). Siemens·Mitsubishi 는 디메시가 장비에 보내기 전에 막고(Mitsubishi 제어기는 MDI 모드에서도 선택을 받았습니다, 테스트 환경에서 확인), Fanuc·Heidenhain 은 제어기가 받지 않습니다 (아래 기종별 조건). MEMORY·AUTO 같은 다른 모드로 바꾼 뒤 쓰세요
 - **선택이 받아들여지는 채널 상태는 제어기가 정합니다.** 그 상태가 아니라서 거절되면 상태 `-22`(기계 상태)이고, 사유에 어느 상태였는지가 실립니다. 기종별 조건:
-  - Fanuc: FOCAS2 사양상 선택 함수는 MEM(자동)·EDIT 모드에서만 쓸 수 있어, MDI·JOG 같은 다른 모드에서는 어느 경로든 상태 `-22` 입니다. 자동운전이 기동된 상태(`executionStatus` 값 `3`)에서도 어느 경로든(실행 중인 프로그램 자신을 포함) 상태 `-22` 입니다. 비상정지가 걸려 있을 때도 어느 경로든 상태 `-22` 이고, 사유가 비상정지를 밝힙니다 (31i 벤치와 테스트 환경에서 확인). 제어기가 리셋을 처리하는 동안(`emergencyStatus` 값 `2`)에 거절되면 상태 `-24` 이니 잠시 후 다시 보내세요. 블록 정지·피드홀드 같은 정지 상태에서 받아들일지는 장비 사정이며, 받아들여지면 선택된 프로그램이 곧바로 바뀌므로 리셋 상태에서 쓰는 것이 안전합니다. 없는 경로는 상태 `-18` 로 갈립니다. 목록에는 파일로 있는데 제어기가 프로그램으로 받지 않는 파일(실장비의 데이터 서버에서 첫 줄 다음에 프로그램 이름이 없는 파일)도 상태 `-18` 이고, 에러 문구가 파일은 있지만 프로그램 양식이 아닐 수 있다고 알립니다 (조작반에서도 고를 수 없었습니다). 파라미터 `3202#0`/`#4` 로 보호된 O8000~O8999·O9000~O9999 번 프로그램은 선택되지 않고 상태 `-22` 입니다 (보호를 풀거나 다른 프로그램을 고르세요). 조작반의 편집 금지 속성은 선택을 막지 않습니다 (테스트 환경에서 확인)
-  - Siemens: `Select` 메서드의 필수 조건은 채널이 Reset 상태인 것이고, 제어기가 그 까닭으로 거절하면 상태 `-22` 입니다 (저희 840D sl 벤치에서는 비상정지로 멈춘 채널에서도 선택을 받았습니다). 로컬 드라이브 등 외부 저장소의 프로그램은 제어기가 동시에 외부에서 실행할 수 있는 프로그램 수(기계 데이터 `MD18362`)만큼만 고를 수 있습니다. 다른 채널들이 그 수를 다 쓰고 있으면 디메시가 제어기에 보내지 않고 상태 `-22` 로 거절하며, 사유에 어느 채널이 어떤 프로그램으로 쓰고 있는지 싣습니다 (그 채널에서 NC 메모리의 프로그램을 고르면 자리가 풀립니다). 저희 벤치에서 제어기는 이 경우 선택을 거절하면서도 그 채널의 선택을 실행용 사본으로 바꿔 두었기 때문입니다. 그 밖의 까닭으로 제어기가 외부 저장소 프로그램의 선택을 거절했을 때도 선택이 바뀌어 있을 수 있으니, 이 주소를 다시 읽어 확인하세요
+  - Fanuc: FOCAS2 사양상 선택 함수는 MEM(자동)·EDIT 모드에서만 쓸 수 있어, MDI·JOG 같은 다른 모드에서는 있는 파일이면 어느 것이든 상태 `-22` 입니다. 자동운전이 기동된 상태(`executionStatus` 값 `3`)에서도 있는 파일이면 어느 것이든(실행 중인 프로그램 자신을 포함) 상태 `-22` 입니다. 비상정지가 걸려 있을 때도 있는 파일이면 어느 것이든 상태 `-22` 이고, 사유가 비상정지를 밝힙니다 (31i 벤치와 테스트 환경에서 확인). 제어기가 리셋을 처리하는 동안(`emergencyStatus` 값 `2`)에 거절되면 상태 `-24` 이니 잠시 후 다시 보내세요. 블록 정지·피드홀드 같은 정지 상태에서 받아들일지는 장비 사정이며, 받아들여지면 선택된 프로그램이 곧바로 바뀌므로 리셋 상태에서 쓰는 것이 안전합니다. 없는 경로는 상태 `-18` 로 갈립니다. 목록에는 파일로 있는데 제어기가 프로그램으로 받지 않는 파일(실장비의 데이터 서버에서 첫 줄 다음에 프로그램 이름이 없는 파일)도 상태 `-18` 이고, 에러 문구가 파일은 있지만 프로그램 양식이 아닐 수 있다고 알립니다 (조작반에서도 고를 수 없었습니다). 파라미터 `3202#0`/`#4` 로 보호된 O8000~O8999·O9000~O9999 번 프로그램은 선택되지 않고 상태 `-22` 입니다 (보호를 풀거나 다른 프로그램을 고르세요). 조작반의 편집 금지 속성은 선택을 막지 않습니다 (테스트 환경에서 확인)
+  - Siemens: 채널의 운전 모드를 디메시가 읽지 못하면 MDI 인지 가릴 수 없어 장비에 보내지 않고 상태 `-17` 입니다. 적은 이름과 대소문자만 다른 파일이 그 폴더에 둘 이상이면 어느 것도 고르지 않고 상태 `-16` 입니다 (저장된 이름 그대로 적으세요). `Select` 메서드의 필수 조건은 채널이 Reset 상태인 것이고, 제어기가 그 까닭으로 거절하면 상태 `-22` 입니다 (저희 840D sl 벤치에서는 비상정지로 멈춘 채널에서도 선택을 받았습니다). 로컬 드라이브 등 외부 저장소의 프로그램은 제어기가 동시에 외부에서 실행할 수 있는 프로그램 수(기계 데이터 `MD18362`)만큼만 고를 수 있습니다. 다른 채널들이 그 수를 다 쓰고 있으면 디메시가 제어기에 보내지 않고 상태 `-22` 로 거절하며, 사유에 어느 채널이 어떤 프로그램으로 쓰고 있는지 싣습니다 (그 채널에서 NC 메모리의 프로그램을 고르면 자리가 풀립니다). 저희 벤치에서 제어기는 이 경우 선택을 거절하면서도 그 채널의 선택을 실행용 사본으로 바꿔 두었기 때문입니다. 그 밖의 까닭으로 제어기가 외부 저장소 프로그램의 선택을 거절했을 때도 선택이 바뀌어 있을 수 있으니, 이 주소를 다시 읽어 확인하세요
   - Mitsubishi: 프로그램 운전 중에는 운전 검색이 거절되어 상태 `-22` 입니다. MDI 프로그램 영역 `//PRG/MDI` 아래는 메인으로 고르지 않고 상태 `-16` 입니다 (MDI 프로그램은 `/machine/channel/mdiProgramContent` 로 쓰면 운전 대상으로도 설정됩니다)
-  - Heidenhain: 프로그램 실행 모드에서만 받습니다. 수동 운전·MDI 모드에서는 상태 `-22` 이고, 프로그램 운전 중에도 상태 `-22` 입니다. 운전이 블록 경계에서 멈춘 동안(`executionStatus` `1`)에는 받아지고, 끝나지 않은 운전은 버려집니다 (테스트 환경에서 확인. 이어서 가공하려면 운전이 끝나거나 취소된 뒤에 쓰세요). 폴더 경로·없는 폴더 아래의 경로·없는 파일은 모두 상태 `-18` 입니다 (테스트 환경에서 확인)
-- Siemens 는 서버의 파일 핸들링 `Select` 메서드를, Fanuc 은 CNC 메모리와 데이터 서버 모두 `cnc_pdf_slctmain` 을, Mitsubishi 는 운전 검색 `Search` 를, Heidenhain 은 `SelectProgram` 을 씁니다. Fanuc 의 데이터 서버 경로에서 선택이 기계 상태가 아닌 사유로 거절되면 storage 모드의 DNC 운전 파일 설정(`cnc_wrdsdncfile`)을 시도하고, 설정한 파일이 되읽혀 확인될 때만 성공으로 답합니다
+  - Heidenhain: MDI 프로그램(`//TNC` 의 `$mdi.h`·`$mdi_inch.h`·`$mdi.i`·`$mdi_inch.i`)은 메인으로 고르지 않고 상태 `-16` 입니다 (이 주소가 MDI 프로그램을 빈 문자열로 읽기 때문입니다. MDI 프로그램은 `/machine/channel/mdiProgramContent` 로 읽습니다). 프로그램 실행 모드에서만 받습니다. 수동 운전·MDI 모드에서는 상태 `-22` 이고, 프로그램 운전 중에도 상태 `-22` 입니다. 운전이 블록 경계에서 멈춘 동안(`executionStatus` `1`)에는 받아지고, 끝나지 않은 운전은 버려집니다 (테스트 환경에서 확인. 이어서 가공하려면 운전이 끝나거나 취소된 뒤에 쓰세요). 폴더 경로·없는 폴더 아래의 경로·없는 파일은 모두 상태 `-18` 입니다 (테스트 환경에서 확인)
+- Siemens 는 서버의 파일 핸들링 `Select` 메서드를, Fanuc 은 CNC 메모리와 데이터 서버 모두 `cnc_pdf_slctmain` 을, Mitsubishi 는 운전 검색 `Search` 를, Heidenhain 은 `SelectProgram` 을 씁니다
 
 ## /machine/channel/programName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1781,29 +1786,33 @@ write: []
 
 표기는 기종을 따릅니다. Fanuc 은 `O0003` 처럼 O 번호, Siemens 는 **확장자를 포함한 파일명**(`PART1.MPF`, 서브프로그램에 들어가면 `SUB1.SPF`)이고 경로는 붙지 않습니다 (경로가 필요하면 `programPath`). Mitsubishi 는 프로그램 파일 이름입니다 (M700·M800 계열은 이 자리에 파일 이름을 줍니다, 레퍼런스 IB-1501209 의 `GetProgramNumber2`).
 
-**프로그램이 선택돼 있지 않으면 빈 문자열입니다** (Fanuc·Mitsubishi 는 테스트 환경에서 확인, Heidenhain 도 같습니다. Siemens 는 840D sl 벤치에서 확인). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (`mainProgramName`·`mainProgramPath`·`programNestLevel` 과 같은 판정입니다, 840D sl 벤치에서 확인). Fanuc 은 MDI 모드에서 경로 없이 `O0000` 입니다 (테스트 환경에서 확인).
+**프로그램이 선택돼 있지 않으면 빈 문자열입니다** (Fanuc·Mitsubishi 는 테스트 환경에서 확인, Heidenhain 도 같습니다. Siemens 는 840D sl 벤치에서 확인). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (`mainProgramName`·`mainProgramPath`·`programNestLevel` 과 같은 판정입니다, 840D sl 벤치에서 확인).
+
+**MDI 프로그램은 선택 없음으로 보아 빈 문자열입니다** (네 기종 공통). MDI 에서 실행 중이거나 실행이 끝난 뒤에도 가리키는 것이 MDI 프로그램이면 빈 문자열이고, MDI 가 부른 서브프로그램이 실행되는 동안은 그 서브프로그램입니다 (Fanuc·Mitsubishi 는 테스트 환경에서, Siemens 는 840D sl 벤치에서 확인. Siemens 는 그 서브프로그램이 끝난 뒤에도 RESET 하기 전까지 그 서브프로그램을 가리켰고, 조작반의 프로그램 창도 같았습니다. Heidenhain 은 테스트 환경에서 제어기가 MDI 의 프로그램 호출을 받지 않았습니다). MDI 인지는 `/machine/channel/operateMode` 로, 무엇을 실행하는지는 `/machine/channel/programCurrentBlock` 으로 보세요 (Heidenhain 은 MDI 에서 블록을 실행하는 동안에도 그 주소가 빈 문자열이라, MDI 프로그램의 내용을 `/machine/channel/mdiProgramContent` 로 읽습니다). Fanuc·Mitsubishi 는 MDI 모드를 벗어나면 곧바로 메모리의 프로그램이 나왔고(테스트 환경에서 확인), Siemens 는 MDA 에서 실행한 뒤 JOG 로 가도 제어기가 MDA 프로그램을 가리켜 빈 문자열이었고 RESET 하고 AUTO 로 가자 메인이 나왔습니다 (840D sl 벤치에서 확인).
 
 Heidenhain 은 `GetExecutionPoint` 가 주는 호출 목록에서 마지막 프로그램의 파일 이름(확장자 포함)입니다. 서브프로그램에 들어가면 그 서브의 이름이 됩니다 (테스트 환경에서 확인). 프로그램을 고르기만 하고 아직 시작하지 않았을 때는 선택된 메인의 이름입니다 (프로그램 포인터가 메인에 있는 것으로 봅니다. `programNestLevel` 이 `1` 인 것과 같습니다).
 
 ## /machine/channel/programPath
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
 ```
 
-현재 실행 중인 프로그램의 전체 경로입니다 (예: `//CNC_MEM/USER/PATH1/O0001`). `channel` 필터. Siemens 는 NCK 내부 경로를 사용자 표기(`//NC/...`)로 변환해 돌려줍니다. 폴더 이름도 `entryList` 가 돌려주는 표기와 같아, 읽은 경로를 그대로 `ncMemoryPath` 에 쓸 수 있습니다. 로컬 드라이브에서 고른 메인 프로그램이 돌 때는 제어기가 실행용 버퍼에서 돌리지만 고른 원래 경로(`//LOCAL_DRIVE/...`)를 돌려줍니다 (840D sl 벤치에서 확인). USB 같은 외부 드라이브에서 고른 메인 프로그램은 `//DEV_3/...` 처럼 파일 탐색과 같은 경로입니다 (USB 드라이브의 이름은 꽂은 구멍을 따릅니다). 840D sl 이 아닌 기종은 제어기 표기 그대로(`//LOCAL_DRIVE:/...` 같은)이고, 그 경로는 `ncMemoryPath` 로 쓰지 못할 수 있습니다 (828D 로는 확인하지 못했습니다). Heidenhain 도 `TNC:` 드라이브의 경로를 `//TNC/...` 로 옮겨 돌려주고(다른 드라이브에서 도는 프로그램은 확인하지 못했습니다), 서브프로그램(`CALL PGM`)에 들어가면 그 서브의 경로가 됩니다. 운전을 시작하기 전에는 선택된 메인의 경로입니다 (테스트 환경에서 확인).
+현재 실행 중인 프로그램의 전체 경로입니다 (예: `//CNC_MEM/USER/PATH1/O0001`). `channel` 필터. Siemens 는 NCK 내부 경로를 사용자 표기(`//NC/...`)로 변환해 돌려줍니다. 폴더 이름도 `entryList` 가 돌려주는 표기와 같아, 읽은 경로를 그대로 `ncMemoryPath` 에 쓸 수 있습니다. 로컬 드라이브에서 고른 메인 프로그램을 실행할 때는 제어기가 실행용 버퍼에서 실행하지만 고른 원래 경로(`//LOCAL_DRIVE/...`)를 돌려줍니다 (840D sl 벤치에서 확인). 제어기가 적어 두는 원래 경로를 디메시가 읽지 못하면 실행용 버퍼의 경로가 그대로 나오고, 그 경로는 `ncMemoryPath` 로 쓰는 경로가 아닙니다. USB 같은 외부 드라이브에서 고른 메인 프로그램은 `//DEV_3/...` 처럼 파일 탐색과 같은 경로입니다 (USB 드라이브의 이름은 꽂은 구멍을 따릅니다). 840D sl 이 아닌 기종은 제어기 표기 그대로(`//LOCAL_DRIVE:/...` 같은)이고, 그 경로는 `ncMemoryPath` 로 쓰지 못할 수 있습니다 (828D 로는 확인하지 못했습니다). Heidenhain 도 `TNC:` 드라이브의 경로를 `//TNC/...` 로 옮겨 돌려주고(USB 드라이브에서 고른 프로그램은 `//USB0/...` 처럼 나옵니다. 테스트 환경에서 고른 데까지 확인했고 그 프로그램을 실행해 보지는 않았습니다), 서브프로그램(`CALL PGM`)에 들어가면 그 서브의 경로가 됩니다. 운전을 시작하기 전에는 선택된 메인의 경로입니다 (테스트 환경에서 확인).
 
-프로그램이 선택돼 있지 않으면 빈 문자열입니다 (Fanuc·Mitsubishi 는 테스트 환경에서 확인, Heidenhain 도 같습니다. Siemens 는 840D sl 벤치에서 확인). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (`mainProgramName`·`mainProgramPath`·`programNestLevel` 과 같은 판정입니다, 840D sl 벤치에서 확인). Fanuc 은 MDI 모드에서 경로 없이 `O0000` 입니다 (테스트 환경에서 확인).
+프로그램이 선택돼 있지 않으면 빈 문자열입니다 (Fanuc·Mitsubishi 는 테스트 환경에서 확인, Heidenhain 도 같습니다. Siemens 는 840D sl 벤치에서 확인). Siemens 는 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 상태도 선택 없음으로 봅니다 (`mainProgramName`·`mainProgramPath`·`programNestLevel` 과 같은 판정입니다, 840D sl 벤치에서 확인).
 
-**Mitsubishi 는 폴더 부분이 실행 중인 프로그램의 것이라는 보장이 없습니다.** 디메시는 이 기종에서 디렉터리와 파일 이름을 따로 읽어 잇는데, **실행 중인 프로그램의 디렉터리를 알려 주는 값은 찾지 못했습니다**. 다만 이 기종의 NC 메모리는 **디렉터리 구성이 고정**이라(폴더를 만들 수 없습니다. `directoryExists` 참조) 사용자 프로그램끼리는 메인과 서브가 다른 폴더에 놓이는 일이 드물어, 실무에서는 대개 맞습니다. 다만 고정 사이클(`//PRG/FIX`)이나 기계 제조사 매크로(`//PRG/MMACRO`)가 호출돼 도는 동안에는 폴더 부분이 메인의 폴더로 나올 수 있습니다 (확인하지 못했습니다). 파일 이름 쪽은 언제나 실행 중인 프로그램의 것입니다.
+**MDI 프로그램은 선택 없음으로 보아 빈 문자열입니다** (네 기종 공통). MDI 에서 실행 중이거나 실행이 끝난 뒤에도 가리키는 것이 MDI 프로그램이면 빈 문자열이고, MDI 가 부른 서브프로그램이 실행되는 동안은 그 서브프로그램입니다 (Fanuc·Mitsubishi 는 테스트 환경에서, Siemens 는 840D sl 벤치에서 확인. Siemens 는 그 서브프로그램이 끝난 뒤에도 RESET 하기 전까지 그 서브프로그램을 가리켰고, 조작반의 프로그램 창도 같았습니다. Heidenhain 은 테스트 환경에서 제어기가 MDI 의 프로그램 호출을 받지 않았습니다). MDI 인지는 `/machine/channel/operateMode` 로, 무엇을 실행하는지는 `/machine/channel/programCurrentBlock` 으로 보세요 (Heidenhain 은 MDI 에서 블록을 실행하는 동안에도 그 주소가 빈 문자열이라, MDI 프로그램의 내용을 `/machine/channel/mdiProgramContent` 로 읽습니다). Fanuc·Mitsubishi 는 MDI 모드를 벗어나면 곧바로 메모리의 프로그램이 나왔고(테스트 환경에서 확인), Siemens 는 MDA 에서 실행한 뒤 JOG 로 가도 제어기가 MDA 프로그램을 가리켜 빈 문자열이었고 RESET 하고 AUTO 로 가자 메인이 나왔습니다 (840D sl 벤치에서 확인).
+
+**Mitsubishi 는 폴더 부분이 실행 중인 프로그램의 것이라는 보장이 없습니다.** 디메시는 이 기종에서 디렉터리와 파일 이름을 따로 읽어 잇는데, **실행 중인 프로그램의 디렉터리를 알려 주는 값은 찾지 못했습니다**. 다만 이 기종의 NC 메모리는 **디렉터리 구성이 고정**이라(폴더를 만들 수 없습니다. `directoryExists` 참조) 사용자 프로그램끼리는 메인과 서브가 다른 폴더에 놓이는 일이 드물어, 실무에서는 대개 맞습니다. 다만 고정 사이클(`//PRG/FIX`)이나 기계 제조사 매크로(`//PRG/MMACRO`)가 호출돼 실행되는 동안에는 폴더 부분이 메인의 폴더로 나올 수 있습니다 (확인하지 못했습니다). MDI 프로그램이 부른 서브프로그램이 실행되는 동안에는 제어기가 주는 폴더가 MDI 프로그램의 것이라, 디메시가 `//PRG/USER` 에 그 이름의 프로그램이 있는지 확인해 있으면 그 경로(`//PRG/USER/<이름>`)를 내고 없으면 빈 문자열을 냅니다 (시뮬레이터에서 확인). 파일 이름 쪽은 언제나 실행 중인 프로그램의 것입니다.
 
 ## /machine/channel/programSequenceNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1835,7 +1844,7 @@ write: []
 ## /machine/channel/programBlockCounter
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1860,12 +1869,12 @@ write: []
 
 Siemens 의 행 번호는 **지금 실행 중인 파일 기준**입니다. 서브프로그램에 들어가면 서브 파일의 행 번호로 바뀌고, 메인으로 복귀하면 메인 파일의 행 번호로 돌아옵니다 (테스트 환경에서 확인). 그래서 이 숫자만으로는 어느 파일의 몇 행인지 알 수 없습니다. 메인의 3행과 서브의 3행이 같은 `3` 입니다. 파일까지 특정하려면 `/machine/channel/programName` · `/machine/channel/programNestLevel` 을 함께 읽으세요. 중첩 전환 순간(1초 미만)에는 세 값의 조합이 잠시 어긋난 샘플이 나올 수 있습니다 (레벨이 이름보다 먼저 갱신됨).
 
-Heidenhain 도 **지금 실행 중인 파일 기준**이라 Siemens 와 같은 방법으로 읽으세요. 같은 파일 안의 서브루틴(`CALL LBL`)을 도는 동안에는 그 파일의 블록 번호가 나옵니다. 블록이 실행 중일 때만 번호를 내고 그 밖에는 `0` 입니다: 운전을 시작하기 전과 운전이 끝난 뒤가 `0` 이고 (끝나면 조작반의 커서도 프로그램 처음으로 돌아갑니다), `M0`·싱글블록으로 멈춰 있으면 그 블록의 번호입니다. MDI 는 블록을 실행하는 동안에도 `0` 입니다 (테스트 환경에서 그동안 HEIDENHAIN DNC 의 프로그램 상태가 '선택된 프로그램 없음' 이었고, MDI 의 실행 상태를 읽는 다른 길은 찾지 못했습니다).
+Heidenhain 도 **지금 실행 중인 파일 기준**이라 Siemens 와 같은 방법으로 읽으세요. 같은 파일 안의 서브루틴(`CALL LBL`)을 실행하는 동안에는 그 파일의 블록 번호가 나옵니다. 블록이 실행 중일 때만 번호를 내고 그 밖에는 `0` 입니다: 운전을 시작하기 전과 운전이 끝난 뒤가 `0` 이고 (끝나면 조작반의 커서도 프로그램 처음으로 돌아갑니다), `M0`·싱글블록으로 멈춰 있으면 그 블록의 번호입니다. MDI 는 블록을 실행하는 동안에도 `0` 입니다 (테스트 환경에서 그동안 HEIDENHAIN DNC 의 프로그램 상태가 '선택된 프로그램 없음' 이었고, MDI 의 실행 상태를 읽는 다른 길은 찾지 못했습니다).
 
 ## /machine/channel/programLastBlock
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1878,7 +1887,7 @@ write: []
 ## /machine/channel/programCurrentBlock
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1893,7 +1902,7 @@ write: []
 | `programCurrentBlock` | `""` | 프로그램의 **첫 줄** |
 | `programNextBlock` | 첫 블록 | 그 **다음** 줄 |
 
-Heidenhain 은 Siemens·Mitsubishi 와 같이 `""` 입니다. 프로그램이 운전 중이거나 정지·중단 상태일 때만(오류로 멈춘 동안 포함, `executionStatus` 가 `0` 이 아닐 때) 그 블록의 원문을 내고, 운전을 시작하기 전과 운전이 끝난 뒤에는 `""` 입니다. 원문은 대화형 프로그램의 줄 그대로라 앞의 블록 번호까지 들어 있습니다 (예: `"9 CYCL DEF 9.0 DWELL TIME"`, 테스트 환경에서 확인). `programNextBlock` 은 Heidenhain 에서 상태 `-20` 입니다.
+Heidenhain 은 Siemens·Mitsubishi 와 같이 `""` 입니다. 프로그램이 운전 중이거나 정지·중단 상태일 때만(오류로 멈춘 동안 포함, `executionStatus` 가 `0` 이 아닐 때) 그 블록의 원문을 내고, 운전을 시작하기 전과 운전이 끝난 뒤에는 `""` 입니다. MDI 에서는 블록을 실행하는 동안에도 `""` 입니다 (그동안 `executionStatus` 도 `0` 입니다. 테스트 환경에서 확인). MDI 프로그램의 내용은 `/machine/channel/mdiProgramContent` 로 읽습니다. 원문은 대화형 프로그램의 줄 그대로라 앞의 블록 번호까지 들어 있습니다 (예: `"9 CYCL DEF 9.0 DWELL TIME"`, 테스트 환경에서 확인). `programNextBlock` 은 Heidenhain 에서 상태 `-20` 입니다.
 
 Siemens 와 Mitsubishi 는 "실행 중인 블록 없음" 을 표현할 수단이 있습니다 (Mitsubishi 는 벤더가 실행 위치를 `0`=운전 안 함으로 알려줍니다). Fanuc 에서 디메시가 읽는 `cnc_rdexecprog` 는 선독(look-ahead) 버퍼를 돌려주므로 그 첫 줄이 "현재" 로 나가는데, 정지 중에 그 줄은 실제로는 **다음에 실행될 블록**입니다.
 
@@ -1906,7 +1915,7 @@ Siemens 와 Mitsubishi 는 "실행 중인 블록 없음" 을 표현할 수단이
 ## /machine/channel/programNextBlock
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1919,7 +1928,7 @@ write: []
 ## /machine/channel/programLookAhead
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1934,7 +1943,7 @@ write: []
 ## /machine/channel/programNestLevel
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1942,18 +1951,22 @@ write: []
 
 프로그램 호출 중첩 단계입니다 (뜻은 `desc` 로 함께 옵니다): `0` = 프로그램 없음, `1` = 메인, `2`~ = 서브프로그램 (L1, L2, …). `channel` 필터. **Siemens·Mitsubishi·Heidenhain 지원** (Fanuc 은 상태 `-20`).
 
-**세는 것은 실행이 아니라 프로그램 포인터의 깊이입니다.** 프로그램이 걸려 있으면 운전 중이 아니어도 `1` 입니다 (테스트 환경에서 확인: Siemens·Mitsubishi 는 리셋·중단 상태에서 `1`). "지금 돌고 있나" 는 `/machine/channel/executionStatus` 가 답합니다.
+**세는 것은 실행이 아니라 프로그램 포인터의 깊이입니다.** 프로그램이 걸려 있으면 운전 중이 아니어도 `1` 입니다 (테스트 환경에서 확인: Siemens·Mitsubishi 는 리셋·중단 상태에서 `1`). "지금 실행 중인가" 는 `/machine/channel/executionStatus` 가 답합니다.
 
 Siemens 는 프로그램 주소 넷(`programName`·`programPath`·`mainProgramName`·`mainProgramPath`)이 선택 없음(빈 문자열)으로 보는 상태에서 `0` 입니다. 제어기가 기본 프로그램 `MPF0` 을 가리킬 때와, 외부 저장소 프로그램의 선택이 실패해 제어기가 그 채널의 선택을 실행용 사본으로만 바꿔 둔 때입니다 (840D sl 벤치에서 확인. 그때도 조작반의 Program levels 창에는 `MPF0` 이나 그 사본의 이름이 보입니다).
 
-Mitsubishi 는 벤더 값이 **서브프로그램을 몇 겹 파고들었는지**(메인이 `0`)라 우리 눈금과 한 칸 달라, 디메시가 맞춰서 내보냅니다. `0`(프로그램 없음)과 `1`(메인)을 가르기 위해 이 주소만 장비 조회가 한 번 더 붙습니다.
+**MDI 프로그램은 선택 없음으로 보아 `0` 입니다** (Siemens·Mitsubishi·Heidenhain 공통). 가리키는 것이 MDI 프로그램인 동안은 프로그램 주소 넷이 빈 문자열인 것과 같은 판정이고, MDI 가 부른 서브프로그램이 실행되는 동안은 그대로 셉니다 (`2`~).
+
+Siemens 는 MDI 가 부른 서브프로그램이 끝난 뒤 리셋하기 전까지 `programName`·`programPath` 가 그 서브프로그램을 가리키는데, 이 값은 그동안 `0` 입니다 (840D sl 벤치에서 확인. 조작반의 프로그램 창도 리셋 전까지 그 서브프로그램을 보입니다).
+
+Mitsubishi 는 벤더 값이 **서브프로그램을 몇 겹 파고들었는지**(메인이 `0`)라 우리 눈금과 한 칸 달라, 디메시가 맞춰서 내보냅니다. `0`(프로그램 없음)과 `1`(메인)을 가르기 위해 이 주소만 장비 조회가 두 번까지 더 붙습니다 (벤더 값이 `0` 일 때 지금 블록을 한 번 읽고, 블록이 있으면 메인이 MDI 프로그램인지 한 번 더 묻습니다).
 
 Heidenhain 은 다른 프로그램을 부르는 호출을 한 단계로 세고, 같은 파일 안의 서브루틴을 부르는 `CALL LBL` 은 세지 않습니다 (테스트 환경에서 `CALL PGM` 으로 확인. `CALL SELECTED PGM`·사이클 12 로 부른 경우는 확인하지 못했습니다). TNC7 사용 설명서('Nesting of programming techniques')는 다른 프로그램을 부르는 중첩을 19단까지로 적어, 이 값은 `20` 까지입니다. 운전을 시작하기 전에도 프로그램이 선택돼 있으면 `1` 입니다.
 
 ## /machine/channel/mdiProgramContent
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -1966,15 +1979,15 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 - **읽기는 저장된 글을 그대로 줍니다.** 끝 표시 `%` 는 쓸 때 값에 직접 넣으세요 (`fileContent` 와 같습니다). 읽은 글을 그대로 쓰면 같은 프로그램이 됩니다. 조작반 화면은 블록 끝을 `;` 로 그리고 낱말 사이를 띄워 보여 주지만, 글에서 블록 끝은 줄바꿈이고 간격은 보낸 그대로입니다 (테스트 환경에서 확인). Mitsubishi 조작반에서 입력한 블록은 줄 끝이 `\r\n` 으로 저장되는데, 읽을 때 `\n` 으로 바꿉니다. Mitsubishi 의 MDI 프로그램은 NC 메모리의 `//PRG/MDI/MDI.PRG` 파일이라 `fileContent` 로 읽을 수도 있지만, 쓰기는 이 주소로만 받습니다 (파일 주소로 쓰면 장비에 보내지 않고 상태 `-18` 이며, 에러 문구가 이 주소를 알립니다).
 - **Heidenhain 은 조작반의 두 설정이 고르는 파일을 읽습니다.** 측정 단위(조작반 설정의 기계 설정에서 mm·inch, 기계 파라미터 `unitOfMeasure`)와 MDI 의 입력 형식(기계 파라미터 `programInputMode`, Klartext·ISO)에 따라 `//TNC/nc_prog` 의 `$mdi.h`(mm·Klartext)·`$mdi_inch.h`(inch·Klartext)·`$mdi.i`(mm·ISO)·`$mdi_inch.i`(inch·ISO) 중 하나입니다. 앞의 둘은 TNC7 사용 설명서(MDI application)가 적은 이름이고, ISO 의 둘과 폴더는 테스트 환경의 조작반이 MDI 에서 연 파일입니다. 디메시는 읽을 때마다 두 설정을 제어기에 물어 파일을 고르므로 설정을 바꾼 뒤 다시 연결하지 않아도 됩니다. 조작반에서 고르기만 하고 적용하기 전에는 이전 설정의 파일을 읽었습니다. ISO 입력의 빈 프로그램은 `%$MDI G71 *\nN99999999 %$MDI G71 *\n` 이었습니다. 운전 모드와 무관하게 읽히고, 같은 파일을 `fileContent` 로도 읽을 수 있습니다 (모두 테스트 환경에서 확인). 디메시가 두 설정을 그 제어기에서 찾지 못하면 상태 `-20` 입니다. MDI 프로그램은 조작반의 MDI 에서 고치세요 (파일 주소로 쓰는 것도 네 파일 모두 장비에 보내지 않고 상태 `-18` 입니다).
 - **Fanuc 은 쓰는 글이 머리줄 `O0000` 으로 시작해야 합니다.** 읽은 글처럼 맨 앞에 두세요. 없으면 상태 `-16` 이고, `O1234` 같은 다른 번호로 시작해도 같습니다. 제어기가 MDI 프로그램에 늘 붙이는 머리줄이라 NC Guide(0i-F Plus·30i-B)의 조작반에서도 지울 수 없었습니다. 디메시는 이 머리줄을 떼고 그 뒤의 글을 그대로 보내고, 제어기가 머리줄을 다시 붙여 그 바로 뒤에 잇습니다. 그래서 머리줄 뒤에 같은 줄로 블록이 이어진 글(`O0000G1Y20.`)도 그 모양 그대로 저장되고, 읽은 글을 그대로 쓰면 같은 글이 됩니다 (테스트 환경에서 확인. 실행이 끝나 지워진 `O0000%` 만은 그대로 쓰면 비우기라 `O0000\n%` 로 저장됩니다).
-- **끝 표시 `%` 는 마지막 줄에 혼자 둡니다.** Fanuc 은 꼭 있어야 하고, 없으면 상태 `-16`(쓰기 값 오류)입니다 (제어기가 마지막 블록에 붙여 `M30%` 처럼 저장합니다). Mitsubishi 는 없어도 되고(제어기가 `%` 없는 프로그램도 그대로 돌렸습니다, 테스트 환경에서 확인), 그렇게 쓴 프로그램은 읽어도 `%` 없이 나옵니다. `%` 뒤에는 줄바꿈도 두지 않습니다.
+- **끝 표시 `%` 는 마지막 줄에 혼자 둡니다.** Fanuc 은 꼭 있어야 하고, 없으면 상태 `-16`(쓰기 값 오류)입니다 (제어기가 마지막 블록에 붙여 `M30%` 처럼 저장합니다). Mitsubishi 는 없어도 되고(제어기가 `%` 없는 프로그램도 그대로 실행했습니다, 테스트 환경에서 확인), 그렇게 쓴 프로그램은 읽어도 `%` 없이 나옵니다. `%` 뒤에는 줄바꿈도 두지 않습니다.
 - **쓰기는 MDI 프로그램을 통째로 바꿉니다.** Fanuc 은 `O0000\n%`, Mitsubishi 는 `%` 를 쓰면 비웁니다. 빈 문자열 `""` 은 상태 `-16` 입니다 (Mitsubishi 는 빈 글로 덮어쓰면 성공으로 답하고 내용이 그대로였습니다, 테스트 환경에서 확인).
-- **Fanuc 은 쓴 뒤 실행 위치를 맨 위로 옮깁니다.** 조작반 화면은 프로그램을 실행 위치(커서)부터 보여 주는데, 제어기는 쓴 프로그램의 실행 위치를 끝 쪽 블록에 두어 위 블록이 가려졌습니다. 사이클 시작은 실행 위치와 무관하게 맨 위부터 돌았습니다 (리셋을 눌러 커서가 끝 표시 `%` 로 간 뒤에도). 화면은 실행 위치가 바뀌는 것을 보고 다시 그리는 것으로 보여, 디메시는 옮기기 전에 0.5초 기다립니다. 곧바로 옮기거나 0.3초만 기다리면 화면이 앞의 프로그램을 그대로 보여 주는 때가 있었고, 0.5초를 기다린 뒤에는 시험한 쓰기마다 새 프로그램이 그려졌습니다. `O0000\n%` 로 비운 프로그램은 머리줄뿐이라 실행 위치가 이미 맨 위라 옮겨도 바뀌는 것이 없어 화면이 앞의 프로그램을 보여 주었으므로, 디메시는 한 블록 아래로 옮겼다가 0.5초 뒤 되돌립니다. 그래서 Fanuc 의 쓰기는 0.5초쯤, 비우기는 1초쯤 더 걸립니다. 화면이 앞의 프로그램을 보여 줄 때도 저장된 프로그램과 시작 위치는 같았습니다 (모두 테스트 환경에서 확인).
+- **Fanuc 은 쓴 뒤 실행 위치를 맨 위로 옮깁니다.** 조작반 화면은 프로그램을 실행 위치(커서)부터 보여 주는데, 제어기는 쓴 프로그램의 실행 위치를 끝 쪽 블록에 두어 위 블록이 가려졌습니다. 사이클 시작은 실행 위치와 무관하게 맨 위부터 실행했습니다 (리셋을 눌러 커서가 끝 표시 `%` 로 간 뒤에도). 화면은 실행 위치가 바뀌는 것을 보고 다시 그리는 것으로 보여, 디메시는 옮기기 전에 0.5초 기다립니다. 곧바로 옮기거나 0.3초만 기다리면 화면이 앞의 프로그램을 그대로 보여 주는 때가 있었고, 0.5초를 기다린 뒤에는 시험한 쓰기마다 새 프로그램이 그려졌습니다. `O0000\n%` 로 비운 프로그램은 머리줄뿐이라 실행 위치가 이미 맨 위라 옮겨도 바뀌는 것이 없어 화면이 앞의 프로그램을 보여 주었으므로, 디메시는 한 블록 아래로 옮겼다가 0.5초 뒤 되돌립니다. 그래서 Fanuc 의 쓰기는 0.5초쯤, 비우기는 1초쯤 더 걸립니다. 화면이 앞의 프로그램을 보여 줄 때도 저장된 프로그램과 시작 위치는 같았습니다 (모두 테스트 환경에서 확인).
 - **제어기가 받아도 다른 프로그램으로 저장되는 글은 상태 `-16` 으로 거절합니다** (테스트 환경에서 확인): 마지막 줄이 아닌 자리의 `%`(끝 표시라 주석 안이어도 그 자리에서 프로그램이 끊깁니다)와 블록과 같은 줄의 `%`, 괄호 주석 밖의 `;`(블록은 줄바꿈으로 나눕니다. 디메시가 `;` 를 줄바꿈으로 바꾸지 않습니다. Mitsubishi 는 그대로 저장한 `;` 를 실행할 때 `P32 Illegal address` 로 멈췄습니다), CR `\r`(줄 끝은 `\n` 만 쓰세요), NUL. Mitsubishi 에서 확인한 것은 `;` 뿐이고 나머지는 Fanuc 과 같은 규칙을 둔 것입니다. 특히 Mitsubishi 의 CR 거절은 줄 끝을 `\n` 하나로 두려는 디메시의 선택입니다 (Mitsubishi 조작반은 줄 끝을 `\r\n` 으로 저장하고, 디메시는 읽을 때 `\n` 으로 바꿉니다). 너무 길어도 상태 `-16` 입니다: Fanuc 은 FOCAS2 사양대로 머리줄 `O0000` 뒤의 글이 Series 30i·0i-D/F 에서 500글자, 16i/18i/21i 에서 470글자이고, Mitsubishi 는 매뉴얼(M800/M80/E80 Instruction Manual §3.3)의 MDI 한도인 2000글자를 줄 끝과 끝 표시 `%` 까지 바이트로 세어 넘으면 장비에 보내지 않습니다. Fanuc 제어기가 CNC 프로그램에 쓸 수 없는 글자라며 쓰기를 거절해도 상태 `-16` 입니다 (FOCAS2 사양의 `cnc_wrmdiprog`). 그 밖의 글자는 디메시가 고치거나 막지 않고, 테스트 환경의 NC Guide 는 소문자·기호·제어 문자·한글 바이트도 받아 그대로 저장했습니다.
-- **쓰기는 MDI 프로그램이 돌지 않을 때만 받습니다.** 실행 중이거나 중간에 멈춘 상태(싱글 블록 정지·일시 정지)면 상태 `-22` 이니 리셋한 뒤 다시 쓰세요. Fanuc 은 멈춘 상태에서 새 프로그램을 받지만 실행 위치는 옛 프로그램의 자리에 남아, 다음 사이클 시작이 새 프로그램의 중간부터 돌 수 있었습니다. Mitsubishi 는 실행이 시작된 직후의 쓰기를 제어기가 받아 도는 중에 내용이 바뀌었습니다 (둘 다 테스트 환경에서 확인). 실행이 끝까지 가서 멈춰 있는 상태(Mitsubishi 의 스톱 코드 `T03 0304`)에서는 받습니다. Fanuc 은 끝까지 돈 뒤 리셋이 아니라 정지 상태로 남을 수 있는데(31i 벤치는 매번 그랬습니다), 그 상태에서 쓴 프로그램도 다음 사이클 시작이 맨 앞부터 돌렸습니다 (31i 벤치에서 확인).
-- **Mitsubishi 는 쓰고 나서 그 `channel` 의 계통을 MDI 운전 대상으로 설정합니다.** 글은 썼는데 이 설정이 거절되면 에러로 끝나지만, 그때도 MDI 프로그램의 내용은 이미 바뀌어 있습니다. 조작반 편집 화면에서 `INPUT` 으로 MDI 를 설정한 것과 같은 상태(모니터 화면의 `MDI SET`)가 되어, 사이클 시작이 쓴 블록을 맨 앞부터 돌립니다 (테스트 환경에서 확인). 이 설정은 실행이 끝나거나 리셋·비상정지 해제로 풀리므로(`MDI NON`), 같은 블록을 다시 돌리려면 다시 쓰거나 조작반에서 설정하세요. 설정이 풀린 계통은 사이클 시작을 눌러도 아무것도 돌리지 않고 `T03 0304` 로 멈췄습니다.
-- **Mitsubishi 의 MDI 프로그램이 계통마다 따로인지는 파라미터 `#1285 ext21/bit0`(여러 계통 프로그램 관리)이 정합니다.** `0` 이면 계통들이 MDI 프로그램 하나를 함께 썼습니다. 어느 `channel` 로 읽어도 같은 블록이 나오고, 한 계통에 쓰면 이미 MDI 가 설정된 다른 계통도 새 블록을 돌리며, 쓰기가 실행 중인지 보는 대상도 모든 계통입니다. `1` 이면 계통마다 따로입니다. `channel` 이 그 계통의 MDI 프로그램을 읽고 쓰며, 다른 계통이 자기 MDI 를 돌리고 있어도 씁니다 (둘 다 테스트 환경에서 확인). 그때 `//PRG/MDI` 에는 계통 2 의 것이 계통 번호를 붙인 `$2$MDI.PRG` 로 보이지만, `mainProgramPath` 는 어느 계통에서나 `//PRG/MDI/MDI.PRG` 로 답했습니다. 디메시는 연결할 때 이 파라미터를 읽고, 제어기가 그런 파라미터가 없다고 답하면 `0` 으로 다룹니다. 읽지 못했으면 `channel` 2 이상이 상태 `-17` 이며 문구가 다시 연결하라고 알립니다.
+- **쓰기는 MDI 프로그램이 실행 중이 아닐 때만 받습니다.** 실행 중이거나 중간에 멈춘 상태(싱글 블록 정지·일시 정지)면 상태 `-22` 이니 리셋한 뒤 다시 쓰세요. Mitsubishi 는 메모리의 프로그램을 운전하다 중간에 멈춘 채 MDI 모드로 바꾼 상태도 상태 `-22` 입니다 (그 상태의 사이클 시작은 MDI 를 실행하지 않았습니다, 테스트 환경에서 확인). Fanuc 은 멈춘 상태에서 새 프로그램을 받지만 실행 위치는 옛 프로그램의 자리에 남아, 다음 사이클 시작이 새 프로그램을 중간부터 실행할 수 있었습니다. Mitsubishi 는 실행이 시작된 직후의 쓰기를 제어기가 받아 실행 중에 내용이 바뀌었습니다 (둘 다 테스트 환경에서 확인). 실행이 끝까지 가서 멈춰 있는 상태(Mitsubishi 의 스톱 코드 `T03 0304`)에서는 받습니다. Fanuc 은 끝까지 실행한 뒤 리셋이 아니라 정지 상태로 남을 수 있는데(31i 벤치는 매번 그랬습니다), 그 상태에서 쓴 프로그램도 다음 사이클 시작이 맨 앞부터 실행했습니다 (31i 벤치에서 확인).
+- **Mitsubishi 는 쓰고 나서 그 `channel` 의 계통을 MDI 운전 대상으로 설정합니다.** 글은 썼는데 이 설정이 거절되면 에러로 끝나지만, 그때도 MDI 프로그램의 내용은 이미 바뀌어 있습니다. 조작반 편집 화면에서 `INPUT` 으로 MDI 를 설정한 것과 같은 상태(모니터 화면의 `MDI SET`)가 되어, 사이클 시작이 쓴 블록을 맨 앞부터 실행합니다 (테스트 환경에서 확인). 이 설정은 실행이 끝나거나 리셋·비상정지 해제로 풀리므로(`MDI NON`), 같은 블록을 다시 실행하려면 다시 쓰거나 조작반에서 설정하세요. 설정이 풀린 계통은 사이클 시작을 눌러도 아무것도 실행하지 않고 `T03 0304` 로 멈췄습니다.
+- **Mitsubishi 의 MDI 프로그램이 계통마다 따로인지는 파라미터 `#1285 ext21/bit0`(여러 계통 프로그램 관리)이 정합니다.** `0` 이면 계통들이 MDI 프로그램 하나를 함께 썼습니다. 어느 `channel` 로 읽어도 같은 블록이 나오고, 한 계통에 쓰면 이미 MDI 가 설정된 다른 계통도 새 블록을 실행하며, 쓰기가 실행 중인지 보는 대상도 모든 계통입니다. `1` 이면 계통마다 따로입니다. `channel` 이 그 계통의 MDI 프로그램을 읽고 쓰며, 다른 계통이 자기 MDI 를 실행하고 있어도 씁니다 (둘 다 테스트 환경에서 확인). 그때 `//PRG/MDI` 에는 계통 2 의 것이 계통 번호를 붙인 `$2$MDI.PRG` 로 보입니다. 디메시는 연결할 때 이 파라미터를 읽고, 제어기가 그런 파라미터가 없다고 답하면 `0` 으로 다룹니다. 읽지 못했으면 `channel` 2 이상이 상태 `-17` 이며 문구가 다시 연결하라고 알립니다.
 - **디메시는 MDI 프로그램을 실행하지 않습니다.** 사이클 시작은 작업자가 조작반에서 합니다.
-- **읽기는 실행 위치를 바꾸지 않습니다.** Fanuc 은 리셋 상태에서 MDI 프로그램을 읽으면 실행 위치를 맨 위로 옮기므로, 디메시가 읽기 전의 자리를 기억했다가 되돌립니다 (테스트 환경에서 확인). 되돌리지 못하면 상태 `-17` 과 함께 그 사실을 알리니, 다음 사이클 시작이 어디서 시작하는지 조작반에서 확인하세요. 실행 중이나 싱글 블록으로 멈춘 중에도 읽을 수 있고, 그때는 실행 위치가 움직이지 않아 다음 사이클 시작이 이어지는 블록부터 돌았습니다 (테스트 환경에서 확인).
+- **읽기는 실행 위치를 바꾸지 않습니다.** Fanuc 은 리셋 상태에서 MDI 프로그램을 읽으면 실행 위치를 맨 위로 옮기므로, 디메시가 읽기 전의 자리를 기억했다가 되돌립니다 (테스트 환경에서 확인). 되돌리지 못하면 상태 `-17` 과 함께 그 사실을 알리니, 다음 사이클 시작이 어디서 시작하는지 조작반에서 확인하세요. 실행 중이나 싱글 블록으로 멈춘 중에도 읽을 수 있고, 그때는 실행 위치가 움직이지 않아 다음 사이클 시작이 이어지는 블록부터 실행했습니다 (테스트 환경에서 확인).
 - **실행이 끝나면 MDI 프로그램이 지워질 수 있습니다.** Fanuc 은 NC Guide 와 31i 벤치 모두 끝 표시까지 실행하면 지웠습니다. 리셋으로도 지우는지는 파라미터 `3203#7` 이 정하고, 31i 벤치는 `1` 이라 리셋으로도 지웠고 NC Guide 는 `0` 이라 지우지 않았습니다. 그래서 실행이 끝나거나 리셋한 뒤 읽으면 빈 프로그램일 수 있습니다. Mitsubishi 테스트 환경은 지우지 않는 설정이었습니다 (파라미터 `#1288 ext24/bit0` 이 `0`. `1` 이면 실행이 끝나거나 리셋·비상정지 해제·전원 투입 때 지운다고 매뉴얼이 적습니다).
 - 경로가 둘 이상인 장비는 `channel` 로 경로를 고릅니다.
 - Fanuc 은 읽기에 쓰는 함수(`cnc_rdpdf_line`·`cnc_pdf_rdactpt`·`cnc_pdf_wractpt`)나 쓰기에 쓰는 함수(`cnc_wrmdiprog`)가 없는 라이브러리면 그 동작이 상태 `-20` 입니다 (Fanuc 라이브러리에 들어 있는 함수는 제품에 따라 다릅니다). `cnc_pdf_wractpt` 가 없으면 쓴 뒤 실행 위치를 옮기지 않습니다.
@@ -1982,7 +1995,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/variable/variableValue
 ```yaml
 value_type: "float"
-null_able: true
+nullable: true
 required_filters: ["channel", "variable"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1990,7 +2003,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 
 **매크로 변수(Fanuc·Mitsubishi) / R 파라미터(Siemens)** 를 읽고/씁니다 (read + write). `variable` 필터에 변수 번호 (예: `variable=100` → Fanuc·Mitsubishi `#100`, Siemens `R100`). 반환 `float`, 쓰기는 `{"value": 3.14}`. **읽기는** 범위/콤마 확장을 지원합니다. `variable=100-105` 는 6개 값 배열. 쓰기는 항상 단일 변수입니다 (확장 문법은 상태 `-18` 로 거절: 모든 쓰기 공통 규칙). Fanuc·Mitsubishi 의 **미설정(vacant) 매크로 변수는 `null`** 입니다. 조작반 커스텀 매크로 화면에 빈 칸(Fanuc 은 `DATA EMPTY`)으로 뜨는 그 상태이며 값 `0` 과 구분됩니다. 범위 확장에서도 그 자리만 `null` 이 됩니다 (예: `[3.14, null]`).
 
-**쓸 수 있는 번호는 기종·옵션마다 다릅니다.** 그 장비에 없는 번호는 **상태 `-18`** 로 돌아옵니다 (읽기·쓰기 모두). 고칠 것은 `variable` 값 하나이며, 그 장비에 실제로 있는 번호는 조작반의 변수 화면이 알려줍니다. Fanuc·Mitsubishi 는 디메시가 목록을 들지 않고 번호를 그대로 전달하므로 에러 문자열에 벤더가 밝힌 사유가 실립니다. **Siemens 는 R 파라미터 개수를 알고 있습니다.** 연결할 때 채널별로 `numRParams`(머신 데이터 `28050`)를 읽어 두고, **R 은 `0` 부터** 세므로 `0`~개수-1 을 벗어난 번호는 장비에 묻지 않고 즉시 상태 `-18` 로 거절하며 에러 문자열에 허용 범위와 개수를 싣습니다 (예: `expected 0-99`). 그래서 쓰기 전에 읽기로 번호를 확인하는 방어가 Siemens 에서도 통합니다. 범위 확장에 없는 번호가 섞이면 요청 **전체가 상태 `-15`** 로 실패합니다 (부분 배열이 오지 않습니다). 미설정(vacant) 변수는 에러가 아니라 `null` 원소라 확장을 깨지 않는 것과 구분하세요. 문법 자체가 범위 밖인 번호(Fanuc 은 `0`~`89999`)도 같은 상태 `-18` 이되, 이쪽은 장비에 묻지 않고 즉시 거절합니다. Fanuc 의 `#10000` 이상은 P-code 매크로 변수라 Macro Executor 옵션이 있는 장비에만 있습니다. 옵션이 없으면 그 번호도 같은 상태 `-18` 이고 에러 문자열에 옵션 이름이 실리며, 배치(`/read/batch`·`deemesh_read_batch`)에 함께 넣은 다른 번호는 그대로 읽힙니다 (테스트 환경에서 확인. 범위·콤마 확장은 위처럼 요청 전체가 상태 `-15` 입니다). 옵션이 있는 장비에서 P-code 매크로 변수의 값을 읽고 쓰는 것은 아직 확인하지 못했습니다.
+**쓸 수 있는 번호는 기종·옵션마다 다릅니다.** 그 장비에 없는 번호는 **상태 `-18`** 로 돌아옵니다 (읽기·쓰기 모두). 고칠 것은 `variable` 값 하나이며, 그 장비에 실제로 있는 번호는 조작반의 변수 화면이 알려줍니다. Fanuc·Mitsubishi 는 디메시가 목록을 들지 않고 번호를 그대로 전달하므로 에러 문자열에 벤더가 밝힌 사유가 실립니다. **Siemens 는 R 파라미터 개수를 알고 있습니다.** 연결할 때 채널별로 `numRParams`(머신 데이터 `28050`)를 읽어 두고, **R 은 `0` 부터** 세므로 `0`~개수-1 을 벗어난 번호는 장비에 묻지 않고 즉시 상태 `-18` 로 거절하며 에러 문자열에 허용 범위와 개수를 싣습니다 (예: `expected 0-99`). 연결할 때 그 개수를 읽지 못한 채널에서는 `0` 미만만 먼저 거절하고, 없는 번호는 장비에 물은 뒤 상태 `-17` 로 돌아옵니다. 그래서 쓰기 전에 읽기로 번호를 확인하는 방어가 Siemens 에서도 통합니다. 범위 확장에 없는 번호가 섞이면 요청 **전체가 상태 `-15`** 로 실패합니다 (부분 배열이 오지 않습니다). 미설정(vacant) 변수는 에러가 아니라 `null` 원소라 확장을 깨지 않는 것과 구분하세요. 문법 자체가 범위 밖인 번호(Fanuc 은 `0`~`89999`)도 같은 상태 `-18` 이되, 이쪽은 장비에 묻지 않고 즉시 거절합니다. Fanuc 의 `#10000` 이상은 P-code 매크로 변수라 Macro Executor 옵션이 있는 장비에만 있습니다. 옵션이 없으면 그 번호도 같은 상태 `-18` 이고 에러 문자열에 옵션 이름이 실리며, 배치(`/read/batch`·`deemesh_read_batch`)에 함께 넣은 다른 번호는 그대로 읽힙니다 (테스트 환경에서 확인. 범위·콤마 확장은 위처럼 요청 전체가 상태 `-15` 입니다). 옵션이 있는 장비에서 P-code 매크로 변수의 값을 읽고 쓰는 것은 아직 확인하지 못했습니다.
 
 **Mitsubishi 에서 제어기가 보호로 막은 쓰기는 상태 `-22`(기계 상태)입니다.** 파라미터 `#12111`~`#12114` 가 정한 공통 변수 설정 보호 범위에 든 번호, 그리고 데이터 보호 키 2(PLC 신호 `*KEY2`, `Y709`)가 꺼진 동안의 쓰기가 그렇습니다 (시뮬레이터에서 확인). 번호가 없는 것이 아니므로 조작반에서 보호를 푼 뒤 다시 쓰세요. 읽기는 막히지 않습니다.
 
@@ -2003,7 +2016,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/userData/userDataValue
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["channel", "userData"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -2011,7 +2024,7 @@ write: ["nc_opcua_siemens"]
 
 Siemens **채널 GUD(채널별 GUD)** 사용자 변수를 읽고/씁니다 (**OPC-UA(Siemens) 전용**). `channel` 과 `userData` 두 필터가 필요하며, `channel` 이 가리키는 채널의 변수만 다룹니다. NC 전체가 공유하는 전역 변수는 이 주소로 접근하지 않습니다.
 
-반환 타입은 `object` 입니다. GUD 는 변수마다 타입이 달라 값이 무슨 타입인지 함께 알려주는 **자기 서술적 엔벨로프** `{"type":..,"data":..}` 로 옵니다.
+반환 타입은 `object` 입니다. GUD 는 변수마다 타입이 달라 값이 **타입과 값을 함께 실은 객체** `{"type":..,"data":..}` 로 옵니다.
 
 **userData**: `<블록>:<이름>` 또는 `<블록>:<이름>[<인덱스>]` 형식입니다. 블록은 변수를 정의한 GUD 정의 블록 이름입니다: `SGUD`·`MGUD`·`UGUD`·`GUD4`~`GUD9` (대소문자 무관. 예: `UGUD.DEF` 에 정의한 변수는 `UGUD:`). 이름도 대소문자를 가리지 않습니다: 장비가 그 이름을 모른다고 답하면 디메시가 그 블록의 변수 목록에서 대소문자만 다른 이름을 찾아 그 이름으로 읽고 씁니다 (SINUMERIK NC 언어도 대소문자를 가리지 않습니다). 그때만 장비에 한두 번 더 묻습니다. **인덱스는 장비 화면(HMI) 표기 그대로** 0부터 쓰면 됩니다 (내부 번호로 자동 변환).
 
@@ -2024,7 +2037,7 @@ Siemens **채널 GUD(채널별 GUD)** 사용자 변수를 읽고/씁니다 (**OP
 
 **type**: `BOOL`(참/거짓) · `CHAR`(문자 코드 0~255) · `INT`(정수) · `REAL`(64비트 실수) · `STRING`(문자열). `AXIS`(축 이름)·`FRAME`(좌표 변환) 은 `type` 으로 받지 않습니다 (그 이름으로 쓰면 상태 `-16`). 840D sl 벤치에서 이 두 형의 변수는 OPC-UA 로 값이 오지 않았습니다. 그래서 읽기는 상태 `-17` 이고, 쓰기는 그 변수의 형을 알 수 없어 장비에 보내지 않고 상태 `-17` 입니다 (이 두 형은 조작반에서 다루세요). 그 밖에 디메시가 다루지 않는 형으로 보이는 변수는 읽기·쓰기 모두 상태 `-18` 입니다.
 
-**data**: 1개(스칼라 / `[i]` / `[r,c](열수)`)면 값 하나, `[i-j]` 범위면 JSON 배열입니다.
+**data**: 1개(스칼라 / `[i]` / `[r,c](열수)`)면 값 하나, `[i-j]` 범위면 JSON 배열입니다 (양끝이 같은 한 칸짜리 범위 `[3-3]` 은 값 하나입니다).
 
 - 단일: `{"status":0,"value":{"type":"REAL","data":3.14}}`
 - 범위: `{"status":0,"value":{"type":"INT","data":[1,2,3]}}`
@@ -2038,13 +2051,13 @@ Siemens **채널 GUD(채널별 GUD)** 사용자 변수를 읽고/씁니다 (**OP
 ## /machine/userData/userDataValue
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["userData"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
 ```
 
-Siemens **전역 GUD** 사용자 변수를 읽고/씁니다 (**OPC-UA(Siemens) 전용**, NC 전체 공유 변수). 읽기와 쓰기 모두 지원합니다. GUD 는 변수마다 타입이 달라, 반환 타입은 `object` 입니다. 값이 무슨 타입인지 함께 알려주는 **타입을 함께 실은 엔벨로프** `{"type":..,"data":..}` 로 옵니다. 필터는 `userData` 하나입니다. 이 주소는 **NC 전체 공유** 변수 전용이라 채널을 지정하지 않습니다.
+Siemens **전역 GUD** 사용자 변수를 읽고/씁니다 (**OPC-UA(Siemens) 전용**, NC 전체 공유 변수). 읽기와 쓰기 모두 지원합니다. GUD 는 변수마다 타입이 달라, 반환 타입은 `object` 입니다. 값이 **타입과 값을 함께 실은 객체** `{"type":..,"data":..}` 로 옵니다. 필터는 `userData` 하나입니다. 이 주소는 **NC 전체 공유** 변수 전용이라 채널을 지정하지 않습니다.
 
 **userData**: `<블록>:<이름>` 또는 `<블록>:<이름>[<인덱스>]` 형식입니다. 블록은 변수를 정의한 GUD 정의 블록 이름입니다: `SGUD`·`MGUD`·`UGUD`·`GUD4`~`GUD9` (대소문자 무관. 예: `UGUD.DEF` 에 정의한 변수는 `UGUD:`). 이름도 대소문자를 가리지 않습니다: 장비가 그 이름을 모른다고 답하면 디메시가 그 블록의 변수 목록에서 대소문자만 다른 이름을 찾아 그 이름으로 읽고 씁니다 (SINUMERIK NC 언어도 대소문자를 가리지 않습니다). 그때만 장비에 한두 번 더 묻습니다. **인덱스는 전부 장비 화면(HMI) 표기 그대로**: 화면에 보이는 번호를 그대로 입력하면 됩니다 (0부터 시작, OPC-UA 내부 번호로 자동 변환).
 
@@ -2055,7 +2068,7 @@ Siemens **전역 GUD** 사용자 변수를 읽고/씁니다 (**OPC-UA(Siemens) �
 - 3차원 배열의 원소는 1차원 첨자 하나로 적습니다: 정의가 `[d1,d2,d3]` 이면 원소 `[i,j,k]` 는 `[n]` 으로 적고 n 은 `i*d2*d3 + j*d3 + k` 입니다 840D sl 벤치에서 `[2,3,4]` 로 정의한 배열의 `[5]` 가 조작반의 `[0,1,1]` 칸이었습니다. 화면 표기 `[i,j,k]` 를 그대로 적으면 상태 `-18` 입니다: OPC-UA 접근은 늘 1차원이고(Siemens 의 OPC-UA 설정 매뉴얼 6FC5397-1DP41-0LA3 §6.3.2, 식은 NC 변수 목록 매뉴얼의 GUD 절), 디메시가 OPC-UA 로 배열의 차원을 읽는 길을 찾지 못해 화면 표기를 대신 펼칠 수 없습니다
 - 예: `SGUD:MYVAR` (스칼라), `SGUD:_SC_NCK_ROU_S[1]` (1D 의 화면 표기 [1]), `SGUD:POS[0-2]` (1D 의 [0]~[2] 3개), `SGUD:_SC_C97[0,1](4)` (4열 2D 의 화면 표기 [0,1]), `UGUD:MYVAR` (UGUD 블록의 스칼라)
 
-**type** (엔벨로프 안). 원소의 실제 타입입니다:
+**type** (그 객체 안). 원소의 실제 타입입니다:
 
 - `BOOL`: 참/거짓
 - `CHAR`: 문자 코드 (0~255 정수)
@@ -2065,7 +2078,7 @@ Siemens **전역 GUD** 사용자 변수를 읽고/씁니다 (**OPC-UA(Siemens) �
 
 (`AXIS`(축 이름)·`FRAME`(좌표 변환) 은 `type` 으로 받지 않습니다 (그 이름으로 쓰면 상태 `-16`). 840D sl 벤치에서 이 두 형의 변수는 OPC-UA 로 값이 오지 않았습니다. 그래서 읽기는 상태 `-17` 이고, 쓰기는 그 변수의 형을 알 수 없어 장비에 보내지 않고 상태 `-17` 입니다 (이 두 형은 조작반에서 다루세요). 그 밖에 디메시가 다루지 않는 형으로 보이는 변수는 읽기·쓰기 모두 상태 `-18` 입니다)
 
-**data** (엔벨로프 안). 1개(스칼라 / `[i]` / `[r,c](열수)`)면 값 하나, `[i-j]` 범위면 JSON 배열:
+**data** (그 객체 안). 1개(스칼라 / `[i]` / `[r,c](열수)`)면 값 하나, `[i-j]` 범위면 JSON 배열:
 
 - 스칼라/단일: `{"status":0,"value":{"type":"REAL","data":3.14}}`
 - 범위: `{"status":0,"value":{"type":"INT","data":[1,2,3]}}`
@@ -2079,7 +2092,7 @@ Siemens **전역 GUD** 사용자 변수를 읽고/씁니다 (**OPC-UA(Siemens) �
 ## /machine/plcAddress/plcType/plcValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["plcAddress", "plcType"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2140,12 +2153,12 @@ filter_codes: {"plcType": [{"value": 0, "name": "auto", "protocols": ["nc_opcua_
 
 **쓴 값이 그대로 남지 않을 수 있습니다.** 쓰기는 제어기가 받아 상태 `0` 이 되지만, 기계 쪽에서 그 자리를 계속 자기 값으로 채우는 구성이 있는 경우가 있습니다. 그런 자리인지는 그 장비의 설정에 달려 있으니, 쓴 뒤에 읽어 확인하세요.
 
-**에러 코드**: 그 장비에 **실재하지 않는 주소**도 상태 `-18`(필터 값 오류)입니다. 어느 블록·바이트가 있는지는 그 장비 래더 구성에 달렸으므로, 조작반의 같은 화면에서 먼저 확인하세요. Siemens 는 서버가 접근 거부(`BadUserAccessDenied`)로 답하면 상태 `-17` 에 줄 권한(`PlcRead`·`PlcReadDB<번호>`·`SinuReadAll`)을 싣습니다. 840D sl 벤치에서 PLC 읽기 권한이 없는 계정에게는 있는 주소도 없는 주소로 답했으므로, 서버가 없는 주소로 답할 때는 디메시가 연결할 때 읽은 그 계정의 권한으로 가립니다. PLC 읽기 권한이 없으면 같은 상태 `-17` 과 줄 권한을, 권한을 알 수 없으면 상태 `-18` 에 권한이 없어도 같은 모양으로 보인다는 안내를, 권한이 있으면 상태 `-18`(그 장비에 없는 주소)을 냅니다. 그 기종이 못 쓰는 `plcType` 도 상태 `-18` 입니다. 규약 밖 값(`0`~`9` 이외)도 같은 상태 `-18` 이며, 두 경우 모두 대응은 같습니다(다른 `plcType` 지정). 상태 `-20` 이 아닌 이유는 **주소 자체는 그 기종에서 정상 동작**하기 때문입니다. 상태 `-20` 은 "이 주소를 이 기종에서 못 쓴다"는 뜻으로 남겨 둡니다. 에러 문자열에 허용 값이 함께 실려 옵니다. Heidenhain 은 그 장비에 없는 칸·심볼이 상태 `-18` 이고, `access_password` 가 없거나 거절되면 그 연결에서는 주소 자체를 쓸 수 없어 상태 `-20` 입니다.
+**상태 코드**: 그 장비에 **실재하지 않는 주소**도 상태 `-18`(필터 값 오류)입니다. 어느 블록·바이트가 있는지는 그 장비 래더 구성에 달렸으므로, 조작반의 같은 화면에서 먼저 확인하세요. Siemens 는 서버가 접근 거부(`BadUserAccessDenied`)로 답하면 상태 `-17` 에 줄 권한(`PlcRead`·`PlcReadDB<번호>`·`SinuReadAll`)을 싣습니다. 840D sl 벤치에서 PLC 읽기 권한이 없는 계정에게는 있는 주소도 없는 주소로 답했으므로, 서버가 없는 주소로 답할 때는 디메시가 연결할 때 읽은 그 계정의 권한으로 가립니다. PLC 읽기 권한이 없으면 같은 상태 `-17` 과 줄 권한을, 권한을 알 수 없으면 상태 `-18` 에 권한이 없어도 같은 모양으로 보인다는 안내를, 권한이 있으면 상태 `-18`(그 장비에 없는 주소)을 냅니다. 그 기종이 못 쓰는 `plcType` 도 상태 `-18` 입니다. 규약 밖 값(`0`~`9` 이외)도 같은 상태 `-18` 이며, 두 경우 모두 대응은 같습니다(다른 `plcType` 지정). 상태 `-20` 이 아닌 이유는 **주소 자체는 그 기종에서 정상 동작**하기 때문입니다. 상태 `-20` 은 "이 주소를 이 기종에서 못 쓴다"는 뜻으로 남겨 둡니다. 에러 문자열에 허용 값이 함께 실려 옵니다. Heidenhain 은 그 장비에 없는 칸·심볼이 상태 `-18` 이고, `access_password` 가 없거나 거절되면 그 연결에서는 주소 자체를 쓸 수 없어 상태 `-20` 입니다.
 
 ## /machine/plcAddress/plcType/plcValueList
 ```yaml
 value_type: "floatArray"
-null_able: false
+nullable: false
 required_filters: ["plcAddress", "plcType"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2164,14 +2177,14 @@ filter_codes: {"plcType": [{"value": 0, "name": "auto", "protocols": ["nc_opcua_
 - 쓰기는 **원소 수가 대상 범위/노드의 원소 수와 정확히 일치**해야 합니다
 - **비트 쓰기는 지목한 비트만 씁니다.** Siemens·Mitsubishi·Heidenhain 에서 비트로 쓰면(Siemens 는 비트 주소, Heidenhain 은 비트 칸, Mitsubishi 는 `plcType` `1`) 디메시는 그 비트들을 바로 쓰고, 비트가 든 바이트를 읽어 고쳐 쓰지 않습니다. Mitsubishi 의 비트 블록 쓰기는 저희 테스트 환경에서 8점 경계를 넘는 블록도 지목한 비트에만 써졌습니다. 제어기가 비트 쓰기를 PLC 안에서 어떻게 반영하는지(같은 바이트를 PLC 프로그램이 쓰는 것과의 관계 포함)는 확인하지 않았습니다. Fanuc 은 비트 쓰기를 받지 않습니다 (`plcValue`)
 
-**에러 코드**: 그 장비에 **실재하지 않는 주소**도 상태 `-18`(필터 값 오류)입니다. 어느 블록·바이트가 있는지는 그 장비 래더 구성에 달렸으므로, 조작반의 같은 화면에서 먼저 확인하세요. Siemens 는 서버가 접근 거부(`BadUserAccessDenied`)로 답하면 상태 `-17` 에 줄 권한(`PlcRead`·`PlcReadDB<번호>`·`SinuReadAll`)을 싣습니다. 840D sl 벤치에서 PLC 읽기 권한이 없는 계정에게는 있는 주소도 없는 주소로 답했으므로, 서버가 없는 주소로 답할 때는 디메시가 연결할 때 읽은 그 계정의 권한으로 가립니다. PLC 읽기 권한이 없으면 같은 상태 `-17` 과 줄 권한을, 권한을 알 수 없으면 상태 `-18` 에 권한이 없어도 같은 모양으로 보인다는 안내를, 권한이 있으면 상태 `-18`(그 장비에 없는 주소)을 냅니다. 그 기종이 못 쓰는 `plcType` 도 상태 `-18` 입니다. 규약 밖 값(`0`~`9` 이외)도 같은 상태 `-18` 이며, 두 경우 모두 대응은 같습니다(다른 `plcType` 지정). 상태 `-20` 이 아닌 이유는 **주소 자체는 그 기종에서 정상 동작**하기 때문입니다. 상태 `-20` 은 "이 주소를 이 기종에서 못 쓴다"는 뜻으로 남겨 둡니다. 에러 문자열에 허용 값이 함께 실려 옵니다. Heidenhain 은 그 장비에 없는 칸·심볼이 상태 `-18` 이고, `access_password` 가 없거나 거절되면 그 연결에서는 주소 자체를 쓸 수 없어 상태 `-20` 입니다.
+**상태 코드**: 그 장비에 **실재하지 않는 주소**도 상태 `-18`(필터 값 오류)입니다. 어느 블록·바이트가 있는지는 그 장비 래더 구성에 달렸으므로, 조작반의 같은 화면에서 먼저 확인하세요. Siemens 는 서버가 접근 거부(`BadUserAccessDenied`)로 답하면 상태 `-17` 에 줄 권한(`PlcRead`·`PlcReadDB<번호>`·`SinuReadAll`)을 싣습니다. 840D sl 벤치에서 PLC 읽기 권한이 없는 계정에게는 있는 주소도 없는 주소로 답했으므로, 서버가 없는 주소로 답할 때는 디메시가 연결할 때 읽은 그 계정의 권한으로 가립니다. PLC 읽기 권한이 없으면 같은 상태 `-17` 과 줄 권한을, 권한을 알 수 없으면 상태 `-18` 에 권한이 없어도 같은 모양으로 보인다는 안내를, 권한이 있으면 상태 `-18`(그 장비에 없는 주소)을 냅니다. 그 기종이 못 쓰는 `plcType` 도 상태 `-18` 입니다. 규약 밖 값(`0`~`9` 이외)도 같은 상태 `-18` 이며, 두 경우 모두 대응은 같습니다(다른 `plcType` 지정). 상태 `-20` 이 아닌 이유는 **주소 자체는 그 기종에서 정상 동작**하기 때문입니다. 상태 `-20` 은 "이 주소를 이 기종에서 못 쓴다"는 뜻으로 남겨 둡니다. 에러 문자열에 허용 값이 함께 실려 옵니다. Heidenhain 은 그 장비에 없는 칸·심볼이 상태 `-18` 이고, `access_password` 가 없거나 거절되면 그 연결에서는 주소 자체를 쓸 수 없어 상태 `-20` 입니다.
 
 길이는 주소의 `[N]` 이 정하므로 `[]` 은 나오지 않습니다.
 
 ## /machine/plcAddress/plcText
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["plcAddress"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -2186,12 +2199,12 @@ write: []
 - **Siemens**: 조작반 `NC/PLC variables` 화면에서 **`A` 형식으로 보이는 것과 같은 글자**를 돌려줍니다. 바이트 주소(`DBB`·`MB`·`IB`·`QB`)부터 개수 첨자 `[N]` 만큼의 바이트를 글자로 잇고(첨자가 없으면 1바이트), 화면처럼 `0` 바이트에서 멈추며, 128 이상의 바이트는 화면처럼 라틴 문자(`Ä`·`ß` 등)로 읽습니다. 화면에서 `MB302[7]` 을 `A` 로 보았을 때 `HELLO` 라면 `plcAddress=MB302[7]` 도 `"HELLO"` 입니다 (840D sl 벤치에서 조작반과 나란히 확인: `HELLO`, 가운데에 `0` 이 든 `HE`, `AÄßB`). PLC 프로그램의 문자열 변수(STRING)는 앞의 두 바이트가 최대 길이와 실제 길이라, 글자는 변수 주소에서 2바이트 뒤부터이고 개수는 최대 길이만큼 주면 됩니다. 화면과 같이 실제 길이 바이트는 보지 않으므로, PLC 가 문자열을 줄이면서 뒤를 비우지 않으면 남은 글자까지 보일 수 있습니다. 워드·더블워드·비트 주소는 글자가 아니라서 상태 `-25` 로 `plcValue` 를 가리킵니다. 접근 권한과 없는 주소에 대한 응답은 `plcValue` 와 같습니다
 - **Fanuc·Mitsubishi** 어댑터에는 이 주소가 없습니다 (상태 `-20`). 두 기종의 PLC 주소는 `plcValue` 로 숫자를 읽습니다
 
-**에러 코드**: 그 장비에 없는 자리는 상태 `-18` 입니다.
+**상태 코드**: 그 장비에 없는 자리는 상태 `-18` 입니다.
 
 ## /machine/channel/parameter/index/parameterValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "parameter", "index"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2201,11 +2214,11 @@ CNC 파라미터 **한 행의 값**입니다 (**Fanuc·Mitsubishi**, `float`, �
 
 **모든 파라미터는 행의 배열로 봅니다.** `index` 는 행 순번입니다: 축형 파라미터면 축 번호, 스핀들형이면 스핀들 번호 (화면의 행 순서 그대로, 1부터. 예: X1=1, Y1=2), **단일값 파라미터는 행이 1개이므로 `index=1`** (`parameterValueList` 가 단일값을 원소 1개 배열로 주는 것과 같은 모델). 범위를 넘으면 실제 행 수를 함께 실어 상태 `-18` 로 거절합니다.
 
-- 비트 단위 파라미터는 **바이트 값 그대로**(packed 정수) 오갑니다. 비트 분해/합성은 호출자 몫입니다. 특정 비트만 바꾸려면 읽고-수정-쓰기를 하세요 (그 사이 조작반 등 다른 변경과 경합할 수 있습니다).
+- 비트 단위 파라미터는 **바이트 값 그대로**(packed 정수) 오갑니다. Fanuc 의 비트형 파라미터는 `0`~`255` 입니다 (`#7` 이 선 값은 `128` 이상). 비트 분해/합성은 호출자 몫입니다. 특정 비트만 바꾸려면 읽고-수정-쓰기를 하세요 (그 사이 조작반 등 다른 변경과 경합할 수 있습니다).
 - 소수(real) 파라미터는 장비의 소수 자릿수가 적용된 실수로 오가며, 쓰기도 같은 자릿수로 저장됩니다. Fanuc 은 그 자릿수보다 잘게 준 값을 반올림하지 않고 상태 `-16` 으로 거절하고 에러 문구에 넣을 수 있는 가장 가까운 값을 싣습니다 (테스트 환경에서 확인). 계산에서 생긴 부동소수 오차(`0.30000000000000004` 처럼 유효숫자 15자리 뒤의 차이)는 그 값(`0.3`)으로 받습니다. Mitsubishi 의 길이 파라미터는 그 자릿수를 설정 단위 `#1003` 이 정하고, 더 잘게 쓴 자리는 제어기가 반올림해 저장한 뒤 상태 `0` 을 돌려줍니다 (테스트 환경에서 `#8205` 로 확인). 무엇이 들어갔는지는 다시 읽어 확인하세요.
 - **Mitsubishi 에는 수치가 아닌 파라미터가 있습니다** (예: 축 이름 `#1013` 이 `X`). 이 주소는 `float` 이라 표현할 수 없어 상태 `-18` 로 거절하며, 실제로 읽힌 문자열을 에러에 실어 줍니다. `index` 는 축별 파라미터면 축 번호, 스핀들 파라미터(파라미터 설명서의 스핀들 사양·스핀들·스핀들형 서보·안전 스핀들 장, `#3001`~ 등)면 스핀들 번호, 아니면 `1` 뿐입니다.
 - **그 장비에 없는 파라미터 번호는 상태 `-18`** 입니다 (Fanuc·Mitsubishi). 에러 문구가 그 번호가 이 장비에 없다고 알립니다.
-- Fanuc 의 정수 파라미터에 범위를 넘는 값을 쓰면 상태 `-16` 으로 거절합니다 (허용 범위를 에러에 함께 실어). Mitsubishi 는 제어기가 값을 거절하면 상태 `-16` 이고 허용 범위는 싣지 않으므로, 파라미터 설명서의 설정 범위를 확인하세요.
+- Fanuc 의 정수 파라미터에 그 파라미터의 자료형(비트·바이트·워드·2워드)이 담을 수 없는 값을 쓰면 상태 `-16` 으로 거절합니다 (자료형의 범위를 에러에 함께 실어). 자료형에는 들지만 그 파라미터의 설정 범위를 벗어난 값은 디메시가 가리지 않고 제어기에 보냅니다. Mitsubishi 는 제어기가 값을 거절하면 상태 `-16` 이고 허용 범위는 싣지 않으므로, 파라미터 설명서의 설정 범위를 확인하세요.
 - **쓰기 주의**: 파라미터는 기계 거동을 바꿉니다. Fanuc 은 장비가 파라미터 쓰기를 막아둔 상태면, Mitsubishi 는 그 계통이 자동운전 중(일시정지 포함)이거나 데이터 보호 키 2(아래)가 꺼져 있으면 상태 `-22`(기계 상태)로 거절되고(Mitsubishi 는 리셋하거나 키를 켠 뒤 다시 쓰세요), 일부 파라미터는 변경 후 전원 재투입을 요구합니다. Fanuc 라이브러리에 파라미터 쓰기 함수(`cnc_wrparam`)가 없으면 쓰기는 상태 `-20` 입니다 (들어 있는 함수는 Fanuc 라이브러리 제품에 따라 다릅니다).
 
 **Mitsubishi 의 데이터 보호 키 2** 는 조작반의 데이터 보호 스위치입니다. 꺼져 있는 동안 제어기는 사용자 파라미터와 공통 변수를 바꾸지 못하게 합니다 (PLC 신호 `*KEY2`, `Y709`. Mitsubishi PLC 인터페이스 매뉴얼). 제어기는 이 키로 막힌 쓰기와 설정 범위 밖의 값을 같은 코드로 거절하므로, 디메시는 거절된 뒤 그 신호를 읽어 꺼져 있으면 상태 `-22` 로 답하고 에러 문구에 두 원인을 함께 싣습니다. 이 키가 모든 파라미터를 막지는 않습니다 (기계 파라미터는 막지 않고, 테스트 환경에서는 사용자 파라미터 가운데도 키가 꺼진 채 바뀌는 것이 있었습니다). 그래서 그런 파라미터에 범위 밖의 값을 쓰면 원인이 값인데도 상태 `-22` 일 수 있으니, 키를 켜도 다시 거절되면 파라미터 매뉴얼의 설정 범위를 보세요.
@@ -2215,7 +2228,7 @@ CNC 파라미터 **한 행의 값**입니다 (**Fanuc·Mitsubishi**, `float`, �
 ## /machine/channel/parameter/parameterValueList
 ```yaml
 value_type: "floatArray"
-null_able: false
+nullable: false
 required_filters: ["channel", "parameter"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -2230,26 +2243,26 @@ CNC 파라미터의 **전 축 값 배열**입니다 (**Fanuc·Mitsubishi**, `flo
 ## /machine/channel/diagnosis/index/diagnosisValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "diagnosis", "index"]
 read: ["nc_focas2_fanuc"]
 write: []
 ```
 
-진단 데이터 **한 행의 값**입니다 (**Fanuc 전용**, `float`, 읽기 전용). `channel=<채널>&diagnosis=<번호>&index=<순번>` 형식이며, 파라미터 통로와 같은 행 모델입니다: 축/스핀들 종속 진단이면 `index` 가 축/스핀들 번호, **단일값 진단은 행이 1개이므로 `index=1`** (`diagnosisValueList` 가 단일값을 원소 1개 배열로 주는 것과 같은 모델). 범위를 넘으면 실제 행 수를 함께 실어 상태 `-18` 로 거절합니다. 축 하나만 주기 폴링할 때 전 행을 읽는 List 보다 가볍습니다 (호출 1회).
+진단 데이터 **한 행의 값**입니다 (**Fanuc 전용**, `float`, 읽기 전용). `channel=<채널>&diagnosis=<번호>&index=<순번>` 형식이며, 파라미터 통로와 같은 행 모델입니다: 축/스핀들 종속 진단이면 `index` 가 축/스핀들 번호, **단일값 진단은 행이 1개이므로 `index=1`** (`diagnosisValueList` 가 단일값을 원소 1개 배열로 주는 것과 같은 모델). 범위를 넘으면 실제 행 수를 함께 실어 상태 `-18` 로 거절합니다. 축 하나만 주기 폴링할 때 전 행을 읽는 List 보다 가볍습니다 (호출 1회). **값의 부호**: 비트형 진단은 조작반이 여덟 비트로 나눠 보이는 값이고, 디메시는 그 여덟 비트를 한 바이트로 읽은 `0`~`255` 를 냅니다 (`#7` 이 선 값은 `128` 이상. 비트 분해는 호출하는 쪽의 몫입니다). 바이트·워드·2워드형 진단은 부호 있는 수로 나옵니다. 테스트 환경(NC Guide)의 조작반 진단 화면도 그런 값을 `-1`·`-128` 처럼 부호 있는 수로 보였고, Series 31i-B 실장비의 조작반도 바이트형 진단을 `-1` 로 보였습니다. 제어기가 진단마다의 부호를 알려 주지 않아 디메시가 가리지 않으므로, 조작반이 `128` 이상으로 보이는 바이트형 진단이 있다면 이 값은 그보다 `256` 작은 음수입니다 (예: `130` 이 `-126`). 조작반이 16진수로 보이는 진단도 수로 나옵니다 (테스트 환경에서 조작반의 `FFFFFFFF` 가 `-1`).
 
 **Siemens·Mitsubishi 는 상태 `-20` 입니다.** Fanuc 진단 번호 체계는 그 기종 소유라 대응이 없습니다. Mitsubishi 의 NC 내부 데이터는 `/machine/channel/diagnosisSection/diagnosisSubsection/index/diagnosisValue` 로 읽으세요. Heidenhain 도 상태 `-20` 입니다.
 
 ## /machine/channel/diagnosis/diagnosisValueList
 ```yaml
 value_type: "floatArray"
-null_able: false
+nullable: false
 required_filters: ["channel", "diagnosis"]
 read: ["nc_focas2_fanuc"]
 write: []
 ```
 
-임의 진단 번호의 **값**입니다 (**Fanuc 전용**, `floatArray`). 축/스핀들 종속 진단은 축 수만큼의 배열, 비종속 진단은 원소 1개 배열. 진단에는 경로(채널)별 값이 있어 **채널 스코프**입니다. `channel=` 로 경로를 지정하며, 경로 공통 진단은 어느 채널로 읽어도 같은 값이 옵니다. 진단별 형식(행별 여부·행 수)은 첫 조회 때 벤더 검증으로 파악되어 채널별로 캐싱되므로 반복 폴링이 가볍습니다. `diagnosis=301,308` 처럼 콤마/범위 확장 시 진단별 경계가 보존된 중첩 배열로 옵니다.
+임의 진단 번호의 **값**입니다 (**Fanuc 전용**, `floatArray`). 축/스핀들 종속 진단은 축 수만큼의 배열, 비종속 진단은 원소 1개 배열. 진단에는 경로(채널)별 값이 있어 **채널 스코프**입니다. `channel=` 로 경로를 지정하며, 경로 공통 진단은 어느 채널로 읽어도 같은 값이 옵니다. 진단별 형식(행별 여부·행 수)은 첫 조회 때 벤더 검증으로 파악되어 채널별로 캐싱되므로 반복 폴링이 가볍습니다. `diagnosis=301,308` 처럼 콤마/범위 확장 시 진단별 경계가 보존된 중첩 배열로 옵니다. 값의 부호는 `/machine/channel/diagnosis/index/diagnosisValue` 와 같습니다: 비트형 진단은 `0`~`255`, 바이트·워드·2워드형은 부호 있는 수입니다.
 
 **Siemens·Mitsubishi 는 상태 `-20` 입니다.** Fanuc 진단 번호 체계는 그 기종 소유라 대응이 없습니다. Mitsubishi 의 NC 내부 데이터는 `/machine/channel/diagnosisSection/diagnosisSubsection/index/diagnosisValue` 로 읽으세요. Heidenhain 도 상태 `-20` 입니다.
 
@@ -2258,7 +2271,7 @@ write: []
 ## /machine/channel/diagnosisSection/diagnosisSubsection/index/diagnosisValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "diagnosisSection", "diagnosisSubsection", "index"]
 read: ["nc_ezsocket_mitsubishi"]
 write: []
@@ -2278,7 +2291,7 @@ NC 내부 데이터 **한 행의 값**입니다 (**Mitsubishi 전용**, `float`,
 ## /machine/ncMemorySizeTotal
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2297,7 +2310,7 @@ NC 메모리 전체 용량입니다. 반환 `int` + `unit:"bytes"`, 읽기 전�
 ## /machine/ncMemorySizeUsed
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2316,7 +2329,7 @@ NC 메모리 사용량입니다. 반환 `int` + `unit:"bytes"`, 읽기 전용.
 ## /machine/ncMemorySizeFree
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2337,7 +2350,7 @@ NC 메모리 잔여 용량입니다. 반환 `int` + `unit:"bytes"`, 읽기 전�
 ## /machine/ncMemoryRootPath
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2349,14 +2362,16 @@ write: []
 
 **Mitsubishi 의 `//PRG` 는 조작반 `Memory`(NC 메모리)의 프로그램 영역이고, 가공 프로그램은 그 아래 `//PRG/USER` 에 있습니다** (조작반의 `Memory:/Program` 목록). `//PRG` 를 조회하면 폴더가 나옵니다: `USER`(가공 프로그램), `MDI`(MDI 프로그램 `MDI.PRG`), `FIX`(고정 사이클), `MMACRO`(기계 제조사 매크로). M700 계열은 `UMACRO` 도 나옵니다. M800 계열은 목록에서 `UMACRO` 를 뺍니다. 매뉴얼상 M700 의 경로이고, 테스트 환경(M800V)에서는 `USER` 와 같은 파일을 가리켰기 때문입니다 (`//PRG/UMACRO/…` 로 직접 부르면 그대로 열립니다). `FIX`·`MMACRO` 아래에는 디메시가 쓰지 않고(상태 `-18`), `MDI` 아래는 파일 주소로 쓰지 않습니다 (MDI 프로그램은 `mdiProgramContent` 로 씁니다). 읽기는 모두 됩니다. M800V/M80V 의 두 번째 프로그램 메모리(조작반 `Memory2`)는 `//PRG2` 이며 `ncMemoryExternalRootPathList` 에 나옵니다. 그 아래에는 가공 프로그램 폴더 `USER` 만 있습니다. 그곳의 프로그램이 선택돼 있어도 이 값은 `//PRG` 입니다. 디메시가 그 연결의 NC 메모리 드라이브를 찾지 못하면 이 주소와 `ncMemoryPath` 의 주소들이 상태 `-20` 입니다 (연결할 때 드라이브 목록을 읽지 못했으면 상태 `-17` 이고, 다시 연결하면 다시 읽습니다).
 
-**Heidenhain 의 `//TNC` 는 조작반 파일 관리자의 `TNC:` 드라이브이고, 가공 프로그램은 보통 `//TNC/nc_prog` 아래에 있습니다.** 디메시는 이 드라이브와 제어기에 꽂힌 USB 드라이브(`//USB0` 등, `ncMemoryExternalRootPathList`)를 다룹니다. 저희 테스트 환경에서 그 밖의 드라이브는 접근이 거절됐습니다 (TNC7 사용 설명서는 `PLC:` 드라이브를 기계 제작사용 사용자, `SYS:` 를 서비스용 사용자의 것으로 적습니다). 표·설정이 든 `//TNC/table`·`//TNC/system`·`//TNC/config` 아래에는 디메시가 쓰지 않습니다 (상태 `-18`, 읽기는 됩니다. `fileContent` 참조). 이름은 대소문자를 가리지 않고 찾습니다.
+**Heidenhain 의 `//TNC` 는 조작반 파일 관리자의 `TNC:` 드라이브이고, 가공 프로그램은 보통 `//TNC/nc_prog` 아래에 있습니다.** 디메시는 이 드라이브와 제어기에 꽂힌 USB 드라이브(`//USB0` 등, `ncMemoryExternalRootPathList`)를 다룹니다. 저희 테스트 환경에서 그 밖의 드라이브는 접근이 거절됐습니다 (TNC7 사용 설명서는 `PLC:` 드라이브를 기계 제작사용 사용자, `SYS:` 를 서비스용 사용자의 것으로 적습니다). 표·설정이 든 `//TNC/table`·`//TNC/system`·`//TNC/config` 와 제어기의 자료인 `//TNC/.nc_index`·`//TNC/lost+found` 아래, 그리고 MDI 프로그램(`$mdi.h`·`$mdi_inch.h`·`$mdi.i`·`$mdi_inch.i`)에는 디메시가 쓰지 않습니다 (상태 `-18`, 읽기는 됩니다. `fileContent` 참조). 이름은 대소문자를 가리지 않고 찾습니다.
+
+**Siemens 의 `//NC` 바로 아래에는 `MPF`·`SPF`·`WKS` 세 폴더가 있고, 경로는 그 셋 아래만 받습니다.** `//NC` 바로 아래가 다른 이름인 경로는 디메시가 장비에 보내지 않고 상태 `-18`(`mainProgramPath` 에 쓰는 값이면 `-16`)로 거절합니다. 로컬 드라이브는 `//LOCAL_DRIVE` 로 적으세요.
 
 **루트는 이 주소와 `ncMemoryExternalRootPathList` 가 알려 주는 것만 받습니다** (네 기종 공통). `ncMemoryPath` 나 `mainProgramPath` 에 쓰는 경로가 다른 루트로 시작하면 디메시가 장비에 보내지 않고 상태 `-18`(필터 값 오류, `mainProgramPath` 에 쓰는 값이면 `-16`)로 거절합니다. 루트 이름의 대소문자는 가리지 않고 장비의 표기로 보냅니다.
 
 ## /machine/ncMemoryExternalRootPathList
 ```yaml
 value_type: "stringArray"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2377,7 +2392,7 @@ write: []
 ## /machine/ncMemoryPath/entry
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2397,14 +2412,14 @@ write: []
 
 경로 끝 `/` 로 폴더를 명시할 수 있고, 없으면 파일 우선 검색입니다. 항목이 없으면(빈 폴더 안의 이름, 없는 폴더 아래의 경로 포함) 상태 `-18` 입니다. 상태 `-18` 은 없을 때만이고, 통신 오류는 그 오류의 상태로 돌아옵니다. 다만 Mitsubishi 에서 폴더 경로가 너무 길 때도 상태 `-18` 이며, 이때 에러 문구는 항목이 없다는 것이 아니라 경로나 이름이 너무 길다고 알립니다 (시뮬레이터에서 확인). **루트는 `ncMemoryRootPath` 와 `ncMemoryExternalRootPathList` 가 알려 주는 것만 받습니다** (네 기종 공통). 다른 루트로 시작하는 경로는 장비에 보내지 않고 상태 `-18`(필터 값 오류)로 거절합니다. 루트 이름의 대소문자는 가리지 않습니다.
 
-**Heidenhain 의 `modifiedAt` 은 HEIDENHAIN DNC 가 주는 시각 그대로이고 `Z` 를 붙이지 않습니다.** 이 값은 프로그램이 도는 PC 의 시간대로 본 시각이고, 조작반 파일 관리자는 제어기에 설정된 시간대로 보여 줍니다. 그래서 두 시간대가 같으면 조작반과 같은 시각이고, 다르면 시간대 차이만큼 다릅니다 (저희 테스트 환경에서 제어기의 시간대를 PC 와 같게 바꾸자 조작반 표시가 목록을 새로 고친 즉시 이 값과 같아졌고, 이 값은 그대로였습니다). Heidenhain 은 이름을 대소문자 없이 찾고 `name` 은 제어기에 저장된 표기로 돌려줍니다. 목록에 주석이 실리지 않아 `comment` 는 항상 `null` 입니다.
+**Heidenhain 의 `modifiedAt` 은 HEIDENHAIN DNC 가 주는 시각 그대로이고 `Z` 를 붙이지 않습니다.** 이 값은 프로그램이 실행되는 PC 의 시간대로 본 시각이고, 조작반 파일 관리자는 제어기에 설정된 시간대로 보여 줍니다. 그래서 두 시간대가 같으면 조작반과 같은 시각이고, 다르면 시간대 차이만큼 다릅니다 (저희 테스트 환경에서 제어기의 시간대를 PC 와 같게 바꾸자 조작반 표시가 목록을 새로 고친 즉시 이 값과 같아졌고, 이 값은 그대로였습니다). Heidenhain 은 이름을 대소문자 없이 찾고 `name` 은 제어기에 저장된 표기로 돌려줍니다. 목록에 주석이 실리지 않아 `comment` 는 항상 `null` 입니다.
 
 **Siemens 에서 다른 요청(다른 OPC-UA 클라이언트 포함)이 그 위 폴더의 목록을 계속 열고 있으면** 디메시가 그 경로를 다시 찾다가 상태 `-24`(지금 바쁨)로 답할 수 있습니다. 없다는 뜻이 아니니 잠시 후 같은 요청을 다시 보내세요.
 
 ## /machine/ncMemoryPath/entryList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2427,22 +2442,24 @@ write: []
 ## /machine/ncMemoryPath/entryName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 ```
 
-`ncMemoryPath` 가 가리키는 **항목의 이름**입니다. **장비에 있는 그 항목의 이름**을 돌려주고(read), **이름 변경**(write)을 합니다. 읽기는 파일·폴더 어느 쪽이든 답하며, 그 경로에 아무것도 없으면 상태 `-18` 로 거절합니다 (`entry` 와 같은 판단입니다). 상태 `-18` 은 없을 때만이고, 통신 오류는 그 오류의 상태로 돌아옵니다. 돌려주는 것은 요청에 적은 문자열이 아니라 **장비가 가진 이름**이라, 표기가 다르면 장비 쪽 표기가 나옵니다. 쓰기는 `{"value": "새이름"}` 이며, 새 이름이 비었거나 앞뒤에 공백이 있거나 경로 구분자(`/`·`\`·`:`)가 있으면 장비에 보내지 않고 상태 `-16`(쓰기 값 오류)으로 거절합니다 (네 기종·파일/폴더 공통. 공백을 떼어 보내지 않습니다). **루트의 이름은 바꿀 수 없습니다**: `ncMemoryPath` 가 `//CNC_MEM`·`//NC`·`//PRG` 나 외부 드라이브처럼 한 토막이면 장비에 보내지 않고 상태 `-18`(필터 값 오류)로 거절합니다. `\\NC` 처럼 역슬래시로 적은 루트도 같습니다. Siemens 의 `//NC/MPF`·`//NC/SPF`·`//NC/WKS` 도 이름을 바꾸지 않습니다 (`directoryExists` 의 삭제 거절과 같은 규칙). `entry`/`entryList` 와 같은 "항목" 을 가리킵니다. **Siemens 는 운전 중(채널이 Reset 이 아닐 때) 선택된 메인 프로그램의 이름을 바꾸지 못합니다.** 그 경우 상태 `-22`(기계 상태)로 돌아오니 채널을 리셋하거나 프로그램이 끝난 뒤 다시 시도하세요. 채널이 전부 Reset 이어도 제어기가 지금 상태에서는 이름 변경을 받지 않는다고 답하면(`BadInvalidState`) 역시 상태 `-22` 이고, 에러 문구는 편집기나 다른 클라이언트가 파일을 쥔 경우로 안내합니다. **선독이 열어 둔 서브프로그램은 삭제와 갈립니다**: 테스트 벤치에서 운전 중에 같은 서브프로그램의 삭제(`fileExists`)는 상태 `-22` 였는데 이름 변경은 받아들여졌습니다. 실행 중인 프로그램이 부를 서브프로그램의 이름은 채널이 Reset 일 때 바꾸세요. **Fanuc 은 선택된 메인 프로그램(운전 중이 아니어도), Mitsubishi 는 자동운전 중인 계통의 메인 프로그램의 이름을 바꾸지 못하며** 상태 `-22`(기계 상태)로 돌아옵니다. Fanuc 은 보호(파라미터 `3202#0`/`#4`, 조작반의 편집 금지 속성)가 걸린 항목, 그리고 보호 번호대로 바꾸는 이름 변경도 상태 `-22` 입니다. Mitsubishi 는 사용자 레벨 데이터 보호(파라미터 `#1391`)가 프로그램 편집을 막고 있을 때 상태 `-22` 입니다 (시뮬레이터에서 확인, `fileContent` 참조). **이름을 바꿀 항목이 없으면** 네 기종 모두 상태 `-18` 입니다. Fanuc 데이터 서버(`//DATA_SV`)도 같고, 데이터 서버에서 메인으로 선택된 파일도 상태 `-22` 입니다 (31i-B 실장비에서 확인). 새 이름이 빈 문자열이면 네 기종 모두 상태 `-16`(쓰기 값 오류)입니다. **새 이름이 지금 이름과 같으면** 장비에 보내지 않고 그 항목이 있는지만 확인합니다 (있으면 성공, 없으면 상태 `-18`). 파일 시스템의 이름 바꾸기와 같은 동작이고, 대소문자까지 같을 때만입니다. Mitsubishi 의 프로그램 메모리(`//PRG`·`//PRG2`)와 Siemens 의 NC 메모리(`//NC/MPF`·`//NC/SPF`·`//NC/WKS` 아래)는 이름을 대문자로 저장하므로 대소문자만 다른 이름도 같은 이름으로 봅니다 (Siemens 는 장비에 보내지 않고 상태 `0` 이며 이름은 대문자 그대로입니다). Siemens 의 다른 저장소(`//LOCAL_DRIVE` 와 USB 같은 외부 드라이브)에서 대소문자만 바꾸는 이름 변경은 장비에 보내고 장비의 답 그대로입니다 (840D sl 벤치의 로컬 드라이브는 두 이름을 같은 이름으로 보아 받지 않았고, 상태 `-21` 이며 아무것도 바뀌지 않았습니다). **새 이름의 항목이 이미 있으면** 네 기종 모두 상태 `-21`(이미 있음)로 거절하고 아무것도 바꾸지 않습니다 (그 항목을 대신 지우지 않습니다). **시스템·기계 제조사 영역(Fanuc `//CNC_MEM/SYSTEM`·`MTB1`·`MTB2`, Mitsubishi `//PRG/FIX`·`//PRG/MMACRO`)과 Heidenhain 의 `//TNC/table`·`//TNC/system`·`//TNC/config`·`//TNC/.nc_index`·`//TNC/lost+found`·MDI 프로그램(`$mdi.h`·`$mdi_inch.h`·`$mdi.i`·`$mdi_inch.i`), Mitsubishi 의 MDI 프로그램 영역 `//PRG/MDI` 는 이름을 바꾸지 않습니다** (장비에 보내지 않고 상태 `-18`, `fileContent` 참조. Heidenhain 은 다른 항목을 이 자리나 이름으로 바꾸는 것도 같습니다). 다만 새 이름이 **대소문자까지** 지금 이름과 같으면 위의 같은 이름 확인이 먼저라 상태 `0` 입니다 (대소문자만 다른 이름은 제조사 영역 거절이 먼저라 상태 `-18` 입니다). 장비에는 아무것도 보내지 않으므로 바뀌는 것은 없습니다 (Siemens 의 세 고정 폴더도 같습니다). **Mitsubishi 의 편집 잠금(`#8105`·`#1121`)은 이름 변경을 막지 않습니다**: 잠긴 번호의 프로그램 이름을 바꾸는 것도, 다른 프로그램을 잠긴 번호로 바꾸는 것도 받아들여졌습니다 (테스트 환경에서 확인, `fileContent` 참조). **Heidenhain 에서 대소문자만 다른 이름으로 바꾸는 쓰기는 상태 `-21` 입니다.** 제어기가 대소문자만 다른 이름을 같은 이름으로 보므로 디메시가 장비에 보내지 않고 답합니다. 조작반 파일 관리자에서 쓰기 방지가 걸린 항목과 운전 중인 프로그램(메인·서브)은 상태 `-22`(기계 상태)이고, 사유에 어느 쪽인지 실립니다 (테스트 환경에서 확인).
+`ncMemoryPath` 가 가리키는 **항목의 이름**입니다. **장비에 있는 그 항목의 이름**을 돌려주고(read), **이름 변경**(write)을 합니다. 읽기는 파일·폴더 어느 쪽이든 답하며, 그 경로에 아무것도 없으면 상태 `-18` 로 거절합니다 (`entry` 와 같은 판단입니다). 상태 `-18` 은 없을 때만이고, 통신 오류는 그 오류의 상태로 돌아옵니다. 돌려주는 것은 요청에 적은 문자열이 아니라 **장비가 가진 이름**이라, 표기가 다르면 장비 쪽 표기가 나옵니다. 쓰기는 `{"value": "새이름"}` 이며, 새 이름이 비었거나 앞뒤에 공백이 있거나 경로 구분자(`/`·`\`·`:`)가 있으면 장비에 보내지 않고 상태 `-16`(쓰기 값 오류)으로 거절합니다 (네 기종·파일/폴더 공통. 공백을 떼어 보내지 않습니다). **루트의 이름은 바꿀 수 없습니다**: `ncMemoryPath` 가 `//CNC_MEM`·`//NC`·`//PRG` 나 외부 드라이브처럼 한 토막이면 장비에 보내지 않고 상태 `-18`(필터 값 오류)로 거절합니다. `\\NC` 처럼 역슬래시로 적은 루트도 같습니다. Siemens 의 `//NC/MPF`·`//NC/SPF`·`//NC/WKS` 도 이름을 바꾸지 않습니다 (`directoryExists` 의 삭제 거절과 같은 규칙). `entry`/`entryList` 와 같은 "항목" 을 가리킵니다. **Siemens 는 운전 중(채널이 Reset 이 아닐 때) 선택된 메인 프로그램의 이름을 바꾸지 못합니다.** 그 경우 상태 `-22`(기계 상태)로 돌아오니 채널을 리셋하거나 프로그램이 끝난 뒤 다시 시도하세요. 채널이 전부 Reset 이어도 제어기가 지금 상태에서는 이름 변경을 받지 않는다고 답하면(`BadInvalidState`) 역시 상태 `-22` 이고, 에러 문구는 편집기나 다른 클라이언트가 파일을 쥔 경우로 안내합니다. **선독이 열어 둔 서브프로그램은 삭제와 갈립니다**: 테스트 벤치에서 운전 중에 같은 서브프로그램의 삭제(`fileExists`)는 상태 `-22` 였는데 이름 변경은 받아들여졌습니다. 실행 중인 프로그램이 부를 서브프로그램의 이름은 채널이 Reset 일 때 바꾸세요. **Fanuc 은 선택된 메인 프로그램(운전 중이 아니어도), Mitsubishi 는 자동운전 중인 계통의 메인 프로그램의 이름을 바꾸지 못하며** 상태 `-22`(기계 상태)로 돌아옵니다. Fanuc 은 보호(파라미터 `3202#0`/`#4`, 조작반의 편집 금지 속성)가 걸린 항목, 그리고 보호 번호대로 바꾸는 이름 변경도 상태 `-22` 입니다. Mitsubishi 는 사용자 레벨 데이터 보호(파라미터 `#1391`)가 프로그램 편집을 막고 있을 때 상태 `-22` 입니다 (시뮬레이터에서 확인, `fileContent` 참조). **이름을 바꿀 항목이 없으면** 네 기종 모두 상태 `-18` 입니다. Fanuc 데이터 서버(`//DATA_SV`)도 같고, 데이터 서버에서 메인으로 선택된 파일도 상태 `-22` 입니다 (31i-B 실장비에서 확인). 새 이름이 빈 문자열이면 네 기종 모두 상태 `-16`(쓰기 값 오류)입니다. **새 이름이 지금 이름과 같으면** 장비에 보내지 않고 그 항목이 있는지만 확인합니다 (있으면 성공, 없으면 상태 `-18`). 파일 시스템의 이름 바꾸기와 같은 동작이고, 대소문자까지 같을 때만입니다. Mitsubishi 의 프로그램 메모리(`//PRG`·`//PRG2`)와 Siemens 의 NC 메모리(`//NC/MPF`·`//NC/SPF`·`//NC/WKS` 아래)는 이름을 대문자로 저장하므로 대소문자만 다른 이름도 같은 이름으로 봅니다 (Siemens 는 장비에 보내지 않고 상태 `0` 이며 이름은 대문자 그대로입니다). Siemens 의 다른 저장소(`//LOCAL_DRIVE` 와 USB 같은 외부 드라이브)에서 대소문자만 바꾸는 이름 변경은 장비에 보내고 장비의 답 그대로입니다 (840D sl 벤치의 로컬 드라이브는 두 이름을 같은 이름으로 보아 받지 않았고, 상태 `-21` 이며 아무것도 바뀌지 않았습니다). **새 이름의 항목이 이미 있으면** 네 기종 모두 상태 `-21`(이미 있음)로 거절하고 아무것도 바꾸지 않습니다 (그 항목을 대신 지우지 않습니다). **시스템·기계 제조사 영역(Fanuc `//CNC_MEM/SYSTEM`·`MTB1`·`MTB2`, Mitsubishi `//PRG/FIX`·`//PRG/MMACRO`)과 Heidenhain 의 `//TNC/table`·`//TNC/system`·`//TNC/config`·`//TNC/.nc_index`·`//TNC/lost+found`·MDI 프로그램(`$mdi.h`·`$mdi_inch.h`·`$mdi.i`·`$mdi_inch.i`), Mitsubishi 의 MDI 프로그램 영역 `//PRG/MDI` 는 이름을 바꾸지 않습니다** (장비에 보내지 않고 상태 `-18`, `fileContent` 참조. Heidenhain 은 다른 항목을 이 자리나 이름으로 바꾸는 것도 같습니다). 새 이름이 지금 이름과 같아도 이 거절이 위의 같은 이름 확인보다 먼저라 상태 `-18` 입니다 (Siemens 의 세 고정 폴더도 같습니다). **Mitsubishi 의 편집 잠금(`#8105`·`#1121`)은 이름 변경을 막지 않습니다**: 잠긴 번호의 프로그램 이름을 바꾸는 것도, 다른 프로그램을 잠긴 번호로 바꾸는 것도 받아들여졌습니다 (테스트 환경에서 확인, `fileContent` 참조). **Heidenhain 에서 대소문자만 다른 이름으로 바꾸는 쓰기는 상태 `-21` 입니다.** 제어기가 대소문자만 다른 이름을 같은 이름으로 보므로 디메시가 장비에 보내지 않고 답합니다. 조작반 파일 관리자에서 쓰기 방지가 걸린 항목과 운전 중인 프로그램(메인·서브)은 상태 `-22`(기계 상태)이고, 사유에 어느 쪽인지 실립니다 (테스트 환경에서 확인).
 
 **Fanuc 데이터 서버(`//DATA_SV`)에서는 이 쓰기가 데이터 서버의 현재 폴더를 옮깁니다.** 데이터 서버의 폴더·파일을 다루는 Fanuc 함수는 현재 폴더 안의 이름만 받아서, 디메시가 먼저 대상의 부모 폴더로 옮긴 뒤 부르고 그 폴더에 둔 채 끝냅니다. 이 현재 폴더는 장비에 하나이고 조작반 데이터 서버 화면과 같은 것이라, 조작반은 그 화면에 다시 들어갈 때 바뀐 폴더를 보입니다 (31i-B 실장비에서 확인). 그래서 **한 장비의 데이터 서버 쓰기는 한 곳에서만 하세요.** 다른 프로그램이나 조작반이 같은 때 폴더를 옮기면, 이름으로 부르는 호출이 다른 폴더의 같은 이름에 닿을 수 있습니다. 이 연결로 데이터 서버의 폴더·파일 조작을 할 수 없는 장비에서는 상태 `-18`(필터 값 오류)이고 사유에 그 뜻이 실립니다 (저희 테스트 벤치 하나가 그랬고, 그 장비의 조작반에서는 같은 조작이 되었습니다).
 
 **Siemens 에서 다른 요청(다른 OPC-UA 클라이언트 포함)이 그 위 폴더의 목록을 계속 열고 있으면** 디메시가 그 경로를 다시 찾다가 상태 `-24`(지금 바쁨)로 답할 수 있습니다. 없다는 뜻이 아니니 잠시 후 같은 요청을 다시 보내세요.
 
+**Siemens 에서 적은 이름과 대소문자만 다른 항목이 그 폴더에 둘 이상이면** 이름 바꾸기는 어느 것도 고르지 않고 상태 `-18` 로 거절합니다 (문구에 그 이름들이 실립니다). 장비에 저장된 이름 그대로 적으세요. 정확히 같은 이름이 있으면 그 항목입니다.
+
 ## /machine/ncMemoryPath/directoryExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2451,7 +2468,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc
 경로에 **폴더**가 존재하는지 확인하고(read), 상태를 선언적으로 씁니다(write):
 
 - read → 폴더가 있으면 `true` (같은 이름의 파일만 있으면 `false`). `false` 는 **없을 때만**입니다. 통신 오류나 제어기의 다른 거절은 `false` 가 아니라 그 오류의 상태로 돌아옵니다. Mitsubishi 에서 폴더 경로가 너무 길면 `false` 가 아니라 상태 `-18` 이고, 에러 문구가 경로나 이름이 너무 길다고 알립니다 (시뮬레이터에서 확인). Fanuc 에서 `//CNC_MEM` 같은 드라이브 자신을 물으면 `true` 입니다 (Heidenhain 의 `//TNC` 도 같습니다)
-- write `{"value": true}` → 폴더 생성 (이미 있으면 상태 `-21`(이미 존재). 같은 이름의 파일이 있어 만들지 못해도 상태 `-21` 입니다. Fanuc 데이터 서버 `//DATA_SV/` 도 같습니다. 거절 사유만으로는 이미 있는지 가를 수 없어, 거절되면 디메시가 부모 폴더의 목록을 한 번 읽어 가려냅니다). Fanuc 에서 등록할 수 있는 개수가 다 차면 상태 `-23`(자리 없음)이고, 폴더와 프로그램이 같은 개수에 들어갑니다 (테스트 벤치에서 확인). Siemens 에서 NC 메모리의 폴더 개수가 한도에 닿아 있어도 상태 `-23` 입니다: 디메시가 만들기 전에 남은 폴더 자리를 읽어, 자리가 없으면 장비에 보내지 않습니다 (840D sl 벤치에서 확인. 에러 문구가 한도를 알립니다. 외부 드라이브의 폴더는 이 개수에 들지 않습니다. 남은 자리와 한도를 읽지 못하는 제어기에서는 디메시가 막지 않고 보내며, 제어기가 거절하면 상태 `-17` 로 돌아옵니다)
+- write `{"value": true}` → 폴더 생성 (이미 있으면 상태 `-21`(이미 존재). 같은 이름의 파일이 있어 만들지 못해도 상태 `-21` 입니다. Fanuc 데이터 서버 `//DATA_SV/` 는 같은 이름의 폴더가 있을 때 상태 `-21` 입니다. 거절 사유만으로는 이미 있는지 가를 수 없어, 거절되면 디메시가 부모 폴더의 목록을 한 번 읽어 가려냅니다. 그 목록에 같은 이름의 폴더가 없으면(같은 이름의 파일 때문에 거절된 경우 포함) 제어기의 거절이 상태 `-17` 로 돌아옵니다). Fanuc 에서 등록할 수 있는 개수가 다 차면 상태 `-23`(자리 없음)이고, 폴더와 프로그램이 같은 개수에 들어갑니다 (테스트 벤치에서 확인). Siemens 에서 NC 메모리의 폴더 개수가 한도에 닿아 있어도 상태 `-23` 입니다: 디메시가 만들기 전에 남은 폴더 자리를 읽어, 자리가 없으면 장비에 보내지 않습니다 (840D sl 벤치에서 확인. 에러 문구가 한도를 알립니다. 외부 드라이브의 폴더는 이 개수에 들지 않습니다. 남은 자리와 한도를 읽지 못하는 제어기에서는 디메시가 막지 않고 보내며, 제어기가 거절하면 상태 `-17` 로 돌아옵니다)
 - write `{"value": false}` → 폴더 삭제. **지워지는 범위가 기종에 따라 다릅니다**: Fanuc·Heidenhain 은 빈 폴더만 지우고, 내용이 있으면 상태 `-17`(핸들러 에러)에 사유를 실어 거절합니다. **Siemens 는 폴더 안의 파일과 하위 폴더까지 함께 지웁니다**(저희 벤치에서 확인). 지우기 전에 `entryList` 로 내용을 확인하세요. 운전 중인 채널이 그 폴더 안의 프로그램을 쥐고 있으면 Siemens 는 상태 `-22`(기계 상태)로 거절합니다. **없는 폴더면 상태 `-18`(필터 값 오류)** 입니다 (네 기종 공통. Fanuc 데이터 서버 `//DATA_SV/` 는 벤더의 거절이 그대로 돌아옵니다). **루트는 지울 수 없습니다**: `ncMemoryPath` 가 `//CNC_MEM`·`//NC`·`//PRG` 나 외부 드라이브처럼 한 토막이면 장비에 보내지 않고 상태 `-18`(필터 값 오류)로 거절합니다. `\` 는 `/` 로 보므로 `\\NC` 도 루트로 거절됩니다. 경로가 `//` 로 시작하지 않거나 `.`·`..`·빈 토막이 들어 있으면 그보다 먼저 표기 오류로 상태 `-18` 입니다. **Siemens 의 `//NC/MPF`·`//NC/SPF`·`//NC/WKS` 도 지우지 않습니다** (대소문자·끝의 `.DIR` 와 관계없이 장비에 보내지 않고 상태 `-18`). 그 안의 항목을 지정하세요
 - **Fanuc 에서 조작반의 편집 금지 속성이 걸린 폴더**는 지우거나 그 안에 폴더를 만들 수 없고, 상태 `-22`(기계 상태)로 돌아옵니다
 - **Fanuc 의 `//CNC_MEM/SYSTEM`·`MTB1`·`MTB2` 와 그 아래에는 폴더를 만들거나 지우지 않습니다** (장비에 보내지 않고 상태 `-18`, `fileContent` 참조)
@@ -2464,10 +2481,12 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc
 
 **Siemens 에서 다른 요청(다른 OPC-UA 클라이언트 포함)이 그 위 폴더의 목록을 계속 열고 있으면** 디메시가 그 경로를 다시 찾다가 상태 `-24`(지금 바쁨)로 답할 수 있습니다. 없다는 뜻이 아니니 잠시 후 같은 요청을 다시 보내세요.
 
+**Siemens 에서 적은 이름과 대소문자만 다른 항목이 그 폴더에 둘 이상이면** 지우기는 어느 것도 고르지 않고 상태 `-18` 로 거절합니다 (문구에 그 이름들이 실립니다). 장비에 저장된 이름 그대로 적으세요. 정확히 같은 이름이 있으면 그 항목입니다.
+
 ## /machine/ncMemoryPath/fileExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2485,22 +2504,26 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc
 
 경로 끝 `/` 는 무시됩니다 (종류는 주소가 확정). 폴더는 `directoryExists` 사용. **루트는 `ncMemoryRootPath` 와 `ncMemoryExternalRootPathList` 가 알려 주는 것만 받습니다** (네 기종 공통). 다른 루트로 시작하는 경로는 장비에 보내지 않고 상태 `-18`(필터 값 오류)로 거절합니다. 루트 이름의 대소문자는 가리지 않습니다. 그런 경로의 읽기도 `false` 가 아니라 상태 `-18` 입니다.
 
-**Siemens 는 채널이 Reset 이 아닐 때 그 채널이 쓰고 있는 파일을 지우지 못합니다.** 선택된 메인 프로그램, 실행 중인 서브프로그램, 그리고 **선독이 미리 열어 둔** 서브프로그램은 삭제가 상태 `-22`(기계 상태)로 돌아옵니다. 잠금 창이 "지금 실행 중" 보다 넓어서 같은 프로그램을 돌리는 동안 어느 순간엔 되고 어느 순간엔 안 되는 것처럼 보이지만 무작위가 아닙니다. 메인이 참조만 하고 아직 부르지 않은 서브는 지울 수 있습니다 (테스트 벤치에서 확인). 채널을 리셋하거나 프로그램이 끝난 뒤 다시 지우세요. 채널이 전부 Reset 이어도 제어기가 지금 상태에서는 삭제를 받지 않는다고 답하면(`BadInvalidState`) 역시 상태 `-22` 이고, 에러 문구는 편집기나 다른 클라이언트가 파일을 쥔 경우로 안내합니다.
+**Siemens 는 채널이 Reset 이 아닐 때 그 채널이 쓰고 있는 파일을 지우지 못합니다.** 선택된 메인 프로그램, 실행 중인 서브프로그램, 그리고 **선독이 미리 열어 둔** 서브프로그램은 삭제가 상태 `-22`(기계 상태)로 돌아옵니다. 잠금 창이 "지금 실행 중" 보다 넓어서 같은 프로그램을 실행하는 동안 어느 순간엔 되고 어느 순간엔 안 되는 것처럼 보이지만 무작위가 아닙니다. 메인이 참조만 하고 아직 부르지 않은 서브는 지울 수 있습니다 (테스트 벤치에서 확인). 채널을 리셋하거나 프로그램이 끝난 뒤 다시 지우세요. 채널이 전부 Reset 이어도 제어기가 지금 상태에서는 삭제를 받지 않는다고 답하면(`BadInvalidState`) 역시 상태 `-22` 이고, 에러 문구는 편집기나 다른 클라이언트가 파일을 쥔 경우로 안내합니다.
 
 **Fanuc 은 선택된 메인 프로그램(운전 중이 아니어도), Mitsubishi 는 자동운전 중인 계통의 메인 프로그램을 지우지 못합니다.** 삭제는 상태 `-22`(기계 상태)로 돌아옵니다. Fanuc 은 보호(파라미터 `3202#0`/`#4`, 조작반의 편집 금지 속성)가 걸린 프로그램의 삭제도 상태 `-22` 입니다. Fanuc 은 다른 프로그램을 선택한 뒤, Mitsubishi 는 계통을 리셋하거나 운전이 끝난 뒤 지우세요. 저희 테스트 환경에서 두 기종 모두 실행 중인 서브프로그램은 지워졌습니다.
 
-**Heidenhain 은 운전 중인 프로그램(메인·서브)과, 운전이 멈춘 채 끝나지 않은 프로그램을 지우지 못합니다** (TNC7 사용 설명서 'Calling an NC program with PGM CALL' 은 부르는 프로그램이 도는 동안 그것이 부르는 프로그램을 고칠 수 없다고 적습니다). 상태 `-22`(기계 상태)입니다. 운전이 끝나거나 다른 프로그램을 선택한 뒤에는 지워졌습니다. 조작반 파일 관리자에서 쓰기 방지가 걸린 파일도 상태 `-22` 이고 사유에 쓰기 방지라고 실립니다. 선택된 프로그램도 운전하지 않았거나 운전이 끝났으면 지워지며, 그 뒤에도 `/machine/channel/mainProgramPath` 는 지운 경로를 가리킵니다 (테스트 환경에서 확인). 디메시로 지운 파일은 조작반의 휴지통에 없었습니다. 되살릴 수 없으니 지우기 전에 확인하세요 (조작반 파일 관리자로 지운 것은 휴지통으로 간다고 설명서 'Basic information' 이 적습니다).
+**Heidenhain 은 운전 중인 프로그램(메인·서브)과, 운전이 멈춘 채 끝나지 않은 프로그램을 지우지 못합니다** (TNC7 사용 설명서 'Calling an NC program with PGM CALL' 은 부르는 프로그램이 실행되는 동안 그것이 부르는 프로그램을 고칠 수 없다고 적습니다). 상태 `-22`(기계 상태)입니다. 운전이 끝나거나 다른 프로그램을 선택한 뒤에는 지워졌습니다. 조작반 파일 관리자에서 쓰기 방지가 걸린 파일도 상태 `-22` 이고 사유에 쓰기 방지라고 실립니다. 선택된 프로그램도 운전하지 않았거나 운전이 끝났으면 지워지며, 그 뒤에도 `/machine/channel/mainProgramPath` 는 지운 경로를 가리킵니다 (테스트 환경에서 확인). 디메시로 지운 파일은 조작반의 휴지통에 없었습니다. 되살릴 수 없으니 지우기 전에 확인하세요 (조작반 파일 관리자로 지운 것은 휴지통으로 간다고 설명서 'Basic information' 이 적습니다).
 
 Siemens 에서 **채널이 Reset 이면 선택된 메인 프로그램도 지워지고, 제어기가 그 선택을 풉니다.** 840D sl 벤치에서는 지운 뒤 `/machine/channel/mainProgramPath` 가 빈 문자열(선택된 프로그램 없음)이 되었습니다. 지운 뒤에도 같은 프로그램이 선택돼 있다고 가정하지 말고, 필요하면 프로그램을 다시 선택하세요.
 
 **Fanuc 데이터 서버(`//DATA_SV`)에서는 이 쓰기가 데이터 서버의 현재 폴더를 옮깁니다.** 데이터 서버의 폴더·파일을 다루는 Fanuc 함수는 현재 폴더 안의 이름만 받아서, 디메시가 먼저 대상의 부모 폴더로 옮긴 뒤 부르고 그 폴더에 둔 채 끝냅니다. 이 현재 폴더는 장비에 하나이고 조작반 데이터 서버 화면과 같은 것이라, 조작반은 그 화면에 다시 들어갈 때 바뀐 폴더를 보입니다 (31i-B 실장비에서 확인). 그래서 **한 장비의 데이터 서버 쓰기는 한 곳에서만 하세요.** 다른 프로그램이나 조작반이 같은 때 폴더를 옮기면, 이름으로 부르는 호출이 다른 폴더의 같은 이름에 닿을 수 있습니다. 이 연결로 데이터 서버의 폴더·파일 조작을 할 수 없는 장비에서는 상태 `-18`(필터 값 오류)이고 사유에 그 뜻이 실립니다 (저희 테스트 벤치 하나가 그랬고, 그 장비의 조작반에서는 같은 조작이 되었습니다).
 
+**Fanuc 데이터 서버의 파일 삭제는 이름에 `*` 나 `?` 가 있으면 장비에 보내지 않고 상태 `-18`(필터 값 오류)입니다.** FOCAS 의 데이터 서버 파일 삭제 함수는 이 두 글자를 와일드카드로 받는데, 이 주소는 파일 하나를 지우는 주소입니다. 정확한 파일 이름을 적으세요.
+
 **Siemens 에서 다른 요청(다른 OPC-UA 클라이언트 포함)이 그 위 폴더의 목록을 계속 열고 있으면** 디메시가 그 경로를 다시 찾다가 상태 `-24`(지금 바쁨)로 답할 수 있습니다. 없다는 뜻이 아니니 잠시 후 같은 요청을 다시 보내세요.
+
+**Siemens 에서 적은 이름과 대소문자만 다른 항목이 그 폴더에 둘 이상이면** 지우기는 어느 것도 고르지 않고 상태 `-18` 로 거절합니다 (문구에 그 이름들이 실립니다). 장비에 저장된 이름 그대로 적으세요. 정확히 같은 이름이 있으면 그 항목입니다.
 
 ## /machine/ncMemoryPath/fileContent
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2547,7 +2570,7 @@ NC 파일의 **내용**을 읽고(다운로드) 씁니다(업로드: 없으면 �
 ## /machine/ncMemoryPath/fileContentBase64
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2568,7 +2591,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc
 ## /machine/channel/toolOffsetCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -2583,7 +2606,7 @@ write: []
 ## /machine/channel/toolOffset/toolOffsetValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2606,7 +2629,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -2627,7 +2650,7 @@ Siemens 의 공구 이름은 공구 번호에 붙으므로 `/machine/toolArea/to
 ## /machine/channel/toolOffset/toolType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -2664,7 +2687,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/channel/toolOffset/toolLengthGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2685,7 +2708,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolLengthWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2706,7 +2729,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2729,7 +2752,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2752,7 +2775,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolXGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2773,7 +2796,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolXWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2794,7 +2817,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolZGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2815,7 +2838,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolZWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2836,7 +2859,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolYGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2859,7 +2882,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolYWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2880,7 +2903,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolNoseRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2901,7 +2924,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolNoseRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2922,7 +2945,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/toolOffset/toolTipDirection
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2942,7 +2965,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 ## /machine/channel/activeToolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2959,7 +2982,7 @@ write: []
 
 ⚠️ **Siemens 는 `T` 만으로 교환이 끝나는 장비가 있습니다.** 교환을 `M06` 이 하는지 `T` 가 하는지는 기계 제작사가 정하는 설정입니다. 840D sl 벤치에서 `T="CUTTER 10"` 만 지령했더니 **`M06` 없이 교환이 완료됐습니다**: 이 값이 곧바로 바뀌었고, 그 공구의 `toolLocationType` 이 `magazine` → `buffer`(스핀들)로, 물러난 공구는 반대로 갔습니다. 그러니 이 값을 "교환 전" 의 표시로 쓰지 마세요. 교환 여부는 `/machine/toolArea/tool/toolLocationType` 이 확실히 답합니다.
 
-앞의 두 기종은 확인했습니다. `M06` 없이 `T7` 만 준 직후 값이 `7` 이 되며, Mitsubishi 는 조작반의 공구번호 표시가 이전 공구에 그대로 있는 것까지 함께 관측했습니다. 리셋(`M30`)으로도 지워지지 않습니다. Fanuc 쪽은 **실제 공구교환 매크로가 도는 31i 벤치**에서 다시 확인했습니다: `T` 만 있는 블록 다음 드웰에서 이미 그 번호였고(`M06` 은 아직 실행 전), 교환이 끝난 뒤에도 같았으며, 두 번째 `T` 에서도 그 자리에서 바뀌었습니다. 프로그램이 `M30` 으로 끝난 뒤에도 값이 남았습니다.
+앞의 두 기종은 확인했습니다. `M06` 없이 `T7` 만 준 직후 값이 `7` 이 되며, Mitsubishi 는 조작반의 공구번호 표시가 이전 공구에 그대로 있는 것까지 함께 관측했습니다. 리셋(`M30`)으로도 지워지지 않습니다. Fanuc 쪽은 **실제 공구교환 매크로가 실행되는 31i 벤치**에서 다시 확인했습니다: `T` 만 있는 블록 다음 드웰에서 이미 그 번호였고(`M06` 은 아직 실행 전), 교환이 끝난 뒤에도 같았으며, 두 번째 `T` 에서도 그 자리에서 바뀌었습니다. 프로그램이 `M30` 으로 끝난 뒤에도 값이 남았습니다.
 
 **그래서 Fanuc·Mitsubishi 에서는 이 값을 "지금 깎고 있는 공구" 로 해석하면 안 됩니다**. 지령된 공구이기 때문입니다. 교환 시점이 중요한 용도라면 이 주소를 교환 신호로 쓰지 마시고 장비의 교환 완료 신호를 보세요. 실제로 물려 있는 공구는 이 두 기종에서 이름 붙은 주소로는 얻을 수 없습니다. 조작반에 뜨는 공구번호는 기계 제작사가 래더로 만드는 값이라 장비마다 다르고, `plcAddress` 와 같은 이유로 중립화가 성립하지 않습니다. 다만 그 번호가 담긴 PMC 주소를 알면 `/machine/plcAddress/plcType/plcValue` 로 읽을 수 있습니다. Fanuc 조작반의 `HD.T`(스핀들 공구)·`NX.T`(다음 공구)가 그런 값입니다. 파라미터 `3108#2` 와 `13200#1` 이 `1` 인 장비에서 T 모달 대신 보이며, 기계 제작사의 래더가 PMC 창 기능으로 넣는 번호입니다 (PMC 프로그래밍 매뉴얼 B-64513EN §5.4.26). 래더가 그 번호를 담아 두는 PMC 주소는 기계 제작사에 물으세요 (31i-B 실장비에서 그 설정과, 그때 이 주소가 T 모달 그대로 `0` 인 것을 확인).
 
@@ -2980,7 +3003,7 @@ Fanuc 은 `T` 모달, Siemens 는 `actTNumber` (`$P_TOOLNO`: 지금 유효한 D 
 ## /machine/channel/activeToolName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3010,7 +3033,7 @@ activeToolNumber -> 3             toolArea/tool/*?tool=3
 ## /machine/channel/activeToolEdgeNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -3018,12 +3041,12 @@ write: []
 
 활성 공구에서 지금 **보정이 적용되고 있는 보정 세트**의 번호(`D`)입니다. `channel` 필터. 반환 `int`. Siemens 의 `actDNumber` 입니다. 이 주소가 답하는 것은 "몇 번 보정 세트냐" 이지 "공구가 걸렸냐" 가 아닙니다 (그건 `activeToolNumber` 가 `0` 으로 답합니다).
 
-**Siemens 전용**입니다 (Fanuc·Mitsubishi·Heidenhain 은 상태 `-20`. Heidenhain 은 지금 스핀들에 있는 인덱스 공구의 인덱스를 묻는 길을 디메시가 찾지 못했습니다). Fanuc·Mitsubishi 의 오프셋 모델에는 공구에 딸린 날(보정 세트) 계층이 없어 "몇 번째 날" 이라는 물음 자체가 성립하지 않습니다. 예전 판은 그 두 기종에서 고정 `1` 을 냈는데, 없는 차원을 있다고 답하는 값이라 뺐습니다. Fanuc 에서 프로그램이 부르는 보정 번호는 공구 단위의 `/machine/toolArea/tool/toolHNumber`·`toolDNumber`(공구관리 옵션) 로 읽으세요.
+**Siemens 전용**입니다 (Fanuc·Mitsubishi·Heidenhain 은 상태 `-20`. Heidenhain 은 지금 스핀들에 있는 인덱스 공구의 인덱스를 묻는 길을 디메시가 찾지 못했습니다). Fanuc·Mitsubishi 의 오프셋 모델에는 공구에 딸린 날(보정 세트) 계층이 없어 "몇 번째 날" 이라는 물음 자체가 성립하지 않습니다. 예전 버전은 그 두 기종에서 고정 `1` 을 냈는데, 없는 차원을 있다고 답하는 값이라 뺐습니다. Fanuc 에서 프로그램이 부르는 보정 번호는 공구 단위의 `/machine/toolArea/tool/toolHNumber`·`toolDNumber`(공구관리 옵션) 로 읽으세요.
 
 ## /machine/channel/activeToolGroupNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -3031,7 +3054,7 @@ write: []
 
 **Fanuc 은 공구수명관리(Tool Life Management) 옵션이 있어야 합니다.** 없는 장비에서는 상태 `-20`(미지원)으로 거절합니다. 다경로 장비에서 이 채널에만 그룹 칸이 없고 다른 채널에는 있으면 상태 `-18` 이고, 에러 문구가 그 채널을 알려 줍니다. 이름이 비슷한 공구관리(tool management)와는 **다른 옵션**이며, 지금까지 본 장비에서는 둘이 함께 켜져 있지 않았습니다.
 
-이 채널에서 **지금 수명 카운트가 돌고 있는 공구그룹** 번호입니다. `channel` 필터. 반환 `int`, 읽기 전용입니다.
+이 채널에서 **지금 수명 카운트가 진행 중인 공구그룹** 번호입니다. `channel` 필터. 반환 `int`, 읽기 전용입니다.
 
 공구수명관리를 쓰는 장비에서 프로그램이 그룹을 걸면 그 그룹의 수명이 깎이기 시작하는데, 그 그룹의 번호입니다. **쓰는 그룹이 없으면 `0`** 입니다.
 
@@ -3042,7 +3065,7 @@ write: []
 ## /machine/channel/nextToolGroupNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -3063,7 +3086,7 @@ write: []
 ## /machine/channel/selectedToolGroupNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -3071,14 +3094,14 @@ write: []
 
 **Fanuc 은 공구수명관리(Tool Life Management) 옵션이 있어야 합니다.** 없는 장비에서는 상태 `-20`(미지원)으로 거절합니다. 다경로 장비에서 이 채널에만 그룹 칸이 없고 다른 채널에는 있으면 상태 `-18` 이고, 에러 문구가 그 채널을 알려 줍니다.
 
-이 채널에서 **지금 수명 카운트가 도는 공구그룹, 또는 아무것도 안 돌면 마지막으로 돌았던 그룹** 번호입니다. `channel` 필터. 반환 `int`, 읽기 전용입니다.
+이 채널에서 **지금 수명 카운트가 진행 중인 공구그룹, 또는 진행 중인 그룹이 없으면 마지막으로 카운트한 그룹** 번호입니다. `channel` 필터. 반환 `int`, 읽기 전용입니다.
 
-`/machine/channel/activeToolGroupNumber` 와는 **아무것도 안 돌 때 마지막 그룹을 유지하느냐**로 갈립니다:
+`/machine/channel/activeToolGroupNumber` 와는 **진행 중인 그룹이 없을 때 마지막 그룹을 유지하느냐**로 갈립니다:
 
-| | 그룹이 도는 중 | 아무것도 안 돌 때 |
+| | 카운트 진행 중 | 진행 중인 그룹이 없을 때 |
 |---|---|---|
 | `activeToolGroupNumber` | 그 그룹 | `0` |
-| 이 주소 | 그 그룹 (같은 값) | **마지막으로 돌았던 그룹** |
+| 이 주소 | 그 그룹 (같은 값) | **마지막으로 카운트한 그룹** |
 
 기계가 쉬고 있을 때 "직전에 어느 그룹을 썼나" 를 아는 통로입니다. 전원을 껐다 켜면 초기화되어 `0` 이 됩니다.
 
@@ -3087,7 +3110,7 @@ write: []
 ## /machine/toolArea/toolCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3110,7 +3133,7 @@ write: []
 ## /machine/toolArea/toolList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3120,6 +3143,8 @@ field_codes: {"toolLocationType": [{"value": "magazine", "name": "Magazine", "re
 그 공구 영역에 **등록된 공구 전부**의 목록입니다. `toolArea` 필터 (`toolArea` 는 채널이 쓰는 공구 영역 번호). 반환 `objectArray`, 등록된 공구가 없으면 빈 배열 `[]`.
 
 **Mitsubishi 는 이 주소가 느립니다** (저희 시뮬레이터 둘에서 2초 남짓과 11~12초. 표의 크기와 PC·네트워크에 따라 다릅니다). 그 제어기의 공구관리 표는 한 칸씩 물어야 하고(표의 크기는 장비마다 다릅니다. 시뮬레이터에서 500칸·999칸), 지운 자리에 **빈 칸이 남을 수 있어** 중간에서 멈출 수 없기 때문입니다. 디메시는 1,000칸까지 읽고, 표가 그보다 크면 잘린 답을 내지 않고 상태 `-17` 로 거절합니다. 기본 `timeout`(10초)으로는 모자랄 수 있으니 호출의 `timeout` 을 넉넉히 주세요. **주기 폴링에 쓰지 마세요** - 화면을 한 벌 그리는 용도입니다. 있는 공구 하나만 필요하면 `/machine/toolArea/tool/…` 주소가 훨씬 빠릅니다 (그쪽은 찾으면 멈추고 찾은 자리를 기억합니다. 없는 공구는 이 주소처럼 끝까지 훑습니다). 표를 훑는 도중 통신 오류가 나면 거기까지 읽은 결과를 내지 않고 에러로 답합니다.
+
+**Siemens 는 공구가 많을수록 오래 걸립니다** (840D sl 벤치에서 공구 18개에 1초 안쪽, 166~200개에 6~7초. 네트워크에 따라 다릅니다). 공구가 많은 장비에서는 `timeout` 을 넉넉히 주세요.
 
 항목: `{"toolNumber": 16, "toolTNumber": null, "toolName": "BALLNOSE_D8", "toolEdgeCount": 4, "sisterToolNumber": 9, "magazineNumber": 0, "pocketNumber": 0, "toolLocationType": "buffer", "toolTeethCount": null, "toolBodyLength": null, "toolBodyDiameter": null, "toolOffsetNumber": null}`
 
@@ -3156,7 +3181,7 @@ field_codes: {"toolLocationType": [{"value": "magazine", "name": "Magazine", "re
 ## /machine/toolArea/tool/toolExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -3189,7 +3214,7 @@ Fanuc 의 쓰기: `true` 는 그 칸을 **등록**합니다 (`cnc_regtool`). 만
 ## /machine/toolArea/tool/toolName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3208,7 +3233,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolUseStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3253,7 +3278,7 @@ codes: [{"value": 0, "name": "not managed", "read": ["nc_focas2_fanuc"]}, {"valu
 ## /machine/toolArea/tool/toolTNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc"]
@@ -3278,7 +3303,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/tool/toolHNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3297,7 +3322,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/tool/toolDNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3316,7 +3341,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/tool/toolOffsetNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3345,7 +3370,7 @@ Mitsubishi 조작반의 공구관리 표에는 보정 열이 두 벌인데(`X5` 
 ## /machine/toolArea/tool/sisterToolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -3370,7 +3395,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/sisterTool
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -3389,7 +3414,7 @@ Siemens·Fanuc·Mitsubishi 는 상태 `-20` 입니다. Siemens 의 자매공구�
 ## /machine/toolArea/tool/toolTeethCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3408,7 +3433,7 @@ Mitsubishi 는 조작반 `절차 > 툴관리` 의 `Num. of teeth` 입니다. 그
 ## /machine/toolArea/tool/toolBodyLength
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3429,7 +3454,7 @@ Mitsubishi 는 조작반 `절차 > 툴관리` 의 `Length :A` 입니다. 그 화
 ## /machine/toolArea/tool/toolBodyDiameter
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3450,7 +3475,7 @@ Mitsubishi 는 조작반 `절차 > 툴관리` 의 `Diameter :B` 입니다. 그 �
 ## /machine/toolArea/tool/toolSpindleSpeed
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3458,9 +3483,9 @@ write: ["nc_focas2_fanuc"]
 
 공구관리 데이터에 **공구별로 적어 둔 주축 회전수 `S`** 입니다. `toolArea` + `tool` 필터 (`toolArea` 는 채널이 쓰는 공구 영역 번호). 반환 `int` + `unit:"rpm"`, 읽기·쓰기 모두 지원합니다. 쓰기는 `{"value": 1500}` (정수).
 
-**제어기가 `T` 를 불렀을 때 자동으로 적용하는 값이 아닙니다.** 조작 설명서(B-64484EN)는 이 값을 공구관리 데이터에 등록한 가공 조건으로 설명하며, 공구 교환 매크로(예: `M06`)에서 `S#8411` 처럼 코딩해 직접 지정할 수 있다고 안내합니다. 즉 기계 제작사나 작업자가 교환 매크로·가공 프로그램을 "이 공구의 등록 조건으로 돌리도록" 짜 두었을 때만 쓰이는 **참고값**이고, 그렇게 짜지 않은 장비에서는 적혀 있어도 아무 효과가 없습니다. 지금 실제 회전수는 `/machine/channel/spindle/spindleSpeedActual`, 지령값은 `spindleSpeedCommanded` 를 읽으세요.
+**제어기가 `T` 를 불렀을 때 자동으로 적용하는 값이 아닙니다.** 조작 설명서(B-64484EN)는 이 값을 공구관리 데이터에 등록한 가공 조건으로 설명하며, 공구 교환 매크로(예: `M06`)에서 `S#8411` 처럼 코딩해 직접 지정할 수 있다고 안내합니다. 즉 기계 제작사나 작업자가 교환 매크로·가공 프로그램을 "이 공구의 등록 조건으로 실행하도록" 짜 두었을 때만 쓰이는 **참고값**이고, 그렇게 짜지 않은 장비에서는 적혀 있어도 아무 효과가 없습니다. 지금 실제 회전수는 `/machine/channel/spindle/spindleSpeedActual`, 지령값은 `spindleSpeedCommanded` 를 읽으세요.
 
-실측 사례도 있습니다. 실제 교환 매크로가 있는 31i 벤치에서 공구에 `1234` 를 적고 `M06` 교환을 돌렸는데, 교환 뒤에도 지령 S 는 값 `0` 그대로였습니다. 이 값이 실려 가는지는 전적으로 그 장비의 매크로에 달렸으니, 의존하기 전에 그 장비에서 확인하세요.
+실측 사례도 있습니다. 실제 교환 매크로가 있는 31i 벤치에서 공구에 `1234` 를 적고 `M06` 교환을 실행했는데, 교환 뒤에도 지령 S 는 값 `0` 그대로였습니다. 이 값이 실려 가는지는 전적으로 그 장비의 매크로에 달렸으니, 의존하기 전에 그 장비에서 확인하세요.
 
 **Fanuc 은 공구관리(TOOL MANAGEMENT) 옵션이 있는 장비에서만** 지원하며, 없으면 상태 `-20` 입니다. 조작반 EACH TOOL DATA 화면의 `S` 칸이며 FOCAS 스펙의 유효 범위는 `1`~`99999` 라 `0` 은 적어 두지 않은 칸입니다 (테스트 벤치는 전부 `0`). 등록되지 않은 공구는 상태 `-18` 입니다. 쓰기는 `0`~`99999` 의 정수만 받고(밖이면 상태 `-16`), 그 밖의 거절은 벤더 사유를 싣고 돌아오며, 조작반 쪽 사정(쓰기 금지·모드·실행 중)이면 상태 `-22`, 다른 호출이 진행 중이면 상태 `-24`, 그 밖은 상태 `-17` 입니다.
 
@@ -3469,7 +3494,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/tool/toolFeed
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3479,7 +3504,7 @@ write: ["nc_focas2_fanuc"]
 
 **제어기가 `T` 를 불렀을 때 자동으로 적용하는 값이 아닙니다.** `/machine/toolArea/tool/toolSpindleSpeed` 와 같은 부류로, 기계 제작사의 교환 매크로가 `F#8412` 로 읽어 쓰도록 적어 두는 **참고값**입니다 (조작 설명서 B-64484EN). 그렇게 짜지 않은 장비에서는 적혀 있어도 효과가 없습니다. 지금 실제 이송은 `/machine/channel/feedActual`, 지령값은 `feedCommanded` 를 읽으세요.
 
-실측 사례도 있습니다. 실제 교환 매크로가 있는 31i 벤치에서 공구에 `567` 을 적고 `M06` 교환을 돌렸는데, 교환 뒤에도 지령 F 는 이 값으로 바뀌지 않았습니다 (이전 모달 그대로). 이 값이 실려 가는지는 전적으로 그 장비의 매크로에 달렸으니, 의존하기 전에 그 장비에서 확인하세요.
+실측 사례도 있습니다. 실제 교환 매크로가 있는 31i 벤치에서 공구에 `567` 을 적고 `M06` 교환을 실행했는데, 교환 뒤에도 지령 F 는 이 값으로 바뀌지 않았습니다 (이전 모달 그대로). 이 값이 실려 가는지는 전적으로 그 장비의 매크로에 달렸으니, 의존하기 전에 그 장비에서 확인하세요.
 
 **`unit` 을 붙이지 않습니다.** FOCAS 스펙이 이 칸의 단위를 mm/min·inch/min·deg/min·mm/rev·inch/rev 로 다 허용하고, 어느 단위로 적었는지는 그것을 읽는 매크로가 정하기 때문입니다 (다른 이송 주소가 기계 설정 때문에 단위를 붙이지 않는 것과 같습니다).
 
@@ -3490,7 +3515,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/tool/toolDataLockedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3509,7 +3534,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/tool/toolSearchedWhenUnmanagedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3528,7 +3553,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/tool/toolOversizedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3551,7 +3576,7 @@ Siemens 의 매거진 화면에서 `Z` 열이 이 값입니다. 몇 포켓을 �
 ## /machine/toolArea/tool/toolFixedLocationOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3572,7 +3597,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolLifeMonitorType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens"]
@@ -3600,14 +3625,14 @@ Siemens 는 여러 방식을 **동시에** 켜 둘 수도 있습니다. 그 경�
 
 이 주소의 예전 이름은 `/machine/toolArea/tool/toolMonitorType` 입니다. 옛 주소 그대로도 동작하지만, 이 문서는 새 이름만 안내합니다.
 
-**Mitsubishi** 는 공구 수명 관리에 등록된 공구의 방식(조작반 `툴수명` 그룹 화면의 `방식`, 세 자리 가운데 맨 오른쪽 자리)을 옮깁니다. 누적 절삭 시간은 `1`, 누적 장착 횟수와 누적 절삭 횟수는 `2` 이고, 어느 쪽인지 `desc` 가 밝힙니다 (`"Cutting time"`·`"Mounting count"`·`"Cutting count"`, 조작 매뉴얼 IB-1501274). `0`·`3` 은 나오지 않습니다. 짝이 되는 수명 값은 `/machine/toolArea/tool/toolLifeTotal`·`toolLifeUsed` 입니다. `toolArea` 는 파트 시스템 번호이고, 수명 관리에 등록되지 않은 공구는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 판에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 판 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
+**Mitsubishi** 는 공구 수명 관리에 등록된 공구의 방식(조작반 `툴수명` 그룹 화면의 `방식`, 세 자리 가운데 맨 오른쪽 자리)을 옮깁니다. 누적 절삭 시간은 `1`, 누적 장착 횟수와 누적 절삭 횟수는 `2` 이고, 어느 쪽인지 `desc` 가 밝힙니다 (`"Cutting time"`·`"Mounting count"`·`"Cutting count"`, 조작 매뉴얼 IB-1501274). `0`·`3` 은 나오지 않습니다. 짝이 되는 수명 값은 `/machine/toolArea/tool/toolLifeTotal`·`toolLifeUsed` 입니다. `toolArea` 는 파트 시스템 번호이고, 수명 관리에 등록되지 않은 공구는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 버전에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 버전 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
 
 **Heidenhain** 은 시간 감시 하나입니다. 공구 테이블의 최대 수명(`TIME1`)이나 공구를 부를 때의 한계(`TIME2`)가 `0` 보다 크면 `1`, 둘 다 `0` 이면 `0` 입니다 (TNC7 사용 설명서 'Tool table tool.t' 는 둘 다 넘으면 공구를 잠그는 한계로 적습니다). 이 주소의 쓰기는 상태 `-20` 이고, 감시를 켜고 끄는 것은 최대 수명을 쓰는 일입니다: `/machine/toolArea/tool/toolLifeTotal` 에 분 단위 값을 쓰면 켜지고 `0` 을 쓰면 꺼집니다 (`TIME2` 는 디메시가 쓰지 않아, 그 칸에 값이 있으면 `0` 을 써도 `1` 로 남습니다). 짝이 되는 수명 값은 `/machine/toolArea/tool/toolLifeTotal`·`toolLifeUsed` 입니다. 이 주소는 공구 자신의 행이고, 인덱스 공구(`320.1` 처럼)가 감시되는지는 `/machine/toolArea/tool/toolEdge/toolLifeUsed` 가 상태 `-18` 인지로 가려내세요 (`toolEdge/toolLifeTotal` 은 `TIME2` 만 있는 감시되는 행에도 상태 `-18` 입니다). 수명 칸(`TIME1`·`CUR_TIME`)이 비어 있으면 상태 `-22` 입니다.
 
 ## /machine/toolArea/tool/toolLifeTotal
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
@@ -3621,7 +3646,7 @@ write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
 
 쓰기는 읽기와 같은 단위의 정수만 받으며(소수는 상태 `-16`), 관리 안 함 상태면 상태 `-18` 입니다. 등록되지 않은 공구는 상태 `-18` 입니다.
 
-**Mitsubishi** 는 공구 수명 관리 데이터의 수명(조작반 `툴수명` 그룹 화면의 `수명`)입니다. 단위는 방식(`toolLifeMonitorType`)을 따라 절삭 시간이면 **분**(`unit` 은 `"min"`), 횟수면 `count` 이고, `0` 은 수명 제한이 없다는 뜻입니다 (조작 매뉴얼 IB-1501274). `toolArea` 는 파트 시스템 번호이고, 수명 관리에 등록되지 않은 공구는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 판에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 판 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
+**Mitsubishi** 는 공구 수명 관리 데이터의 수명(조작반 `툴수명` 그룹 화면의 `수명`)입니다. 단위는 방식(`toolLifeMonitorType`)을 따라 절삭 시간이면 **분**(`unit` 은 `"min"`), 횟수면 `count` 이고, `0` 은 수명 제한이 없다는 뜻입니다 (조작 매뉴얼 IB-1501274). `toolArea` 는 파트 시스템 번호이고, 수명 관리에 등록되지 않은 공구는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 버전에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 버전 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
 
 **Siemens 는 상태 `-20` 입니다.** Siemens 의 수명은 날별이라 `/machine/toolArea/tool/toolEdge/toolLifeTotal` 에 있습니다.
 
@@ -3630,7 +3655,7 @@ write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolLifeUsed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
@@ -3644,7 +3669,7 @@ write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
 
 **인서트를 갈고 카운터를 되돌릴 때 이 주소에 씁니다** (보통 `0`). 쓰기는 읽기와 같은 단위의 정수만 받으며(소수는 상태 `-16`), 관리 안 함 상태면 상태 `-18` 입니다. 수명 초과로 잠긴 공구는 카운터를 되돌린 뒤 상태도 되돌려야 쓰입니다 (`/machine/toolArea/tool/toolUseStatus` 참조). 등록되지 않은 공구는 상태 `-18` 입니다.
 
-**Mitsubishi** 는 그 공구의 사용량(조작반 `툴수명` 그룹 화면의 `사용`)입니다. 단위는 `toolLifeTotal` 과 같고(절삭 시간 분 `"min"`, 횟수 `count`), 사용량이 수명을 넘으면 그 공구의 상태가 수명 도달이 됩니다 (`/machine/toolArea/toolGroup/toolLifeStatusList` 의 `2`, 조작 매뉴얼 IB-1501274). `toolArea` 는 파트 시스템 번호이고, 수명 관리에 등록되지 않은 공구는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 판에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 판 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
+**Mitsubishi** 는 그 공구의 사용량(조작반 `툴수명` 그룹 화면의 `사용`)입니다. 단위는 `toolLifeTotal` 과 같고(절삭 시간 분 `"min"`, 횟수 `count`), 사용량이 수명을 넘으면 그 공구의 상태가 수명 도달이 됩니다 (`/machine/toolArea/toolGroup/toolLifeStatusList` 의 `2`, 조작 매뉴얼 IB-1501274). `toolArea` 는 파트 시스템 번호이고, 수명 관리에 등록되지 않은 공구는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 버전에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 버전 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
 
 **Siemens 는 상태 `-20` 입니다.** Siemens 는 잔여를 내려 세므로 `/machine/toolArea/tool/toolEdge/toolLifeRemaining` 을 보세요.
 
@@ -3653,7 +3678,7 @@ write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolLifeWarnLimit
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3672,7 +3697,7 @@ Fanuc 에서는 `/machine/toolArea/tool/toolLifeWarnOn` 이 상태 `-20` 입니�
 ## /machine/toolArea/tool/toolLifeWarnOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -3699,7 +3724,7 @@ write: []
 ## /machine/toolArea/tool/toolLocationType
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3721,7 +3746,7 @@ codes: [{"value": "magazine", "name": "Magazine"}, {"value": "buffer", "name": "
 
 **쓰기는 지원하지 않습니다.** 자리를 바꾸는 것은 공구 이동의 몫이고, 이 값만 고치면 장부와 실물이 어긋납니다.
 
-**Fanuc 은 공구관리(TOOL MANAGEMENT) 옵션이 있는 장비에서만** 지원하며, 없으면 상태 `-20` 입니다. 매거진 번호(카트리지 관리 표의 `1`~`8`. Connection Manual B-64483EN-1 은 최대 8개를 허용하고, 파라미터로 구성하는 것은 그중 `1`~`4` 입니다)는 `"magazine"`, 스핀들 위치와 대기 위치는 `"buffer"`, 어디에도 실려 있지 않으면 `"none"` 이고, Fanuc 에는 반입출 위치가 없어 `"loading"` 은 나오지 않습니다. 스핀들·대기 위치는 테스트 벤치에 설정되어 있지 않아 벤더 문서 기준입니다. Siemens 에서 공구 관리 기능이 없는 장비는 매거진 자체가 없어 항상 `"none"` 입니다.
+**Fanuc 은 공구관리(TOOL MANAGEMENT) 옵션이 있는 장비에서만** 지원하며, 없으면 상태 `-20` 입니다. 매거진 번호(카트리지 관리 표의 `1`~`8`. Connection Manual B-64483EN-1 은 최대 8개를 허용하고, 파라미터로 구성하는 것은 그중 `1`~`4` 입니다)는 `"magazine"`, 스핀들 위치와 대기 위치는 `"buffer"`, 어디에도 실려 있지 않으면 `"none"` 이고, Fanuc 에는 반입출 위치가 없어 `"loading"` 은 나오지 않습니다. 스핀들·대기 위치는 테스트 벤치에 설정되어 있지 않아 벤더 문서 기준입니다. Siemens 에서 공구 관리 기능이 없는 장비의 답은 확인하지 못했습니다 (저희 840D sl 벤치는 공구 관리를 씁니다. 매거진에 실리지 않은 공구는 `"none"` 입니다).
 
 **Mitsubishi 는 상태 `-20` 입니다.**
 
@@ -3730,7 +3755,7 @@ codes: [{"value": "magazine", "name": "Magazine"}, {"value": "buffer", "name": "
 ## /machine/toolArea/tool/magazineNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3753,7 +3778,7 @@ write: []
 ## /machine/toolArea/tool/pocketNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3778,7 +3803,7 @@ write: []
 ## /machine/toolArea/tool/originalMagazineNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3812,7 +3837,7 @@ toolLocationType           "magazine"      "buffer"
 ## /machine/toolArea/tool/originalPocketNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3833,7 +3858,7 @@ write: []
 ## /machine/toolArea/magazineCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3856,7 +3881,7 @@ Siemens 에서 공구 관리 기능이 없는 장비의 답은 확인하지 못�
 ## /machine/toolArea/magazineList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3886,7 +3911,7 @@ write: []
 ## /machine/toolArea/magazine/pocketCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3907,7 +3932,7 @@ write: []
 ## /machine/toolArea/magazine/pocketList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3939,7 +3964,7 @@ write: []
 ## /machine/toolArea/magazine/pocket/toolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine", "pocket"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3964,7 +3989,7 @@ write: []
 ## /machine/toolArea/magazine/pocket/pocketDisabledOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine", "pocket"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3987,7 +4012,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/toolGroupCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4006,7 +4031,7 @@ write: []
 ## /machine/toolArea/registeredToolGroupList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4029,12 +4054,12 @@ toolGroupToolCountList    [3, 0, 0, ... , 1, 0, 0, 0, 0]
 
 **Siemens 는 상태 `-20` 입니다.** 공구 그룹은 공구 수명 관리(Fanuc·Mitsubishi)의 계층이라 Siemens 에는 같은 표가 없고, 이름이 같은 공구를 `sisterToolNumber` 로 묶어 대체합니다.
 
-**Mitsubishi** 는 공구 수명 관리의 그룹 번호를 번호가 작은 순으로 답합니다 (시뮬레이터에서 조작반 `툴수명` 의 등록 그룹 일람과 대조). 공구 수명 그룹은 파트 시스템마다 따로라 `toolArea` 가 파트 시스템 번호입니다 (`1` 부터 채널 수까지. 기계 전체를 답하는 매거진 주소와 다릅니다). 공구가 없는 그룹은 담기지 않습니다. 그룹 번호는 정해진 칸이 아니라 `1`~`99999999` 에서 고르는 번호라 `toolGroupCount`·`toolGroupToolCountList` 는 상태 `-20` 이고, 쓰이는 그룹은 이 목록으로 확인합니다. 그 파트 시스템의 공구 수명 그룹을 읽을 수 없으면 상태 `-20` 입니다. 같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템 번호(`toolArea` 에 넣을 값)를 알려 줍니다.
+**Mitsubishi** 는 공구 수명 관리의 그룹 번호를 번호가 작은 순으로 답합니다 (시뮬레이터에서 조작반 `툴수명` 의 등록 그룹 목록과 대조). 공구 수명 그룹은 파트 시스템마다 따로라 `toolArea` 가 파트 시스템 번호입니다 (`1` 부터 채널 수까지. 기계 전체를 답하는 매거진 주소와 다릅니다). 공구가 없는 그룹은 담기지 않습니다. 그룹 번호는 정해진 칸이 아니라 `1`~`99999999` 에서 고르는 번호라 `toolGroupCount`·`toolGroupToolCountList` 는 상태 `-20` 이고, 쓰이는 그룹은 이 목록으로 확인합니다. 그 파트 시스템의 공구 수명 그룹을 읽을 수 없으면 상태 `-20` 입니다. 같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템 번호(`toolArea` 에 넣을 값)를 알려 줍니다.
 
 ## /machine/toolArea/exchangeRequiredToolGroupList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4057,7 +4082,7 @@ write: []
 ## /machine/toolArea/toolGroupToolCountList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4089,7 +4114,7 @@ write: []
 ## /machine/toolArea/toolGroup/toolCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4112,7 +4137,7 @@ write: []
 ## /machine/toolArea/toolGroup/toolNumberList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4137,7 +4162,7 @@ Fanuc 은 **쓰이는 순서대로** 담습니다. 번호순이 아닙니다. �
 ## /machine/toolArea/toolGroup/toolLifeMonitorType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4169,7 +4194,7 @@ codes: [{"value": 0, "name": "no monitoring"}, {"value": 1, "name": "time"}, {"v
 ## /machine/toolArea/toolGroup/toolGroupLifeTotal
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4179,7 +4204,7 @@ write: ["nc_focas2_fanuc"]
 
 그 공구그룹에 배정된 **수명 총량**입니다. `toolArea` + `toolGroup` 필터. 반환 `float`, 읽기·쓰기 모두 지원합니다. 쓰기는 `{"value": 50}`.
 
-**수명은 공구가 아니라 그룹이 가집니다.** 그룹은 서로 바꿔 쓸 수 있는 같은 종류의 공구를 모아 둔 대기줄이고, 그중 한 자루만 돕니다. 그래서 한도가 하나입니다. 도는 공구가 이 한도에 닿으면 다음 공구로 넘어가고 카운터가 `0` 부터 다시 셉니다.
+**수명은 공구가 아니라 그룹이 가집니다.** 그룹은 서로 바꿔 쓸 수 있는 같은 종류의 공구를 모아 둔 대기줄이고, 그중 한 자루만 쓰입니다. 그래서 한도가 하나입니다. 쓰이는 공구가 이 한도에 닿으면 다음 공구로 넘어가고 카운터가 `0` 부터 다시 셉니다.
 
 **단위는 그룹마다 다를 수 있어 응답의 `unit` 에 실립니다.** 시간 방식이면 `"min"`, 횟수 방식이면 `"count"`. 값은 **조작반 화면에 뜨는 그대로**이며 초로 환산하지 않습니다. 기계 전체 기본값은 파라미터 `6800#2` 가 정하지만, FOCAS2 스펙은 M 계열에서 그룹마다 따로 지정할 수 있다고 밝히므로, 디메시가 그룹에 직접 물어 붙입니다.
 
@@ -4198,7 +4223,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/toolGroup/toolGroupLifeUsed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4208,7 +4233,7 @@ write: ["nc_focas2_fanuc"]
 
 그 공구그룹이 **지금까지 쓴 수명**입니다. `toolArea` + `toolGroup` 필터. 반환 `float`, 읽기·쓰기 모두 지원합니다. 쓰기는 `{"value": 0}` (카운터를 되돌릴 때 씁니다).
 
-**지금 도는 공구 한 자루의 사용량**입니다. 그룹 전체의 누적이 아닙니다. 아직 차례가 오지 않은 공구는 `0` 이고, 수명이 다한 공구는 한도에 닿은 채 넘어간 것입니다.
+**지금 쓰이는 공구 한 자루의 사용량**입니다. 그룹 전체의 누적이 아닙니다. 아직 차례가 오지 않은 공구는 `0` 이고, 수명이 다한 공구는 한도에 닿은 채 넘어간 것입니다.
 
 남은 수명은 `/machine/toolArea/toolGroup/toolGroupLifeTotal` 에서 이 값을 빼면 됩니다. 단위 규칙과 상태 `-20` 조건, 빈 그룹의 `0` 에 `unit` 이 붙지 않는 것과 감시 종류를 읽지 못했을 때의 상태 `-17` 도 그 주소와 같습니다.
 
@@ -4221,7 +4246,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/toolGroup/toolLifeStatusList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4239,18 +4264,18 @@ codes: [{"value": 0, "name": "no tool", "read": ["nc_focas2_fanuc"]}, {"value": 
 | `3` | 건너뜀 또는 공구 이상 |
 | `0` | 그 자리에 쓸 공구가 없음 |
 
-**이 주소는 "지금 쓰이는 공구" 를 알려주지 않습니다.** 차례를 기다리는 공구와 지금 도는 공구가 둘 다 `1` 입니다. `1` 은 "쓸 수 있음" 이지 "쓰는 중" 이 아닙니다. Fanuc 에서 어느 그룹이 쓰이는지는 `/machine/channel/activeToolGroupNumber` 가 답합니다 (Mitsubishi 는 그 주소가 상태 `-20` 입니다).
+**이 주소는 "지금 쓰이는 공구" 를 알려주지 않습니다.** 차례를 기다리는 공구와 지금 쓰이는 공구가 둘 다 `1` 입니다. `1` 은 "쓸 수 있음" 이지 "쓰는 중" 이 아닙니다. Fanuc 에서 어느 그룹이 쓰이는지는 `/machine/channel/activeToolGroupNumber` 가 답합니다 (Mitsubishi 는 그 주소가 상태 `-20` 입니다).
 
 **Siemens 는 상태 `-20` 입니다.** 공구 그룹은 공구 수명 관리(Fanuc·Mitsubishi)의 계층이라 Siemens 에는 같은 표가 없고, 이름이 같은 공구를 `sisterToolNumber` 로 묶어 대체합니다.
 
-**Mitsubishi** 는 공구 수명 관리 그룹의 공구마다 조작반 `툴수명` 그룹 화면의 `ST` 칸을 옮깁니다. 그 아랫자리가 미사용(`0`)·사용 중(`1`)이면 `1`, 수명 도달(`2`)이면 `2`, 공구 이상 1·2(`3`·`4`, 어떤 이상인지는 기계 제조사가 정합니다)면 `3` 이고, 윗자리(기계 제조사 사양)는 보지 않습니다 (조작 매뉴얼 IB-1501274). `0` 은 나오지 않습니다. 순서는 `/machine/toolArea/toolGroup/toolNumberList` 와 같고, 공구마다 장비 왕복이 한 번씩 더 듭니다. `toolArea` 는 파트 시스템 번호이고, 등록되지 않은 그룹 번호는 `[]`, `1`~`99999999` 밖의 번호는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 판에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 판 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
+**Mitsubishi** 는 공구 수명 관리 그룹의 공구마다 조작반 `툴수명` 그룹 화면의 `ST` 칸을 옮깁니다. 그 아랫자리가 미사용(`0`)·사용 중(`1`)이면 `1`, 수명 도달(`2`)이면 `2`, 공구 이상 1·2(`3`·`4`, 어떤 이상인지는 기계 제조사가 정합니다)면 `3` 이고, 윗자리(기계 제조사 사양)는 보지 않습니다 (조작 매뉴얼 IB-1501274). `0` 은 나오지 않습니다. 순서는 `/machine/toolArea/toolGroup/toolNumberList` 와 같고, 공구마다 장비 왕복이 한 번씩 더 듭니다. `toolArea` 는 파트 시스템 번호이고, 등록되지 않은 그룹 번호는 `[]`, `1`~`99999999` 밖의 번호는 상태 `-18`, 공구 수명 그룹을 읽을 수 없는 파트 시스템은 상태 `-20` 입니다 (같은 NC 의 다른 파트 시스템에서 읽을 수 있으면 상태 `-18` 이고, 에러 문구가 그 파트 시스템을 알려 줍니다). EZSocket `FCSB1224W100-A9` 이상이 필요합니다. 그보다 앞선 버전에서는 다른 판정보다 먼저 늘 상태 `-20` 이고, 그 버전 이상을 설치하면 읽힙니다. 제어기가 돌려준 수명 값이 디메시가 읽는 배치가 아니면(다른 배치로 답하는 구성) 역시 상태 `-20` 입니다 (시뮬레이터에서 조작반과 대조).
 
 공구가 없는 그룹은 `[]` 입니다.
 
 ## /machine/toolArea/toolGroup/toolHNumberList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4269,7 +4294,7 @@ write: []
 ## /machine/toolArea/toolGroup/toolDNumberList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4288,7 +4313,7 @@ write: []
 ## /machine/toolArea/toolGroup/currentToolUseOrder
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4300,7 +4325,7 @@ write: []
 
 이 번호는 조작반 편집 화면의 `번호` 열(`01`·`02`·`03`)과 같고, `/machine/toolArea/toolGroup/toolNumberList` 의 **같은 자리**를 가리킵니다 (`2` 면 목록의 두 번째).
 
-⚠️ **"그 그룹이 지금 돌고 있다" 는 뜻이 아닙니다.** 그룹이 들고 있는 포인터라 오래 남습니다. 실측에서 공구 교환 직후 `1` 이 된 뒤 리셋에도, 전원을 껐다 켜도 `1` 이었습니다. 조작반의 `@`(사용중) 표시를 그대로 재현하려면 `/machine/channel/activeToolGroupNumber` 가 그 그룹일 때만 찍으세요.
+⚠️ **"그 그룹이 지금 쓰이고 있다" 는 뜻이 아닙니다.** 그룹이 들고 있는 포인터라 오래 남습니다. 실측에서 공구 교환 직후 `1` 이 된 뒤 리셋에도, 전원을 껐다 켜도 `1` 이었습니다. 조작반의 `@`(사용중) 표시를 그대로 재현하려면 `/machine/channel/activeToolGroupNumber` 가 그 그룹일 때만 찍으세요.
 
 **공구수명관리(tool life management) 옵션이 없거나 어느 `toolArea` 에도 그룹 칸이 할당되지 않은 장비는 상태 `-20`** 입니다.
 
@@ -4309,7 +4334,7 @@ write: []
 ## /machine/toolArea/toolGroup/toolUseOrder/toolExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4342,7 +4367,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/toolGroup/toolUseOrder/toolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4365,7 +4390,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/toolGroup/toolUseOrder/toolHNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4386,7 +4411,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/toolGroup/toolUseOrder/toolDNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4407,7 +4432,7 @@ write: ["nc_focas2_fanuc"]
 ## /machine/toolArea/toolGroup/toolUseOrder/toolLifeStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4438,7 +4463,7 @@ codes: [{"value": 0, "name": "no tool"}, {"value": 1, "name": "usable"}, {"value
 ## /machine/toolArea/tool/toolEdgeCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -4454,14 +4479,14 @@ write: []
 
 없는 공구를 지정하면 상태 `-18` 로 거절됩니다. 보정 세트가 `0` 개라고 답하지 않습니다.
 
-**Siemens·Heidenhain** 에서 지원합니다 (Fanuc·Mitsubishi 는 상태 `-20`). Fanuc·Mitsubishi 의 오프셋 모델은 오프셋(세트) 번호 하나가 곧 보정값 한 벌이라 공구에 딸린 날이라는 계층이 없습니다. 예전 판은 고정 `1` 을 냈는데, 없는 차원을 있다고 답하는 값이라 뺐습니다. Fanuc 공구관리의 공구별 데이터(`H`·`D`·수명)는 `/machine/toolArea/tool/*` 의 공구 단위 주소로 읽으세요.
+**Siemens·Heidenhain** 에서 지원합니다 (Fanuc·Mitsubishi 는 상태 `-20`). Fanuc·Mitsubishi 의 오프셋 모델은 오프셋(세트) 번호 하나가 곧 보정값 한 벌이라 공구에 딸린 날이라는 계층이 없습니다. 예전 버전은 고정 `1` 을 냈는데, 없는 차원을 있다고 답하는 값이라 뺐습니다. Fanuc 공구관리의 공구별 데이터(`H`·`D`·수명)는 `/machine/toolArea/tool/*` 의 공구 단위 주소로 읽으세요.
 
 **Heidenhain** 은 그 공구 번호의 행 수입니다: 공구 자신의 행 하나에 인덱스 공구(`5.1`·`5.2` 처럼 공구 번호 뒤에 붙는 행)를 더한 수이고, 인덱스가 없는 공구는 `1` 입니다. **`toolEdge` 는 그 인덱스이고 `0` 부터입니다**: 공구 자신의 행이 `toolEdge=0`, `5.1` 이 `toolEdge=1` 입니다 (조작반에 보이는 번호 그대로). **인덱스 번호에는 구멍이 생길 수 있습니다**: 테스트 환경의 조작반에서 `10.2` 없이 `10.3` 을 넣을 수 있었고 (TNC7 사용 설명서 'Indexed tool' 도 번호가 이어지지 않아도 된다고 적고, 공구 하나에 인덱스 공구는 9개까지라 이 값은 `10` 까지입니다), 그때 이 값은 `3` 이지만 `toolEdge=2` 는 없습니다. 어떤 번호가 있는지는 `/machine/toolArea/tool/toolEdge/toolEdgeExists` 로 확인하세요. 없는 공구와 테이블 맨 앞의 `0` 번 행은 상태 `-18` 입니다.
 
 ## /machine/toolArea/tool/toolEdge/toolEdgeExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens"]
@@ -4488,7 +4513,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4519,7 +4544,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolHNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4538,7 +4563,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolTeethCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4561,7 +4586,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolLengthGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4584,7 +4609,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolLengthWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4607,7 +4632,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolLength2Geometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4626,7 +4651,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolLength2Wear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4645,7 +4670,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolLength3Geometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4664,7 +4689,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolLength3Wear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4683,7 +4708,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4708,7 +4733,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4733,7 +4758,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolNoseRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4756,7 +4781,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolNoseRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4779,7 +4804,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolXGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4798,7 +4823,7 @@ write: ["nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolXWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4817,7 +4842,7 @@ write: ["nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolZGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4836,7 +4861,7 @@ write: ["nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolZWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4855,7 +4880,7 @@ write: ["nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolYGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4874,7 +4899,7 @@ write: ["nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolYWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4893,7 +4918,7 @@ write: ["nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolTipDirection
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4910,7 +4935,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolTipAngle
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4935,7 +4960,7 @@ write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 ## /machine/toolArea/tool/toolEdge/toolLifeTotal
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4960,7 +4985,7 @@ Siemens 제어기는 잔여를 이 값에서 시작해 깎아 내려갑니다 (H
 ## /machine/toolArea/tool/toolEdge/toolLifeUsed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4977,7 +5002,7 @@ Siemens·Fanuc·Mitsubishi 는 상태 `-20` 입니다. Siemens 는 남은 수명
 ## /machine/toolArea/tool/toolEdge/toolLifeRemaining
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -5004,7 +5029,7 @@ SINUMERIK 은 줄어드는 값(카운트다운)이라 이 값이 곧 "지금 이
 ## /machine/toolArea/tool/toolEdge/toolLifeWarnLimit
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -5025,7 +5050,7 @@ write: ["nc_opcua_siemens"]
 ## /machine/toolArea/tool/toolEdge/toolUseStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -5043,7 +5068,7 @@ Siemens·Fanuc·Mitsubishi 는 상태 `-20` 입니다. Siemens·Fanuc 의 사용
 ## /machine/toolArea/tool/toolEdge/sisterTool
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]

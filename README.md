@@ -62,6 +62,22 @@ curl "http://localhost:8080/machine/channel/axis/machineposition?machine=1&chann
 
 > The hub is designed for a **trusted network inside the plant**. Access control is three IP whitelists (read, write and admin), a write switch per machine and an admin code, with HTTPS available; there is no built-in user login. To expose it beyond that, put it behind an authenticating reverse proxy. Details in the hub guide.
 
+### Custom addresses: one name for what differs per machine
+
+Some values are site knowledge rather than part of the standard address model: opening a door may be a pulse on a PLC bit on one machine and a macro variable on another, and a clamp may sit on a Modbus TCP device beside the machine. On the hub you can put such a value behind one name of your own:
+
+```bash
+curl "http://localhost:8080/machine/custom:doorOpen?machine=3"
+# → {"status":0,"value":true}
+```
+
+- The **promise** (the address, its value type and its description) is defined once for the hub. The **implementation** is defined per machine: a read is one standard deemesh address or one Modbus TCP point, with an optional conversion table, and a write is a list of steps.
+- Callers, programs and AI agents alike, use the one name with the one value type and do not need to know what is behind it on each machine.
+- Definitions live in `deemesh-data/hub/custom.json` and are edited on the dashboard's **Custom Data Model** screen (`/admin/custom`), where a draft can be tried before it is saved. `GET /admin/custom/address.json` lists the custom addresses and the machines that implement each.
+- A custom write passes the same gates as a standard write: the write IP list and that machine's `write_enabled`.
+
+This is a hub feature; deemesh-sdk does not have it. The Modbus TCP part was tested against our own Modbus test server, not against a real device. Details in section 11 of the hub guide.
+
 ---
 
 ## Integrate it into your app: the SDK
@@ -76,7 +92,7 @@ The download package is the native library plus its C header, a **standard C ABI
 | **Rust** | `extern "C"`, or load at runtime with `libloading` |
 | **Java, Go, others** | JNI / Panama, cgo, … |
 
-There are ten functions in total. `deemesh.h` is the authoritative declaration (signatures, the `DeemeshResult` layout, and the error-code macros) and `FFI_EN.md` / `FFI_KO.md` in the download walk through calling them, with worked examples in C#, Python and C/C++.
+There are ten functions in total. `deemesh.h` is the authoritative declaration (signatures, the `DeemeshResult` layout, and the status-code macros) and `FFI_EN.md` / `FFI_KO.md` in the download walk through calling them, with worked examples in C#, Python and C/C++.
 
 ```c
 DeemeshHandle h = NULL;
@@ -152,7 +168,7 @@ POST /machine/channel/variable/variableValue?channel=1&variable=100      ← wri
 >   The hub adapts to whichever variant is installed.
 >
 > The vendor pieces (the FOCAS2 library, the OPC-UA option, EZSocket, HEIDENHAIN DNC) are not something
-> deemesh can supply; they come from the machine's vendor. One note for **SDK** users:
+> deemesh can supply; they come from the CNC vendor. One note for **SDK** users:
 > the child-process conveniences above belong to the **hub**. The SDK library itself must
 > match your process (bitness for `fwlib*` and HEIDENHAIN DNC, Mitsubishi on the 32-bit Windows library only).
 > The FFI guide in the download spells this out.
@@ -174,8 +190,8 @@ Browse **[all releases](https://github.com/spoonhasi/deemesh/releases)**, or jum
 
 | Product | Latest release | Contents |
 |---|---|---|
-| **deemesh-sdk** | **[⬇ deemesh-sdk v1.11.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-sdk-v1.11.0)** | Windows (32/64) · Linux (64) native libraries + C header + docs (KO/EN) |
-| **deemesh-hub** | **[⬇ deemesh-hub v2.3.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-hub-v2.3.0)** | Standalone HTTP server: `win-setup` (Windows service installer) · `win-portable` · `linux-x64`. Each download is self-contained (no separate SDK needed) |
+| **deemesh-sdk** | **[⬇ deemesh-sdk v1.12.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-sdk-v1.12.0)** | Windows (32/64) · Linux (64) native libraries + C header + docs (KO/EN) |
+| **deemesh-hub** | **[⬇ deemesh-hub v2.4.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-hub-v2.4.0)** | Standalone HTTP server: `win-setup` (Windows service installer) · `win-portable` · `linux-x64`. Each download is self-contained (no separate SDK needed) |
 
 Each download contains a `README`, documentation, `LICENSE` and `THIRD-PARTY-NOTICES`. The Windows hub comes two ways with the same files: the **installer** installs it as a Windows service (the way to run it as a service: it locks the install folder so that only administrators can modify it), and the **portable** archive is unzipped and run. Both carry both bitnesses: run `deemesh-hub-x64.exe` and keep the two files together; bitness (yours, and your Fanuc DLL's) is the hub's problem, not yours. The installer and the executables are not code-signed, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**, and check the download against its `.sha256`. The SDK and the hub are versioned independently; take the latest of each.
 

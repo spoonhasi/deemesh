@@ -238,7 +238,16 @@ impl<T: Connector + Send + Sync + 'static> SessionEventLoop<T> {
                         ))
                     }
                     SessionEventLoopState::Connecting(connector, mut backoff, next_try) => {
-                        tokio::time::sleep_until(next_try.into()).await;
+                        // deemesh modification (2026-12-03): once the application has given up on this
+                        // connection, do not wait out the backoff and do not start another attempt (every
+                        // attempt creates a session on the server). The event loop ends here.
+                        tokio::select! {
+                            _ = tokio::time::sleep_until(next_try.into()) => {}
+                            _ = slf.inner.connect_given_up.cancelled() => {}
+                        }
+                        if slf.inner.connect_given_up.is_cancelled() {
+                            return Err(StatusCode::BadRequestCancelledByClient);
+                        }
 
                         match connector.try_connect(&slf.connector).await {
                             Ok((channel, result)) => {

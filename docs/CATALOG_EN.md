@@ -1,7 +1,7 @@
 ## /machine/configuredProtocol
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -18,7 +18,7 @@ Like `configuredMachineName`, this is a **value from the configuration**, not so
 ## /machine/configuredMachineName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -29,7 +29,7 @@ Returns the `machine_name` from the hub's `machines.json` or the `deemesh_create
 ## /machine/cncModel
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -45,7 +45,7 @@ The CNC model string.
 ## /machine/machineType
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -72,7 +72,7 @@ On Heidenhain this value is decided from **the model name the control reports** 
 ## /machine/currentDateTime
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -86,14 +86,14 @@ The machine's **current date/time**. Returns a `string`, ISO 8601 to the second 
 - This is a **clock on the machine side**, not the clock of the PC calling deemesh (the hub PC); if the machine's clock is off, it is reflected as-is
 - Fanuc: `cnc_gettimer` / Siemens: the OPC-UA server's current time (`ServerStatus.CurrentTime`) / Mitsubishi: `GetClockData` / Heidenhain: the basic PLC program's date and time symbols
 - **Heidenhain reads the basic PLC program's date and time symbols.** It is the time set on the control, so no `Z` is appended (in our test environment the value followed when the control's time zone was changed; the time zone and time are set under Operating system, Date/Time in the control's settings, see the TNC7 User's Manual, 'Adjust system time window'). It is PLC data, so the connection needs `access_password`; when it is missing or the control rejects it, the status is `-20` and `error` says which. This status `-20` is not a link problem (when the link is down, the answer is status `-10`, `-14`, `-17` or `-26`). If deemesh finds none of the date and time symbol names it knows on the machine, the status is also `-20` (symbol names can differ between machines' PLC programs; if you know the names used on that machine, read them with `/machine/plcAddress/plcText`)
-- **Recommended health-check address**: a cheap read that triggers an actual NC round-trip on all protocols, so use it for polling and then judging `status` (`0` = normal, status `-10`, status `-14`, status `-17` (connection failed) and status `-26` (reconnect held) = link problem) to monitor per-machine communication state. (Cache-served addresses like `machineType` may succeed even when the link is dead, making them unsuitable)
+- **Recommended health-check address**: a cheap read that triggers an actual NC round-trip on all protocols, so use it for polling and then judging `status` (`0` = normal; status `-10`, status `-14`, status `-17` (connection failed) and status `-26` (reconnect held) = link problem; status `-27` = the machine does not accept this connection's account, certificate or key) to monitor per-machine communication state. (Cache-served addresses like `machineType` may succeed even when the link is dead, making them unsuitable)
 
 Time-related addresses are always ISO 8601 strings (`…At` = event moment, `…DateTime` = clock reading).
 
 ## /machine/powerOnDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -102,7 +102,7 @@ write: []
 The machine's **cumulative power-on time**, an accumulating total that keeps counting even across power cycles. Returns `int` (seconds) + `unit:"s"`.
 
 - **Fanuc**: parameter 6750 (**minute resolution**), so the value is always a multiple of
-  60. Differential calculations (e.g. utilization) carry an inherent ±60 s error
+  60. Differential calculations (e.g. utilization) carry an inherent ±60 s error. On a control with two or more paths it is **the value of path 1**. On a 31i bench with two paths this parameter held a different value on each path. To read another path's value, read `parameter=6750` through `/machine/channel/parameter/index/parameterValue` with that `channel` (in minutes)
 - **Siemens**: `setupTime`. On an 840D sl bench it came in whole minutes, so the value was a multiple of 60 (deemesh multiplies the minutes by 60 to get seconds and does not round to whole minutes). A normal power cycle does not reset it, but **powering the control up with default values sets it to `0`** (a rare service operation)
 - **Mitsubishi**: `GetAliveTime` (**second resolution**). It is the `Power ON` item of the control's integrated-time screen (accumulated from NC power on to off), and **the control stops accumulating at `59999:59:59` and holds that value** (M800 Instruction Manual). The EZSocket manual documents the value as an 8-digit `HHHHMMSS` (up to `9999:59:59`), so we have not confirmed what the API returns beyond 9999 hours (about 416 days). Once the cap is reached every difference reads `0`
 - **Heidenhain**: `GetNcUpTime`. The reference describes it as the accumulated time the control has been on and states that this counter cannot be reset. It has **minute resolution**, so the value is always a multiple of 60. It was the same counter as "Control on" under Machine times in the control's machine settings (`2114880` while that showed 587:28:21 in our test environment)
@@ -112,7 +112,7 @@ Elapsed-time addresses are always **seconds-normalized int** (the `…Duration` 
 ## /machine/channelCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -127,7 +127,7 @@ The HEIDENHAIN DNC reference states that the channel list from `GetChannelInfo` 
 ## /machine/operatorPanelChannel
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_opcua_siemens"]
 write: []
@@ -144,7 +144,7 @@ On 828D, Fanuc, Mitsubishi and Heidenhain it is status `-20` (deemesh does not k
 ## /machine/channel/toolAreaNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -154,7 +154,7 @@ The tool area number the channel uses. The value to put in the `toolArea` filter
 
 **Read this value and pass it straight into `toolArea`.** Do not pick a number yourself, because the numbering differs by machine.
 
-On Siemens it is the NCK setting (`toNo`), so several channels may get the **same number**, which means those channels share their tools.
+On Siemens it is the NCK setting (`toNo`), so several channels may get the **same number**, which means those channels share their tools. A channel whose value could not be read at connect answers status `-17`, and the error text says to reconnect.
 
 Fanuc and Mitsubishi have no separate tool-area layer; their tool data belongs to the **path (part system)**. The channel number therefore comes back unchanged. The `/machine/toolArea/…` addresses of these two machine types take no `channel` filter, so `toolArea` is what selects the path. The exception is **the Mitsubishi magazines, which belong to the whole machine**: the magazine addresses (`magazineCount`, `magazineList`, `magazine/…`) answer the same magazines for any `toolArea` value from `1` to the channel count.
 
@@ -163,7 +163,7 @@ Fanuc and Mitsubishi have no separate tool-area layer; their tool data belongs t
 ## /machine/channel/executionStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -199,14 +199,14 @@ Each control expresses its own automatic-operation state differently. deemesh do
 
 **Mitsubishi reports only `0`-`3`.** This control gives a set of automatic-operation flags (in operation / executing / paused) rather than a status code, and deemesh combines them into the vocabulary above. The `Stop` / `Hold` split maps exactly onto the vendor's own definitions - what it calls "pause" means *halted while executing a command*, which is the `Hold` state above, and the remaining case (in automatic operation but neither executing nor paused) is `Stop`, standing at a block boundary.
 
-`5` (Siemens only) means **the machine stopped because something is wrong**. Two causes are confirmed on our 840D sl bench: an **emergency stop** and an **alarm stop**. Normal stops (M0, single block, an operator stop) all resolve to `1`/`2`, so when you see `5`, tell the two apart with `/machine/channel/alarmStatus` and `/machine/channel/emergencyStatus`. The control reports stop reasons in finer detail than this, and every stop outside the reasons deemesh has confirmed (M0, single block, an operator stop) lands here. So `5` is a stop of unspecified kind, and its `desc` is `Interrupted`. The fact that it is paused is certain, so a caller that does not care about the kind may treat `1`/`2`/`5` together as "paused".
+`5` (Siemens only) is **a stop of unspecified kind**. The control reports stop reasons in fine detail, and every stop outside the reasons deemesh has confirmed (M0 and single block give `1`, an operator stop gives `2`) lands here, with `desc` `Interrupted` (in the alarm stop and MDA cases below the channel state on the operator panel read `Interrupted` too). On our 840D sl bench four situations gave `5`: an **emergency stop**, an **alarm stop** (such as alarm `14000` from an AUTO program that ended without `M30`), **an MDA program that ended without `M30`**, and **an AUTO run stopped with NC Stop and then switched to JOG** (the `2` turns into `5`). The last two are ordinary operation with no alarm and no emergency stop, so **do not take `5` alone as a fault**; tell a fault from `/machine/channel/alarmStatus` and `/machine/channel/emergencyStatus`. An MDA program ended with `M30` gives `0` (Reset). For the same operation Mitsubishi read `1` (Stop) in our test environment, with a stop code that made `/machine/channel/alarmStatus` `1` (an MDI program ended without `M30`). On Fanuc it read `1` (Stop) with no alarm after the same operation in our test environment (NC Guide), and `0` after a reset. Heidenhain does not report the state of an MDI run and reads `0` (below). The fact that it is paused is certain, so a caller that does not care about the kind may treat `1`/`2`/`5` together as "paused".
 
 **On Heidenhain** it carries the part-program status (`GetProgramStatus`). Values seen in our test environment (the TNC7 programming station): `3` while running; `2` when the operator pressed NC stop during a move (the axis stops mid-block); `1` at `M0` and after one block in single block (on a block boundary); `0` at the end of the program (also when it ends with `M30`). **A program stopped by an error reads `2`, and what follows depends on the class the control gives the error** (the error stays in `alarmList`). An error of a class that aborts the program passes through `2` briefly (under 0.3 seconds in our test environment) and then reads `0`: so did a collision-monitoring error, an error raised by the program (`FN 14`) and a call to a subprogram that does not exist. An error of a class that only holds the program stays at `2`: in our test environment, running a feed block without the spindle turning read `2` until the error was cleared, and after that the same `2` as when the operator presses NC stop. The TNC keeps a program per operating mode, so outside program run (manual, MDI) the status refers to that mode's program and usually reads `0`. It read `0` even while a block ran in MDI (in our test environment the program status from HEIDENHAIN DNC stayed 'no program selected' meanwhile, and we have not found another way to read MDI execution). The panel's words and this address's names are the other way round: the TNC7 User's Manual calls stopping on a block boundary by `M0` or single block "interrupting" and stopping with the NC stop key "stopping", while this address follows the situation, so the former is `1` (Stop) and the latter `2` (Hold).
 
 ## /machine/channel/operateMode
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -235,7 +235,7 @@ On Mitsubishi, **RAPID** (manual rapid traverse) comes out as `0` (Jog); it is m
 ## /machine/channel/emergencyStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -261,7 +261,7 @@ Writing `0` **removes only the emergency stop that this connection raised with `
 ## /machine/channel/motionStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -282,7 +282,7 @@ If you need to know whether an axis is actually moving and the control reports `
 ## /machine/channel/alarmStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -322,7 +322,7 @@ The **alarm severity**. Regardless of machine it returns **only the three values
 - Vendor codes whose severity is ambiguous are classified **conservatively as `2`**, because calling a stop a mere warning is more dangerous than the reverse. On Fanuc, a code the control emits that the SDK does not know is classified as `2` as well. On Siemens the per-event severity the server reports is used directly: only an error (`1000`) is `2`, while anything the control itself calls a **warning (`500`) is `1`**. This is the **same criterion** as `alarmList`'s `severity`.
 - For the alarm **list, numbers and messages** use `alarmList`; for the **count** alone use `alarmCount`. This address is the summary meant for high-frequency polling. **Whether it is cheaper than the list depends on the machine type.** Fanuc decides it from the status information without reading the list (it costs one extra round trip to check for operator messages, and only that one more when you ask for it alongside the other status addresses). Mitsubishi, when this address is asked for on its own, only checks whether each kind is present, so the usual no-alarm case is one round trip; asked together with `alarmList`, `alarmCount` or `emergencyStatus` it reads the full list. On Siemens all three addresses come from the same snapshot, so it costs the same as `alarmList`: each read asks the OPC-UA server to send all active alarms again (`ConditionRefresh`; alarm reads that arrive together share that one request), so on Siemens we recommend polling no more often than once a second. Shorter intervals work, but the server then refreshes that much more often. On a link where an alarm read takes close to a second, poll less often still (reading it with `alarmList` and `alarmCount` every second for 8 hours on our 840D sl bench, the server's session and subscription counts did not grow).
 - ⚠️ **`alarmStatus` can be non-zero while `alarmCount` is `0`.** On Fanuc the summary also reads the operator panel's **status line**, while the list carries only alarms and messages, so there are states that reach the summary alone (low battery, power-supply and insulation warnings, and the like). The opposite - `alarmStatus` of `0` while the list has entries - does not happen.
-- **Siemens does not use the `channel` value** (same policy as `alarmList` and `alarmCount`). All three come from the same NCK-global snapshot, so one request answers them together and they cannot disagree. They cannot be split per channel because the alarm events carry no channel information (the alarm origin areas the OPC-UA manual defines are `HMI`, `NCK` and `PLC`). On every machine type the `channel` value is range-validated.
+- **Siemens does not use the `channel` value** (as with `alarmList` and `alarmCount`). All three come from the same NCK-global snapshot, so one request answers them together and they cannot disagree. They cannot be split per channel because the alarm events carry no channel information (the alarm origin areas the OPC-UA manual defines are `HMI`, `NCK` and `PLC`). On every machine type the `channel` value is range-validated.
 - **Siemens also sees the machine builder's PLC alarms** (hydraulics, lubrication, door interlocks and the like). It used to read a node covering NCK alarms only, so such an alarm could be active while this address reported `0` (normal).
 - **On Siemens, alarms can arrive late right after the control starts** (the same snapshot as `alarmList`). When the first read after the alarm subscription is created (a new connection or a reconnection) finds no alarm, deemesh waits up to 1 second for alarms arriving late before it answers (only within what is left of the request's `timeout`), so that read takes that much longer, and an alarm arriving later than that shows in the next read. On the 840D sl, use `emergencyStatus` to detect an emergency stop right after the control starts (there it reads a PLC signal). On other Siemens controls such as the 828D, `emergencyStatus` reads the same alarm snapshot.
 
@@ -331,7 +331,7 @@ The **alarm severity**. Regardless of machine it returns **only the three values
 ## /machine/channel/alarmCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -340,7 +340,7 @@ write: []
 The **number** of active alarms/messages (= the count of `alarmList` items, regardless of severity). Returns `int`. Use it when you only need the count, like a dashboard badge.
 
 - **Cost note (Fanuc)**: the list is fetched and counted, so internally it costs the **same** as `alarmList`. If you only need a low-cost presence check, use `alarmStatus`
-- **Cost note (Siemens)**: the count is taken from the **same event snapshot** as `alarmList`, so it costs the same, and `alarmStatus` comes from that snapshot too, so it is no cheaper. Being an NCK-global count, the `channel` value is ignored (same policy as `alarmList`). Each read asks the OPC-UA server to send all active alarms again (`ConditionRefresh`; alarm reads that arrive together share that one request), so we recommend polling no more often than once a second. Shorter intervals work, but the server then refreshes that much more often. On a link where an alarm read takes close to a second, poll less often still (reading it with `alarmList` and `alarmStatus` every second for 8 hours on our 840D sl bench, the server's session and subscription counts did not grow)
+- **Cost note (Siemens)**: the count is taken from the **same event snapshot** as `alarmList`, so it costs the same, and `alarmStatus` comes from that snapshot too, so it is no cheaper. Being an NCK-global count, it is the same for any `channel` the machine has (as with `alarmList`). Each read asks the OPC-UA server to send all active alarms again (`ConditionRefresh`; alarm reads that arrive together share that one request), so we recommend polling no more often than once a second. Shorter intervals work, but the server then refreshes that much more often. On a link where an alarm read takes close to a second, poll less often still (reading it with `alarmList` and `alarmStatus` every second for 8 hours on our 840D sl bench, the server's session and subscription counts did not grow)
 - **Cost note (Mitsubishi)**: same as Fanuc; the list is fetched and counted, so it costs the same as `alarmList`
 - **On Siemens, alarms can arrive late right after the control starts** (the same snapshot as `alarmList`). When the first read after the alarm subscription is created (a new connection or a reconnection) finds no alarm, deemesh waits up to 1 second for alarms arriving late before it answers (only within what is left of the request's `timeout`), so that read takes that much longer, and an alarm arriving later than that is counted in the next read. On the 840D sl, use `emergencyStatus` to detect an emergency stop right after the control starts (there it reads a PLC signal). On other Siemens controls such as the 828D, `emergencyStatus` reads the same alarm snapshot
 
@@ -349,16 +349,16 @@ The **number** of active alarms/messages (= the count of `alarmList` items, rega
 ## /machine/channel/alarmList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
 field_codes: {"severity": [{"value": "alarm", "name": "Alarm"}, {"value": "warning", "name": "Warning"}]}
 ```
 
-The channel's **active alarms + operator/macro messages** list. Return type `objectArray`, or an empty array `[]` if none. For Siemens, alarms are NCK-global so the `channel` value is ignored.
+The channel's **active alarms + operator/macro messages** list. Return type `objectArray`, or an empty array `[]` if none. For Siemens, alarms are NCK-global, so any `channel` the machine has gives the same answer (the `channel` value is checked as on any other channel address).
 
-**On Siemens this list carries the control's alarms and the messages of the machine's PLC (the `700000` range).** The text of a part program's `MSG()` is not an alarm and does not appear (unlike a Fanuc macro message `#3006`; confirmed on an 840D sl bench). PLC messages come as `warning` (on the 840D sl bench, for feed override `0` and an `M0` stop), and which messages appear is up to that machine's PLC program.
+**On Siemens this list carries the control's alarms and the messages of the machine's PLC (the `700000` range).** The text of a part program's `MSG()` is not an alarm and does not appear (unlike a Fanuc macro message `#3006`; confirmed on an 840D sl bench). The grade of a PLC message also follows the severity the server puts on the entry (the two we saw on the 840D sl bench, for feed override `0` and an `M0` stop, were `warning`). Which messages appear is up to that machine's PLC program.
 
 **On Siemens, alarms can arrive late right after the control starts.** On an 840D sl bench restarted with the emergency stop on, a first read less than 10 seconds after the OPC-UA port opened received two alarms only after the mark that ends the list (from 17 seconds on they were in the list from the start). So when the first read after the alarm subscription is created (a new connection or a reconnection) finds the list empty, deemesh waits up to 1 second for alarms arriving late before it answers (only within what is left of the request's `timeout`). That read takes that much longer, and an alarm arriving later than that is in the next read. On the 840D sl, use `emergencyStatus` to detect an emergency stop right after the control starts (there it reads a PLC signal, not an alarm). On other Siemens controls such as the 828D, `emergencyStatus` reads the same alarm snapshot as this list.
 
@@ -382,7 +382,7 @@ The key set is **always the same regardless of machine**: when a value is unavai
 ## /machine/channel/singleBlockOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -397,7 +397,7 @@ Heidenhain decides it from the execution mode (`GetExecutionMode`) rather than a
 ## /machine/channel/dryRunOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -408,7 +408,7 @@ The dry-run switch state (`true` = on). `channel` filter. Supported on Mitsubish
 ## /machine/channel/optionalStopOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -423,7 +423,7 @@ The optional-stop (M01 enabled) switch state (`true` = on). `channel` filter. **
 ## /machine/channel/blockSkipOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -436,7 +436,7 @@ The block-skip (`/`) switch state (`true` = on). `channel` filter. Supported on 
 ## /machine/channel/machineLockOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -449,7 +449,7 @@ The machine-lock (axis-motion lock) state (`true` = on). `channel` filter. Suppo
 ## /machine/channel/rapidOverride
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -466,7 +466,7 @@ Heidenhain gives the rapid-traverse override from `GetOverrideInfo` (a whole per
 ## /machine/channel/feedOverride
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -481,7 +481,7 @@ Heidenhain gives the feed override from `GetOverrideInfo` (a whole percent). In 
 ## /machine/channel/feedCommanded
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -489,14 +489,14 @@ write: []
 
 The commanded feedrate (F command value). Returns `float`. Fanuc uses the modal F, Siemens `cmdFeedRateIpo`, and Mitsubishi the `F command feed speed` (FA).
 
-The unit follows the machine setting (mm/min or inch/min in per-minute feed). Fanuc returns the programmed F as it is, so in per-revolution feed (`G95`, `G99`) the value is per revolution (check the feed mode with `/machine/channel/gModalCategory/gModal?gModalCategory=5`). Siemens attaches `unit`: `mm/min`, `mm/rev`, `inch/min` or `inch/rev`, as the control's interpolation feed unit (`feedRateIpoUnit`) says (Siemens NC Variables List Manual 05/2017; we have not confirmed the value in per-revolution feed). We have not confirmed the unit of this value in per-revolution feed on Mitsubishi. For mm or inch, read `/machine/channel/gModalCategory/gModal?gModalCategory=4` to find out which: `G21`/`G71`/`G710` means metric, `G20`/`G70`/`G700` means inch. On Siemens, `G70`/`G71` switch only coordinates while feedrates, tool offsets and work offsets stay in the basic system (`MD10240`); `G700`/`G710` switch those as well (Programming Manual). Controls other than Siemens carry no `unit` field, because the unit is not fixed per address.
+The unit follows the machine setting (mm/min or inch/min in per-minute feed). Fanuc returns the programmed F as it is, so in per-revolution feed (`G95`, `G99`) the value is per revolution (check the feed mode with `/machine/channel/gModalCategory/gModal?gModalCategory=5`). Siemens attaches `unit`: `mm/min`, `mm/rev`, `inch/min` or `inch/rev`, as the control's interpolation feed unit (`feedRateIpoUnit`) says (Siemens NC Variables List Manual 05/2017; we have not confirmed the value in per-revolution feed). When that unit cannot be read, the value comes without `unit`. We have not confirmed the unit of this value in per-revolution feed on Mitsubishi. For mm or inch, read `/machine/channel/gModalCategory/gModal?gModalCategory=4` to find out which: `G21`/`G71`/`G710` means metric, `G20`/`G70`/`G700` means inch. On Siemens, `G70`/`G71` switch only coordinates while feedrates, tool offsets and work offsets stay in the basic system (`MD10240`); `G700`/`G710` switch those as well (Programming Manual). Controls other than Siemens carry no `unit` field, because the unit is not fixed per address.
 
 **Heidenhain** reads, as PLC data, the value the PLC API definition Heidenhain places on the control describes as the programmed feed rate per minute. It is the last F commanded, so it stays the same in a rapid (FMAX) block, and it equalled the program's F in our test environment, the TNC7 programming station (mm/min). With the control's unit of measure switched to inch and `F100` (10 inch/min) commanded in an inch program, it still came in mm/min (`254`). In an inch program F is in units of 0.1 inch/min (TNC7 User's Manual, 'Cutting data'). A feed per revolution command (`FU`, the distance in mm per spindle revolution, used mainly for turning, according to the same manual) gives the per-minute value converted with the commanded spindle speed: in our test environment `FU0.3` at `S1000` read `300`, and still `300` with the spindle override lowered to 50% so that the actual speed was 500. A negative value answers status `-17`, because what it would mean is not known. It is PLC data, so the connection needs `access_password`; when it is missing or the control rejects it, the status is `-20`. If deemesh finds none of the symbol names it knows for this value on the machine, the status is also `-20`. Symbol names can differ between machines' PLC programs; if you know the name that holds this value on that machine, read it with `/machine/plcAddress/plcType/plcValue`.
 
 ## /machine/channel/feedActual
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -508,14 +508,14 @@ This is the value the `F` command sets. It holds at the commanded rate as the di
 
 Fanuc uses `actf` and Siemens `actFeedRateIpo`. Mitsubishi splits the effective feedrate into **an automatic-operation value and a manual one**, so both are read and combined; while an axis moves by jog or handwheel the value comes from the manual one, which we have not confirmed in that situation.
 
-The unit follows the machine setting (mm/min or inch/min). **On Fanuc this address carries `unit`** (`mm/min`, `inch/min`). The value is always the actual feed per minute. Parameters `3107#3` and `3191#5` can switch the panel's F display to feed per revolution (`MM/REV`, parameter manual); the deemesh value then stays per minute and `unit` says so (confirmed on a 31i bench and on a 0i-F lathe in our test environment: panel `0.10 MM/REV`, deemesh `50.0` `mm/min`). For feed per revolution, divide by `/machine/channel/spindle/spindleSpeedActual`, keeping in mind that the two values are read at different moments. It is the unit the control reported at connect; on older series without the function that reports it (`cnc_rdspeed`; per the support table in the FOCAS2 manual, Series 16/18/21, 0i-A, 15 and 15i lathes) the value is the control's as given, with no `unit`. **Fanuc fixes the unit and the decimal places at connect, so reconnect after changing a unit setting such as `G20`/`G21`** (in the SDK `deemesh_disconnect` then `deemesh_connect`; on the hub `POST /admin/reload`). Until then values come with the old decimal places and can be off by a factor of 10. **Siemens attaches `unit` too**: `mm/min`, `mm/rev`, `inch/min` or `inch/rev`, as the control's interpolation feed unit (`feedRateIpoUnit`) says (Siemens NC Variables List Manual 05/2017). It was `mm/min` on the idle 840D sl bench; we have not confirmed what comes in per-revolution feed (`G95`). Other controls carry no `unit`, because the unit is not fixed per address. Without `unit`, read `/machine/channel/gModalCategory/gModal?gModalCategory=4` to find out which: `G21`/`G71`/`G710` means metric, `G20`/`G70`/`G700` means inch. On Siemens, `G70`/`G71` switch only coordinates while feedrates, tool offsets and work offsets stay in the basic system (`MD10240`); `G700`/`G710` switch those as well (Programming Manual).
+The unit follows the machine setting (mm/min or inch/min). **On Fanuc this address carries `unit`** (`mm/min`, `inch/min`). The value is always the actual feed per minute. Parameters `3107#3` and `3191#5` can switch the panel's F display to feed per revolution (`MM/REV`, parameter manual); the deemesh value then stays per minute and `unit` says so (confirmed on a 31i bench and on a 0i-F lathe in our test environment: panel `0.10 MM/REV`, deemesh `50.0` `mm/min`). For feed per revolution, divide by `/machine/channel/spindle/spindleSpeedActual`, keeping in mind that the two values are read at different moments. It is the unit the control reported at connect; on older series without the function that reports it (`cnc_rdspeed`; per the support table in the FOCAS2 manual, Series 16/18/21, 0i-A, 15 and 15i lathes) the value is the control's as given, with no `unit`. **Fanuc fixes the unit and the decimal places at connect, so reconnect after changing a unit setting such as `G20`/`G21`** (in the SDK `deemesh_disconnect` then `deemesh_connect`; on the hub `POST /admin/reload`). Until then values come with the old decimal places and can be off by a factor of 10. **Siemens attaches `unit` too**: `mm/min`, `mm/rev`, `inch/min` or `inch/rev`, as the control's interpolation feed unit (`feedRateIpoUnit`) says (Siemens NC Variables List Manual 05/2017). When that unit cannot be read, the value comes without `unit`. It was `mm/min` on the idle 840D sl bench; we have not confirmed what comes in per-revolution feed (`G95`). Other controls carry no `unit`, because the unit is not fixed per address. Without `unit`, read `/machine/channel/gModalCategory/gModal?gModalCategory=4` to find out which: `G21`/`G71`/`G710` means metric, `G20`/`G70`/`G700` means inch. On Siemens, `G70`/`G71` switch only coordinates while feedrates, tool offsets and work offsets stay in the basic system (`MD10240`); `G700`/`G710` switch those as well (Programming Manual).
 
 **Heidenhain** reads, as PLC data, the value the PLC API definition Heidenhain places on the control describes as the current contouring feed rate. It equalled the F of the control's status line (270 and 3 mm/min at overrides of 90% and 1% in our test environment, the TNC7 programming station). With the control's unit of measure switched to inch it still came in mm/min (`270` while the panel showed F `10.6` inch/min). A feed per revolution command (`FU0.3` at `S1000`) also came per minute and matched the panel's F (`270` at a feed override of 90%). The TNC7 User's Manual ('Positions workspace') also states that the F of that display is converted to a per-minute value whatever unit it was programmed in. It is PLC data, so the connection needs `access_password`; when it is missing or the control rejects it, the status is `-20`. If deemesh finds none of the symbol names it knows for this value on the machine, the status is also `-20`. Symbol names can differ between machines' PLC programs; if you know the name that holds this value on that machine, read it with `/machine/plcAddress/plcType/plcValue`.
 
 ## /machine/channel/axisCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -532,7 +532,7 @@ It counts geometry axes together with **non-spindle auxiliary axes** (indexing r
 ## /machine/channel/axis/axisName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -551,7 +551,7 @@ Sources: parameter `1020` on Fanuc (joined with `1025` and `1026` for extended a
 ## /machine/channel/axis/machineAxisName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -568,7 +568,7 @@ Mitsubishi and Heidenhain answer with status `-20`: deemesh does not implement t
 ## /machine/channel/axis/relativeAxisName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -587,7 +587,7 @@ Siemens, Mitsubishi and Heidenhain answer with status `-20`: deemesh does not im
 ## /machine/channel/axis/machinePosition
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -610,7 +610,7 @@ The unit follows the machine setting (mm or inch, degrees on a rotary axis). **O
 ## /machine/channel/axis/workPosition
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -631,7 +631,7 @@ On Heidenhain it is `GetCutterLocation`, which the reference describes as the to
 ## /machine/channel/axis/relativePosition
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -646,7 +646,7 @@ The unit follows the machine setting (mm or inch, degrees on a rotary axis). **O
 ## /machine/channel/axis/distanceToGo
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -661,7 +661,7 @@ The unit follows the machine setting (mm or inch, degrees on a rotary axis). **O
 ## /machine/channel/axis/totalWorkOffsetValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -697,7 +697,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/axis/axisFeedActual
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -714,7 +714,7 @@ The unit follows the machine setting (mm/min or inch/min). Read `/machine/channe
 ## /machine/channel/axis/axisLoad
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -735,7 +735,7 @@ The axis (servo) load rate. Returns `float` + `unit:"%"` (identical on all four)
 ## /machine/channel/axis/axisLoadCommandedPeak
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_ezsocket_mitsubishi"]
 write: []
@@ -754,7 +754,7 @@ It is useful when polling at a slow interval. `axisLoad` is a present value, so 
 ## /machine/channel/axis/axisCurrent
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -769,7 +769,7 @@ The axis motor current. Returns `float` + `unit:"Ampere"` on both protocols. Fan
 ## /machine/channel/axis/axisTemperature
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -786,7 +786,7 @@ The axis motor temperature. Returns `float` + `unit:"°C"` (identical on all fou
 ## /machine/channel/axis/axisPower
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -809,7 +809,7 @@ The power that axis is **drawing right now**. `channel` + `axis` filters. Return
 ## /machine/channel/axis/axisEnergyNet
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -824,7 +824,7 @@ Energy (Wh) is not power (W): W is an instantaneous rate, Wh is an accumulated a
 ## /machine/channel/axis/axisEnergyConsumed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -839,7 +839,7 @@ Energy (Wh) is not power (W): W is an instantaneous rate, Wh is an accumulated a
 ## /machine/channel/axis/axisEnergyRegenerated
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -854,7 +854,7 @@ Energy (Wh) is not power (W): W is an instantaneous rate, Wh is an accumulated a
 ## /machine/channel/axis/axisReferencedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -875,7 +875,7 @@ Heidenhain reads the PLC API's per-axis reference-information symbol. In the PLC
 ## /machine/channel/axis/axisAtReferencePositionOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -892,7 +892,7 @@ Fanuc reads the standard CNC→PMC signal ZP (per-axis bits of `F094`, "referenc
 ## /machine/channel/axis/axisInterlockOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -905,7 +905,7 @@ The axis interlock state (`true` = interlock engaged). Returns `boolean`, read-o
 ## /machine/channel/axis/axisSoftLimitPositive
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -932,7 +932,7 @@ The **positive-direction coordinate of the axis soft limit (stored stroke check 
 ## /machine/channel/axis/axisSoftLimitNegative
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -959,7 +959,7 @@ The **negative-direction coordinate of the axis soft limit (stored stroke check 
 ## /machine/channel/axis/axisSoftLimitAreaCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -967,14 +967,14 @@ write: []
 
 The **number of areas (sets of values)** this control has for the soft limit (stored stroke check 1). It is the upper bound of the `axisSoftLimitArea` filter of `axisSoftLimitArea/axisSoftLimitPositive` and `…Negative`; iterating that folder from `1` to this value reads the settings of every area. The value does not depend on the axis, but the `axis` filter is range-checked like on every other axis address.
 
-- **Fanuc**: `8` when the parameter of area III (`1350`) exists in the parameter table, `2` otherwise; checked once at connection. On the controls we tested, `1350` to `1361` were in the table regardless of the area-expansion option, so `8` was returned, while whether areas III to VIII can actually be selected depends on that option (without it the control ignores the `EXLM2` and `EXLM3` signals). We have not yet confirmed how to detect the option through FOCAS2, so this value is the size of the table.
+- **Fanuc**: `8` when the parameter of area III (`1350`) exists in the parameter table, `2` otherwise; checked once at connection (with a FOCAS2 library that lacks the function for asking about the parameter table it cannot be checked and the value is `2`). On the controls we tested, `1350` to `1361` were in the table regardless of the area-expansion option, so `8` was returned, while whether areas III to VIII can actually be selected depends on that option (without it the control ignores the `EXLM2` and `EXLM3` signals). We have not yet confirmed how to detect the option through FOCAS2, so this value is the size of the table.
 - **Siemens**: always `2` (the 1st and 2nd software limit switches).
 - **Mitsubishi**: always `1` (the single set `#2013`/`#2014`).
 
 ## /machine/channel/axis/axisSoftLimitPositiveAreaNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -983,7 +983,7 @@ write: []
 The **number of the area in force right now for the positive-direction soft limit** of the axis (`1` to `axisSoftLimitAreaCount`). It says which area's value `axisSoftLimitPositive` is returning; to change that setting, put this number into the `axisSoftLimitArea` filter of `axisSoftLimitArea/axisSoftLimitPositive`. It exists per direction because both Fanuc and Siemens can select a different area for each direction.
 
 - **Fanuc**: computed from the PLC selection signals. When parameter `1301#0` (`DLM`) is `1`, `+EXLx` (the axis bit of `Gn104`) selects `0` = I or `1` = II; otherwise, when `1300#2` (`LMS`) is `1`, it is the three-bit value of `EXLM3`, `EXLM2`, `EXLM` (`Gn531.7`, `Gn531.6`, `Gn007.6`) plus `1` (`000` = 1 ... `111` = 8). With both at `0` it is `1`. On a control without the area-expansion option the control ignores `EXLM2` and `EXLM3`, while this value is computed from the signals as they are, so if such a machine's PLC holds those two signals on, this value differs from the area the control actually uses (confirmed on a 31i bench).
-- **Siemens**: `2` when the axis interface signal `DBX12.3` (2nd software limit switch plus) is `1`, otherwise `1`.
+- **Siemens**: `2` when the axis interface signal `DBX12.3` (2nd software limit switch plus) is `1`, otherwise `1`. When the signal cannot be read (for example when the account has no read access to the axis interface DB), the answer is status `-17` and the error text names that DB.
 - **Mitsubishi**: always `1`, there is only one area.
 
 **There is no write; the machine decides which area applies.** Several areas exist so that the usable stroke can follow the machine's situation (tailstock position, an attachment), and that decision is made every scan by the machine builder's ladder through PLC signals. This value reports the outcome, so it is an observation of the same kind as `executionStatus`. Writing those signals from outside either changes nothing (the ladder overwrites them on the next scan) or, on a machine whose ladder does not drive them, changes the protected area regardless of the machine's situation. To switch areas, use the ladder or the operator panel switch. The setting of an area itself is written through `axisSoftLimitArea/axisSoftLimitPositive`.
@@ -991,7 +991,7 @@ The **number of the area in force right now for the positive-direction soft limi
 ## /machine/channel/axis/axisSoftLimitNegativeAreaNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1000,7 +1000,7 @@ write: []
 The **number of the area in force right now for the negative-direction soft limit** of the axis (`1` to `axisSoftLimitAreaCount`). It says which area's value `axisSoftLimitNegative` is returning; to change that setting, put this number into the `axisSoftLimitArea` filter of `axisSoftLimitArea/axisSoftLimitNegative`. It exists per direction because both Fanuc and Siemens can select a different area for each direction.
 
 - **Fanuc**: computed from the PLC selection signals. When parameter `1301#0` (`DLM`) is `1`, `-EXLx` (the axis bit of `Gn105`) selects `0` = I or `1` = II; otherwise, when `1300#2` (`LMS`) is `1`, it is the three-bit value of `EXLM3`, `EXLM2`, `EXLM` (`Gn531.7`, `Gn531.6`, `Gn007.6`) plus `1` (`000` = 1 ... `111` = 8). With both at `0` it is `1`. On a control without the area-expansion option the control ignores `EXLM2` and `EXLM3`, while this value is computed from the signals as they are, so if such a machine's PLC holds those two signals on, this value differs from the area the control actually uses (confirmed on a 31i bench).
-- **Siemens**: `2` when the axis interface signal `DBX12.2` (2nd software limit switch minus) is `1`, otherwise `1`.
+- **Siemens**: `2` when the axis interface signal `DBX12.2` (2nd software limit switch minus) is `1`, otherwise `1`. When the signal cannot be read (for example when the account has no read access to the axis interface DB), the answer is status `-17` and the error text names that DB.
 - **Mitsubishi**: always `1`, there is only one area.
 
 **There is no write; the machine decides which area applies.** Several areas exist so that the usable stroke can follow the machine's situation (tailstock position, an attachment), and that decision is made every scan by the machine builder's ladder through PLC signals. This value reports the outcome, so it is an observation of the same kind as `executionStatus`. Writing those signals from outside either changes nothing (the ladder overwrites them on the next scan) or, on a machine whose ladder does not drive them, changes the protected area regardless of the machine's situation. To switch areas, use the ladder or the operator panel switch. The setting of an area itself is written through `axisSoftLimitArea/axisSoftLimitNegative`.
@@ -1008,7 +1008,7 @@ The **number of the area in force right now for the negative-direction soft limi
 ## /machine/channel/axis/axisSoftLimitArea/axisSoftLimitPositive
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis", "axisSoftLimitArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1029,7 +1029,7 @@ Which area is in force is chosen by the PLC, so the value read here is not neces
 ## /machine/channel/axis/axisSoftLimitArea/axisSoftLimitNegative
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis", "axisSoftLimitArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1050,7 +1050,7 @@ Which area is in force is chosen by the PLC, so the value read here is not neces
 ## /machine/channel/axis/axisWorkAreaLimitPositive
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1073,7 +1073,7 @@ The **positive-direction coordinate of the axis working area limit**. It is a se
 ## /machine/channel/axis/axisWorkAreaLimitNegative
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1096,7 +1096,7 @@ The **negative-direction coordinate of the axis working area limit**. It is a se
 ## /machine/channel/axis/axisWorkAreaLimitOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -1113,7 +1113,7 @@ The switch of the working area limit comes in different units per control. Fanuc
 ## /machine/channel/axis/axisWorkAreaLimitPositiveOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -1130,7 +1130,7 @@ Like the other `…On` addresses (`singleBlockOn` and friends) this is a **setti
 ## /machine/channel/axis/axisWorkAreaLimitNegativeOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "axis"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -1147,7 +1147,7 @@ Like the other `…On` addresses (`singleBlockOn` and friends) this is a **setti
 ## /machine/channel/spindleCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1164,7 +1164,7 @@ The channel's spindle count. Cached at connection time. The valid range of the `
 ## /machine/channel/spindle/spindleOverride
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -1179,13 +1179,13 @@ Heidenhain gives a single spindle override from `GetOverrideInfo` (a whole perce
 ## /machine/channel/spindle/spindleSpeedCommanded
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
 ```
 
-The spindle **S command value**. Returns `float`. **No `unit` is attached**: what the command means depends on the spindle speed mode (a rotational speed under constant-speed mode, a surface speed under constant-surface-speed mode). That holds on Fanuc, Siemens and Mitsubishi; Heidenhain answers status `-22` instead of a value under constant surface speed (see below). Which mode is active is `/machine/channel/gModalCategory/gModal?gModalCategory=8`: the response's `desc` carries the machine-independent meaning - `constant surface speed` means a surface speed (`G96`, on Siemens also `G961`/`G962`), `constant spindle speed (rpm)` means a rotational speed (`G97`, on Siemens also `G971`/`G972`/`G973` and `G94`/`G95` from the same group). **Fanuc is the channel modal S value** (the `spindle` filter is ignored; the S command is a channel-level concept); Siemens is the per-spindle `cmdSpeed`, and Mitsubishi the per-spindle S command modal value. **On Siemens the sign follows the direction of rotation** (negative under `M4`, 840D sl bench); Fanuc reads positive under both `M3` and `M4` (31i bench); we have not confirmed Mitsubishi.
+The spindle **S command value**. Returns `float`. **No `unit` is attached**: what the command means depends on the spindle speed mode (a rotational speed under constant-speed mode, a surface speed under constant-surface-speed mode). That holds on Fanuc, Siemens and Mitsubishi; Heidenhain answers status `-22` instead of a value under constant surface speed (see below). Which mode is active is `/machine/channel/gModalCategory/gModal?gModalCategory=8`: the response's `desc` carries the machine-independent meaning - `constant surface speed` means a surface speed (`G96`, on Siemens also `G961`/`G962`), `constant spindle speed (rpm)` means a rotational speed (`G97`, on Siemens also `G971`/`G972`/`G973` and `G94`/`G95` from the same group). **Fanuc is the channel modal S value** (any `spindle` the channel has gives the same value; the S command is a channel-level concept); Siemens is the per-spindle `cmdSpeed`, and Mitsubishi the per-spindle S command modal value. **On Siemens the sign follows the direction of rotation** (negative under `M4`, 840D sl bench); Fanuc reads positive under both `M3` and `M4` (31i bench); we have not confirmed Mitsubishi.
 
 This address was previously named `/machine/channel/spindle/speedCommanded`; the old address keeps working as-is, but the documentation describes only this name.
 
@@ -1194,7 +1194,7 @@ This address was previously named `/machine/channel/spindle/speedCommanded`; the
 ## /machine/channel/spindle/spindleSpeedActual
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1211,7 +1211,7 @@ This address was previously named `/machine/channel/spindle/speedActual`; the ol
 ## /machine/channel/spindle/spindleLoad
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1228,7 +1228,7 @@ The spindle load rate. Returns `float` + `unit`. Siemens, Mitsubishi and Heidenh
 ## /machine/channel/spindle/spindleCurrent
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1243,7 +1243,7 @@ The spindle motor current. **Siemens only** (drive parameter `R0078`). Returns `
 ## /machine/channel/spindle/spindleTemperature
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1260,7 +1260,7 @@ The spindle motor temperature. Returns `float` + `unit:"°C"` (identical on all 
 ## /machine/channel/spindle/spindlePower
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -1277,7 +1277,7 @@ The power that spindle is **drawing right now**. `channel` + `spindle` filters. 
 ## /machine/channel/spindle/spindleEnergyNet
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -1292,7 +1292,7 @@ Energy (Wh) is not power (W): W is an instantaneous rate, Wh is an accumulated a
 ## /machine/channel/spindle/spindleEnergyConsumed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -1307,7 +1307,7 @@ Energy (Wh) is not power (W): W is an instantaneous rate, Wh is an accumulated a
 ## /machine/channel/spindle/spindleEnergyRegenerated
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "spindle"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -1322,7 +1322,7 @@ Energy (Wh) is not power (W): W is an instantaneous rate, Wh is an accumulated a
 ## /machine/channel/activeWorkOffset
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1348,7 +1348,7 @@ Range expansion (`channel=1-2`) is supported. Each channel selects on its own, s
 ## /machine/channel/workOffset/axis/workOffsetValue
 ```yaml
 value_type: "float"
-null_able: true
+nullable: true
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -1359,7 +1359,7 @@ write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 The `workOffset` filter **takes the shop-floor notation directly**: the G-code notation on the G-code controls, the preset number on Heidenhain (an open namespace like `plcAddress`, no separate numbering system). Case-insensitive; whitespace and aliases are not allowed:
 
 - **Fanuc and Mitsubishi**: `EXT` (the common offset added to all coordinate systems, the operator-panel EXT row), `G54`–`G59`, extended `G54.1P1`–`G54.1P300`. On Fanuc a P number not in the option answers status `-18` (filter value error), for reads and writes alike. Mitsubishi can answer status `0` with the value `0` for a number beyond the option too (confirmed on the simulator: in a lathe configuration with the 48-set extended work coordinate system option, a program was refused at `G54.1 P49`, yet this address answered the value `0` for `G54.1P49`–`G54.1P96`, and the control refused the number from `G54.1P97` on). A number the control refuses answers status `-18`, for reads and writes alike. To see how many sets a machine has, check the option list on the operator panel's diagnosis screen (on the simulator the number of sets appeared in that list). The two accept **the same notation and reject with the same message**
-- **Siemens**: `G500`, `G54`–`G57`, `G505`–`G599`. How many actually exist depends on the machine configuration, so a designator that does not exist answers with status `-18` together with **the list this machine accepts**
+- **Siemens**: `G500`, `G54`–`G57`, `G505`–`G599`. How many actually exist depends on the machine configuration, so a designator that does not exist answers with status `-18` together with **the list this machine accepts** (on a channel where that number could not be read at connect, only the notation is checked before the machine is asked, and a designator that does not exist answers status `-17`)
 - **Heidenhain**: the preset table number (`0`, `1` …, the row number of the preset table on the operator panel). G-code notation is rejected with status `-18` (filter value error), and a number that is not in the table answers status `-18` together with **the range of numbers the table has**
 
 ⚠️ **`G500` is not the same as Fanuc's `EXT`.** `EXT` is a common offset that is **added on top** of whichever `G5x` is active, whereas `G500` is an **exclusive member of the same modal group** as `G54`–`G57` and therefore cannot be active alongside them; when `G500` is in effect the settable offset is switched off, and the value in that slot is normally `0`. Read `/machine/channel/activeWorkOffset` to see which one is selected (its value goes into `workOffset` as it is). On Siemens the part that adds to every coordinate system the way `EXT` does lives in **separate frames** (the `Basic reference` and `Total basic WO` rows on the operator panel), and deemesh does not expose those individually; for the combined result, read `/machine/channel/axis/totalWorkOffsetValue`.
@@ -1394,7 +1394,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/workOffset/axis/workOffsetFineValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1417,7 +1417,7 @@ On Siemens a write to this address answers status `-20`. deemesh blocks this wri
 ## /machine/channel/workOffset/axis/workOffsetRotation
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -1440,7 +1440,7 @@ The **per-axis rotation angle** of a work coordinate system. Filters are the sam
 ## /machine/channel/workOffset/axis/workOffsetScale
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1461,7 +1461,7 @@ The **per-axis scale factor** of a work coordinate system. Filters are the same 
 ## /machine/channel/workOffset/axis/workOffsetMirrorOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["channel", "workOffset", "axis"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -1482,7 +1482,7 @@ Whether the work coordinate system **mirrors** that axis. Filters are the same a
 ## /machine/channel/gModalCategory/gModal
 ```yaml
 value_type: "string"
-null_able: true
+nullable: true
 required_filters: ["channel", "gModalCategory"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1502,7 +1502,7 @@ Queries the active G modal by a **machine-independent standard group number** (a
 - `7` = coordinateSystem: work coordinate system. On Fanuc and Mitsubishi G54–G59, and `G54.1` for an additional work coordinate system (confirmed for Fanuc on the simulator and on a 31i-B machine tool, and for Mitsubishi on the simulator). On a Fanuc control that cannot read the additional work coordinate system number (`#4330`) because it has no custom macro option, an additional work coordinate system can come out as `G54`. On Siemens `G500`, `G54`–`G57`, `G505`–`G599`. For which additional work coordinate system it is (the P number), read `/machine/channel/activeWorkOffset`
 - `8` = spindleSpeedMode: constant surface speed (G96) / constant rpm (G97)
 
-The value is that machine's G-code string, plus for key combinations a machine-independent meaning in `desc` (e.g. Fanuc `{"value":"G21","desc":"metric"}`, Siemens `{"value":"G710","desc":"metric"}`). For access to the raw vendor groups, use `gModalGroup/gModal` (one group) or `gModalList` (all). When no modal is in effect for that group (including combinations the machine type does not support), the value is `null`, the same representation as that slot of `gModalList`. On Mitsubishi a group the control refuses reads `null`, while a communication error answers an error, not `null`. **On Siemens, `feedMode` (`5`) and `spindleSpeedMode` (`8`) are the same group, so their values are always identical.** SINUMERIK puts the feed types (`G93`, `G94`, `G95`) and the spindle-speed types (`G96`, `G97`) in one G group, so only one value is ever active and only `desc` distinguishes which question you asked:
+The value is that machine's G-code string, plus for key combinations a machine-independent meaning in `desc` (e.g. Fanuc `{"value":"G21","desc":"metric"}`, Siemens `{"value":"G710","desc":"metric"}`). For access to the raw vendor groups, use `gModalGroup/gModal` (one group) or `gModalList` (all). When no modal is in effect for that group, the value is `null`, the same representation as that slot of `gModalList`. A category whose group that machine type or channel does not have answers status `-18` or `-20` instead of `null`, with the reason in the error text (the Fanuc lathe under `3` above, a category the machine type does not have on Mitsubishi, a category beyond the control's number of G groups on Siemens). On Mitsubishi a group the control refuses reads `null`, while a communication error answers an error, not `null`. **On Siemens, `feedMode` (`5`) and `spindleSpeedMode` (`8`) are the same group, so their values are always identical.** SINUMERIK puts the feed types (`G93`, `G94`, `G95`) and the spindle-speed types (`G96`, `G97`) in one G group, so only one value is ever active and only `desc` distinguishes which question you asked:
 
 ```
 machine in G94
@@ -1519,7 +1519,7 @@ This address was previously named `/machine/channel/gGroup/gModal` (filter `gGro
 ## /machine/channel/gModalGroup/gModal
 ```yaml
 value_type: "string"
-null_able: true
+nullable: true
 required_filters: ["channel", "gModalGroup"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1542,7 +1542,7 @@ The meaning of the group numbers belongs to each vendor and is **not translated 
 ## /machine/channel/gModalList
 ```yaml
 value_type: "stringArray"
-null_able: true
+nullable: true
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1567,7 +1567,7 @@ The length is set by that machine type's vendor group count (listed above), so `
 ## /machine/channel/auxModal/auxModalValue
 ```yaml
 value_type: "float"
-null_able: true
+nullable: true
 required_filters: ["channel", "auxModal"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1608,7 +1608,7 @@ So **testing for "has anything been commanded" with `== 0` alone will not catch 
 ## /machine/channel/partCountActual
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens"]
@@ -1625,7 +1625,7 @@ Fanuc uses parameter `6711` (incremented on `M02`/`M30` or the M code set in par
 ## /machine/channel/partCountRequired
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens"]
@@ -1642,7 +1642,7 @@ Fanuc uses parameter `6713` (`0` is treated as infinite and the arrival signal `
 ## /machine/channel/partCountTotal
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -1659,7 +1659,7 @@ Fanuc uses parameter `6712` (incremented together with `partCountActual`, under 
 ## /machine/channel/programRunDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1678,7 +1678,7 @@ Fanuc reads parameters `6758` (minutes) and `6757` (milliseconds below a minute)
 ## /machine/channel/operatingDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1703,7 +1703,7 @@ On Heidenhain it is `GetMachineRunningTime`, which the reference describes as th
 ## /machine/channel/cuttingDuration
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens"]
 write: []
@@ -1728,7 +1728,7 @@ Fanuc sums parameters `6754` (minutes) and `6753` (milliseconds below a minute);
 ## /machine/channel/mainProgramName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1738,39 +1738,44 @@ The name of the **main program selected in the HMI**. Returns `string`, read-onl
 
 Sources: `cnc_pdf_rdmain` on Fanuc, `/Channel/ProgramInfo/selectedWorkPProg` on Siemens, and `GetProgramNumber2` (the selected main) on Mitsubishi.
 
-On Heidenhain it is the file name (with extension, without path) of the selected program from `GetExecutionPoint`. The TNC keeps a program per operating mode: in our test environment MDI mode reported the MDI program (`$mdi.h`; per the TNC7 User's Manual `$mdi_inch.h` in inch), and manual mode kept reporting the program chosen in program run.
+On Heidenhain it is the file name (with extension, without path) of the selected program from `GetExecutionPoint`. The TNC keeps a program per operating mode; in our test environment manual mode kept reporting the program chosen in program run (for MDI mode, see below).
 
-**With no program selected it is an empty string.** We confirmed this in our test environment on Fanuc (with the panel showing `No Program`), Mitsubishi (with the panel's program number field blank) and Heidenhain, and on an 840D sl bench for Siemens (with the panel's program field blank; the control then points at its default program `MPF0`, which deemesh does not report). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the operator panel then shows the program field blank; confirmed on an 840D sl bench). On Fanuc in our test environment, deleting the selected main on the panel made the control select another program in the same folder at once, and the value became empty only after the folder's last program was deleted. In MDI mode Fanuc keeps reporting the selected main (confirmed in our test environment).
+**With no program selected it is an empty string.** We confirmed this in our test environment on Fanuc (with the panel showing `No Program`), Mitsubishi (with the panel's program number field blank) and Heidenhain, and on an 840D sl bench for Siemens (with the panel's program field blank; the control then points at its default program `MPF0`, which deemesh does not report). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the operator panel then shows the program field blank; confirmed on an 840D sl bench). On Fanuc in our test environment, deleting the selected main on the panel made the control select another program in the same folder at once, and the value became empty only after the folder's last program was deleted.
+
+**It is an empty string while the mode is MDI** (on all four control types). The operator panel too shows MDI rather than the main program then. The chosen main program stays selected and comes back when the mode leaves MDI. Tell MDI from `/machine/channel/operateMode` (on Siemens the values with a machine function on top of MDA, `14`, `15`, `16`, `18` and `19`, are MDA too).
 
 ## /machine/channel/mainProgramPath
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 ```
 
-The full path of the **main program selected on the HMI** (the path form of `mainProgramName`). It does not change when execution descends into a subprogram. Heidenhain keeps a selected program per operating mode (see `mainProgramName`), so MDI mode reports the path of the MDI program, and after the selected program is deleted or renamed this value still names the old path (confirmed in our test environment).
+The full path of the **main program selected on the HMI** (the path form of `mainProgramName`). It does not change when execution descends into a subprogram. On Heidenhain, after the selected program is deleted or renamed this value still names the old path (confirmed in our test environment).
 
-With no program selected it is an empty string (confirmed in our test environment on Fanuc and Mitsubishi; Heidenhain does the same; confirmed on an 840D sl bench for Siemens. For when Fanuc ends up with no program selected, see `mainProgramName`). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the operator panel then shows the program field blank; confirmed on an 840D sl bench). In MDI mode Fanuc keeps reporting the selected main (confirmed in our test environment).
+With no program selected it is an empty string (confirmed in our test environment on Fanuc and Mitsubishi; Heidenhain does the same; confirmed on an 840D sl bench for Siemens. For when Fanuc ends up with no program selected, see `mainProgramName`). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the operator panel then shows the program field blank; confirmed on an 840D sl bench).
+
+**It is an empty string while the mode is MDI** (on all four control types; see `mainProgramName` for why and how to tell MDI).
 
 **Writing selects the program**: it makes the program at that path the channel's main program (the one to be executed). The value is a path string: `{"value": "//CNC_MEM/USER/O0001"}`.
 
-- Path notation follows the machine: Fanuc `//CNC_MEM/USER/O0001` (data server: `//DATA_SV/...`), Siemens `//NC/MPF/PART1.MPF` (the same notation `programPath` and `entryList` return; `SPF` and `WKS` likewise. The notation up to 1.8.1, `//NC/Part programs/...`, `//NC/Subprograms/...` and `//NC/Workpieces/...`, is still accepted), Mitsubishi `//PRG/USER/O0001` (the notation below `ncMemoryRootPath`), Heidenhain `//TNC/nc_prog/PART1.H` (a program selected from a USB drive: `//USB0/...`, confirmed in our test environment). NC file-system paths are vendor-specific and are not normalized, for the same reason as `plcAddress`. On Siemens, when a program on the local drive is selected, the control moves it into an execution buffer and runs it from there (execution from external), but this address answers the original path that was selected (`//LOCAL_DRIVE/...`; confirmed on an 840D sl bench). A program selected from an external drive such as USB likewise answers the path the file listing uses (`//DEV_3/...`). A USB drive's name (`DEV_3` and so on) follows the port it is plugged into, so the same memory stick gets another name in the other port (confirmed on an 840D sl bench). On controls other than the 840D sl it answers the original path the control reports in the control's own notation (such as `//LOCAL_DRIVE:/...`), which may not work in `ncMemoryPath` (we have not checked this on an 828D)
+- Path notation follows the machine: Fanuc `//CNC_MEM/USER/O0001` (data server: `//DATA_SV/...`), Siemens `//NC/MPF/PART1.MPF` (the same notation `programPath` and `entryList` return; `SPF` and `WKS` likewise. The notation up to 1.8.1, `//NC/Part programs/...`, `//NC/Subprograms/...` and `//NC/Workpieces/...`, is still accepted), Mitsubishi `//PRG/USER/O0001` (the notation below `ncMemoryRootPath`), Heidenhain `//TNC/nc_prog/PART1.H` (a program selected from a USB drive: `//USB0/...`, confirmed in our test environment). NC file-system paths are vendor-specific and are not normalized, for the same reason as `plcAddress`. On Siemens, when a program on the local drive is selected, the control moves it into an execution buffer and runs it from there (execution from external), but this address answers the original path that was selected (`//LOCAL_DRIVE/...`; confirmed on an 840D sl bench). When deemesh cannot read the original path the control records, the path of the execution buffer comes out as it is. A program selected from an external drive such as USB likewise answers the path the file listing uses (`//DEV_3/...`). A USB drive's name (`DEV_3` and so on) follows the port it is plugged into, so the same memory stick gets another name in the other port (confirmed on an 840D sl bench). On controls other than the 840D sl it answers the original path the control reports in the control's own notation (such as `//LOCAL_DRIVE:/...`), which may not work in `ncMemoryPath` (we have not checked this on an 828D)
 - **It must be a file**: passing a folder path returns status `-18`, as does a path that does not exist. A value starting with a root deemesh does not accept (one that `ncMemoryRootPath` and `ncMemoryExternalRootPathList` do not report) is refused with status `-16` (invalid write value) without reaching the machine (all four controls)
 - Selecting does **not start machining** (cycle start remains the operator panel's / PLC's job)
+- **In MDI mode all four control types answer status `-22`.** While the mode is MDI this address reads back an empty string, so a selection could not be confirmed. A folder path and a path that does not exist answer status `-18` in MDI mode too (whether the target exists is settled first). On Siemens and Mitsubishi deemesh refuses before sending to the machine (the Mitsubishi control accepted a selection in MDI mode too; confirmed in our test environment), and on Fanuc and Heidenhain the control does not accept it (see the per-control conditions below). Switch to another mode such as MEMORY or AUTO and write again
 - **The control decides in which channel state a selection is accepted.** A refusal for that reason answers status `-22` (machine state), and the reason names the state. Per control:
-  - Fanuc: per the FOCAS2 specification the selection function can be used only in MEM (auto) and EDIT mode, so any path answers status `-22` in other modes such as MDI or JOG. While automatic operation is started (`executionStatus` value `3`) any path answers status `-22` as well, including the program that is running. The same holds while the emergency stop is on: any path answers status `-22`, and the reason says so (confirmed on a 31i bench and in our test environment). A refusal while the control is processing a reset (`emergencyStatus` value `2`) answers status `-24`; send it again in a moment. Whether a stopped state such as block stop or feed hold accepts a selection is up to the machine; when it does, the selected program changes at once, so writing in the reset state is the safe choice. A path that does not exist answers status `-18` instead. A file that is in the listing but that the control does not take as a program (on a machine tool's data server, files with no program name on the line after the first) also answers status `-18`, and the error text says the file is there but may not be in program format (the operator panel could not select it either). A program in O8000 to O8999 or O9000 to O9999 protected by parameter `3202#0`/`#4` is not selected and answers status `-22` (lift the protection or choose another program). An edit-disable attribute set on the panel does not prevent selection (confirmed in our test environment)
-  - Siemens: a precondition of the `Select` method is that the channel is in the Reset state, and when the control refuses for that reason the answer is status `-22` (on our 840D sl bench, a channel stopped by an emergency stop still accepted the selection). A program on external storage, such as the local drive, can be selected only as many times at once as the control can run programs from external storage simultaneously (machine data `MD18362`). While other channels use all of them, deemesh does not send the selection and refuses with status `-22`, naming which channel uses which program (selecting an NC memory program on that channel frees the place). This is because on our bench the control refused such a selection but still switched that channel's selection to an execution copy. When the control refuses the selection of a program on external storage for another reason, the selection may also have changed, so read this address again to check
+  - Fanuc: per the FOCAS2 specification the selection function can be used only in MEM (auto) and EDIT mode, so any existing file answers status `-22` in other modes such as MDI or JOG. While automatic operation is started (`executionStatus` value `3`) any existing file answers status `-22` as well, including the program that is running. The same holds while the emergency stop is on: any existing file answers status `-22`, and the reason says so (confirmed on a 31i bench and in our test environment). A refusal while the control is processing a reset (`emergencyStatus` value `2`) answers status `-24`; send it again in a moment. Whether a stopped state such as block stop or feed hold accepts a selection is up to the machine; when it does, the selected program changes at once, so writing in the reset state is the safe choice. A path that does not exist answers status `-18` instead. A file that is in the listing but that the control does not take as a program (on a machine tool's data server, files with no program name on the line after the first) also answers status `-18`, and the error text says the file is there but may not be in program format (the operator panel could not select it either). A program in O8000 to O8999 or O9000 to O9999 protected by parameter `3202#0`/`#4` is not selected and answers status `-22` (lift the protection or choose another program). An edit-disable attribute set on the panel does not prevent selection (confirmed in our test environment)
+  - Siemens: when deemesh cannot read the channel's operating mode it cannot tell whether the channel is in MDI, so it does not send the selection and answers status `-17`. When two or more files in that folder differ from the name you gave only in letter case, it picks none of them and answers status `-16` (give the name as the machine stores it). A precondition of the `Select` method is that the channel is in the Reset state, and when the control refuses for that reason the answer is status `-22` (on our 840D sl bench, a channel stopped by an emergency stop still accepted the selection). A program on external storage, such as the local drive, can be selected only as many times at once as the control can run programs from external storage simultaneously (machine data `MD18362`). While other channels use all of them, deemesh does not send the selection and refuses with status `-22`, naming which channel uses which program (selecting an NC memory program on that channel frees the place). This is because on our bench the control refused such a selection but still switched that channel's selection to an execution copy. When the control refuses the selection of a program on external storage for another reason, the selection may also have changed, so read this address again to check
   - Mitsubishi: while a program is running the operation search is refused, status `-22`. A path under the MDI program area `//PRG/MDI` is not selected as the main program and answers status `-16` (writing the MDI program with `/machine/channel/mdiProgramContent` also sets it for operation)
-  - Heidenhain: accepted in the Program Run operating mode only. Manual operation and MDI mode answer status `-22`, and so does a running program. While a run is stopped on a block boundary (`executionStatus` `1`) it is accepted, and the unfinished run is dropped (confirmed in our test environment; write it after the run has ended or been cancelled if the machining is to continue). A folder path, a path under a folder that does not exist and a file that does not exist all answer status `-18` (confirmed in our test environment)
-- Siemens calls the server's file-handling `Select` method, Fanuc uses `cnc_pdf_slctmain` for both CNC memory and data-server paths, Mitsubishi uses the operation search `Search`, and Heidenhain uses `SelectProgram`. On a Fanuc data-server path, when the selection is refused for a reason other than the machine's state, deemesh tries setting the storage-mode DNC operation file (`cnc_wrdsdncfile`) and answers success only when that file reads back as the one it set
+  - Heidenhain: an MDI program (`$mdi.h`, `$mdi_inch.h`, `$mdi.i` or `$mdi_inch.i` on `//TNC`) is not selected as the main program and answers status `-16` (this address reads an MDI program as an empty string; read the MDI program with `/machine/channel/mdiProgramContent`). Accepted in the Program Run operating mode only. Manual operation and MDI mode answer status `-22`, and so does a running program. While a run is stopped on a block boundary (`executionStatus` `1`) it is accepted, and the unfinished run is dropped (confirmed in our test environment; write it after the run has ended or been cancelled if the machining is to continue). A folder path, a path under a folder that does not exist and a file that does not exist all answer status `-18` (confirmed in our test environment)
+- Siemens calls the server's file-handling `Select` method, Fanuc uses `cnc_pdf_slctmain` for both CNC memory and data-server paths, Mitsubishi uses the operation search `Search`, and Heidenhain uses `SelectProgram`
 
 ## /machine/channel/programName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1782,29 +1787,33 @@ Sources: `cnc_exeprgname2` on Fanuc, `/Channel/ProgramInfo/workPandProgName` on 
 
 The notation follows the control. Fanuc gives the O number (`O0003`); Siemens gives the **file name with its extension** (`PART1.MPF`, and `SUB1.SPF` once a subprogram is entered) without a path (use `programPath` for the path); Mitsubishi gives the program file name (M700- and M800-series controls return the file name here; `GetProgramNumber2` in the reference IB-1501209).
 
-**With no program selected it is an empty string** (confirmed in our test environment on Fanuc and Mitsubishi; Heidenhain does the same; confirmed on an 840D sl bench for Siemens). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the same judgment as `mainProgramName`, `mainProgramPath` and `programNestLevel`; confirmed on an 840D sl bench). On Fanuc, MDI mode gives `O0000` without a path (confirmed in our test environment).
+**With no program selected it is an empty string** (confirmed in our test environment on Fanuc and Mitsubishi; Heidenhain does the same; confirmed on an 840D sl bench for Siemens). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the same judgment as `mainProgramName`, `mainProgramPath` and `programNestLevel`; confirmed on an 840D sl bench).
+
+**The MDI program counts as no program, so it reads as an empty string** (on all four control types). It is empty while MDI runs and after the run as long as what it points at is the MDI program; while a subprogram called from MDI runs, it is that subprogram (confirmed in our test environment for Fanuc and Mitsubishi and on an 840D sl bench for Siemens, where the address kept pointing at that subprogram after it ended until RESET, as the program window of the operator panel did; on Heidenhain the control in our test environment did not accept a program call in MDI). Tell MDI from `/machine/channel/operateMode`, and what runs from `/machine/channel/programCurrentBlock` (on Heidenhain that address stays an empty string in MDI even while a block executes, so read the MDI program's text with `/machine/channel/mdiProgramContent`). On Fanuc and Mitsubishi the program in memory came back as soon as the mode left MDI (confirmed in our test environment); on Siemens it stayed empty in JOG after a run in MDA, because the control still pointed at the MDA program, and the main program came back after RESET and AUTO (confirmed on an 840D sl bench).
 
 On Heidenhain it is the file name (with extension) of the last program in the call list from `GetExecutionPoint`; entering a subprogram gives that subprogram's name (confirmed in our test environment). With a program selected but not yet started it is the selected main program's name (the program pointer is taken to be on the main program, as `programNestLevel` reading `1` says).
 
 ## /machine/channel/programPath
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
 ```
 
-The full path of the currently executing program (e.g. `//CNC_MEM/USER/PATH1/O0001`). `channel` filter. Siemens converts the NCK-internal path into the user notation (`//NC/...`) before returning it. Folder names match what `entryList` returns, so the path can be used in `ncMemoryPath` as it is. While a main program selected from the local drive runs, the control runs it from an execution buffer, but this address answers the original path that was selected (`//LOCAL_DRIVE/...`; confirmed on an 840D sl bench). A main program selected from an external drive such as USB gives the same path as the file listing, like `//DEV_3/...` (a USB drive's name follows its port). On controls other than the 840D sl it is the control's own notation (such as `//LOCAL_DRIVE:/...`), which may not work in `ncMemoryPath` (we have not checked this on an 828D). Heidenhain likewise turns a path on the `TNC:` drive into `//TNC/...` (we have not confirmed a program running from another drive); inside a subprogram (`CALL PGM`) it is that subprogram's path, and before a run starts it is the selected main program's path (confirmed in our test environment).
+The full path of the currently executing program (e.g. `//CNC_MEM/USER/PATH1/O0001`). `channel` filter. Siemens converts the NCK-internal path into the user notation (`//NC/...`) before returning it. Folder names match what `entryList` returns, so the path can be used in `ncMemoryPath` as it is. While a main program selected from the local drive runs, the control runs it from an execution buffer, but this address answers the original path that was selected (`//LOCAL_DRIVE/...`; confirmed on an 840D sl bench). When deemesh cannot read the original path the control records, the path of the execution buffer comes out as it is; that path is not one to use in `ncMemoryPath`. A main program selected from an external drive such as USB gives the same path as the file listing, like `//DEV_3/...` (a USB drive's name follows its port). On controls other than the 840D sl it is the control's own notation (such as `//LOCAL_DRIVE:/...`), which may not work in `ncMemoryPath` (we have not checked this on an 828D). Heidenhain likewise turns a path on the `TNC:` drive into `//TNC/...` (a program selected from a USB drive reads like `//USB0/...`; in our test environment we confirmed this up to the selection and did not run that program); inside a subprogram (`CALL PGM`) it is that subprogram's path, and before a run starts it is the selected main program's path (confirmed in our test environment).
 
-With no program selected it is an empty string (confirmed in our test environment on Fanuc and Mitsubishi; Heidenhain does the same; confirmed on an 840D sl bench for Siemens). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the same judgment as `mainProgramName`, `mainProgramPath` and `programNestLevel`; confirmed on an 840D sl bench). On Fanuc, MDI mode gives `O0000` without a path (confirmed in our test environment).
+With no program selected it is an empty string (confirmed in our test environment on Fanuc and Mitsubishi; Heidenhain does the same; confirmed on an 840D sl bench for Siemens). Siemens also treats as no selection the state where a failed selection of a program on external storage left only an execution copy selected on that channel (the same judgment as `mainProgramName`, `mainProgramPath` and `programNestLevel`; confirmed on an 840D sl bench).
 
-**On Mitsubishi the folder part is not guaranteed to belong to the program currently executing.** deemesh fetches the directory and the file name separately on that control, and **has not found a value that gives the directory of the program currently executing**. In practice it is usually right, because this control's NC memory has a fixed directory layout (you cannot create folders - see `directoryExists`), so a user's main program and its subprogram rarely sit in different places. While a fixed cycle (`//PRG/FIX`) or a machine tool builder macro (`//PRG/MMACRO`) is called and running, however, the folder part may come out as the main program's folder (we have not confirmed this). The file name part always belongs to the program currently executing.
+**The MDI program counts as no program, so it reads as an empty string** (on all four control types). It is empty while MDI runs and after the run as long as what it points at is the MDI program; while a subprogram called from MDI runs, it is that subprogram (confirmed in our test environment for Fanuc and Mitsubishi and on an 840D sl bench for Siemens, where the address kept pointing at that subprogram after it ended until RESET, as the program window of the operator panel did; on Heidenhain the control in our test environment did not accept a program call in MDI). Tell MDI from `/machine/channel/operateMode`, and what runs from `/machine/channel/programCurrentBlock` (on Heidenhain that address stays an empty string in MDI even while a block executes, so read the MDI program's text with `/machine/channel/mdiProgramContent`). On Fanuc and Mitsubishi the program in memory came back as soon as the mode left MDI (confirmed in our test environment); on Siemens it stayed empty in JOG after a run in MDA, because the control still pointed at the MDA program, and the main program came back after RESET and AUTO (confirmed on an 840D sl bench).
+
+**On Mitsubishi the folder part is not guaranteed to belong to the program currently executing.** deemesh fetches the directory and the file name separately on that control, and **has not found a value that gives the directory of the program currently executing**. In practice it is usually right, because this control's NC memory has a fixed directory layout (you cannot create folders - see `directoryExists`), so a user's main program and its subprogram rarely sit in different places. While a fixed cycle (`//PRG/FIX`) or a machine tool builder macro (`//PRG/MMACRO`) is called and running, however, the folder part may come out as the main program's folder (we have not confirmed this). While a subprogram called from the MDI program runs, the folder the control gives is the MDI program's, so deemesh checks whether `//PRG/USER` holds a program of that name and answers that path (`//PRG/USER/<name>`) when it does and an empty string when it does not (confirmed on the simulator). The file name part always belongs to the program currently executing.
 
 ## /machine/channel/programSequenceNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1836,7 +1845,7 @@ Only on Siemens can `0` be read as "currently in a block with no N number".
 ## /machine/channel/programBlockCounter
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1866,7 +1875,7 @@ Heidenhain is also **relative to the file currently executing**, so read it the 
 ## /machine/channel/programLastBlock
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1879,7 +1888,7 @@ The G-code text of the block executed just before. `channel` filter. When there 
 ## /machine/channel/programCurrentBlock
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1894,7 +1903,7 @@ The **G-code text** of the block currently executing. `channel` filter. When the
 | `programCurrentBlock` | `""` | the **first line** of the program |
 | `programNextBlock` | the first block | the line **after** that |
 
-Heidenhain answers `""` like Siemens and Mitsubishi. It gives the block's text only while a program is running, stopped or interrupted (including while it is stopped by an error, that is while `executionStatus` is not `0`), and `""` before a run starts and after it ends. The text is the conversational program's line as it is, including the leading block number (for example `"9 CYCL DEF 9.0 DWELL TIME"`; confirmed in our test environment). `programNextBlock` answers status `-20` on Heidenhain.
+Heidenhain answers `""` like Siemens and Mitsubishi. It gives the block's text only while a program is running, stopped or interrupted (including while it is stopped by an error, that is while `executionStatus` is not `0`), and `""` before a run starts and after it ends. In MDI it is `""` even while a block executes (`executionStatus` is `0` then as well; confirmed in our test environment); read the MDI program's text with `/machine/channel/mdiProgramContent`. The text is the conversational program's line as it is, including the leading block number (for example `"9 CYCL DEF 9.0 DWELL TIME"`; confirmed in our test environment). `programNextBlock` answers status `-20` on Heidenhain.
 
 Siemens and Mitsubishi can express "no block is executing" (on Mitsubishi the control reports the execution position as `0`, meaning not in operation). On Fanuc, the `cnc_rdexecprog` deemesh reads returns the look-ahead buffer, so its first line comes out as "current"; while stopped, that line is really the block that will run **next**.
 
@@ -1907,7 +1916,7 @@ Siemens and Mitsubishi can express "no block is executing" (on Mitsubishi the co
 ## /machine/channel/programNextBlock
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1920,7 +1929,7 @@ The **machine-type difference described under `programCurrentBlock` applies here
 ## /machine/channel/programLookAhead
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: []
@@ -1935,7 +1944,7 @@ Line endings are normalized to a single LF (`\n`) on every protocol; CR is strip
 ## /machine/channel/programNestLevel
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -1947,14 +1956,18 @@ The program-call nesting level (with `desc`): `0` = no program, `1` = main, `2`+
 
 On Siemens it reads `0` in the states where the four program addresses (`programName`, `programPath`, `mainProgramName`, `mainProgramPath`) report no selection (an empty string): when the control points at its default program `MPF0`, and when a failed selection of a program on external storage left only an execution copy selected on that channel (confirmed on an 840D sl bench; the operator panel's Program levels window still shows `MPF0` or the copy's name then).
 
-On Mitsubishi the vendor value counts **how many subprograms deep** you are (main is `0`), one step off our scale, so deemesh shifts it. Telling `0` (no program) apart from `1` (main) costs this address one extra query to the machine.
+**The MDI program counts as no program, so it reads `0`** (on Siemens, Mitsubishi and Heidenhain). It is the same judgment as the four program addresses reading an empty string while they point at the MDI program; while a subprogram called from MDI runs, the level is counted as usual (`2`+).
+
+On Siemens, after a subprogram called from MDI has ended and until a reset, `programName` and `programPath` still point at that subprogram while this value reads `0` (confirmed on an 840D sl bench; the program window of the operator panel also shows that subprogram until the reset).
+
+On Mitsubishi the vendor value counts **how many subprograms deep** you are (main is `0`), one step off our scale, so deemesh shifts it. Telling `0` (no program) apart from `1` (main) costs this address up to two extra queries to the machine (when the vendor value is `0` it reads the current block once and, when there is a block, asks once more whether the main program is the MDI program).
 
 Heidenhain counts a level for a call of another program, while `CALL LBL`, which calls a subroutine in the same file, does not add one (confirmed in our test environment with `CALL PGM`; calls through `CALL SELECTED PGM` or cycle 12 have not been confirmed). The TNC7 User's Manual ('Nesting of programming techniques') allows external programs to be nested 19 deep, so this value goes up to `20`. With a program selected it reads `1` before a run starts too.
 
 ## /machine/channel/mdiProgramContent
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -1971,9 +1984,9 @@ The text of the **MDI program** (read + write). `channel` filter. On Fanuc and M
 - **A write replaces the whole MDI program.** Writing `O0000\n%` on Fanuc or `%` on Mitsubishi clears it. The empty string `""` is status `-16` (on Mitsubishi an overwrite with empty text answered success and left the content as it was, confirmed in our test environment).
 - **On Fanuc a write moves the execution position to the top.** The operator panel shows the program from the execution position (the cursor), and the control left a written program's execution position at a block near the end, so the blocks above were out of view. A cycle start ran from the top whatever the execution position (also after a reset moved the cursor to the end mark `%`). The screen appears to redraw when it sees the execution position change, so deemesh waits 0.5 seconds before moving it. Moved at once or after only 0.3 seconds, the screen sometimes kept showing the previous program; after 0.5 seconds it drew the new program on every write we tried. A program cleared with `O0000\n%` holds only the header line and already has its execution position at the top, so moving it there changed nothing and the screen kept the previous program; deemesh moves it one block down and back after 0.5 seconds. A write on Fanuc therefore takes about 0.5 seconds longer, and clearing about 1 second. Even while the screen showed the previous program, the stored program and the starting point were the same (all confirmed in our test environment).
 - **Text the control would accept but store as a different program is refused with status `-16`** (confirmed in our test environment): `%` anywhere but the last line (as the end mark it cuts the program there, even inside a comment) and `%` on the same line as a block, `;` outside a parenthesized comment (separate the blocks with line feeds; deemesh does not turn `;` into line feeds, and on Mitsubishi a stored `;` stopped the run with `P32 Illegal address`), a carriage return `\r` (end lines with `\n` only), and NUL. On Mitsubishi only `;` was confirmed, and the rest follows the same rules as Fanuc; refusing CR there in particular is deemesh's choice to keep one line end, `\n` (the Mitsubishi operator panel stores `\r\n`, which deemesh turns into `\n` on a read). A program that is too long is status `-16` too: on Fanuc the FOCAS2 specification allows 500 characters after the header line `O0000` on Series 30i and 0i-D/F, and 470 on 16i/18i/21i; on Mitsubishi deemesh counts the bytes including the line ends and the end mark `%`, and does not send a program over the 2000-character MDI limit in the manual (M800/M80/E80 Instruction Manual §3.3). On Fanuc, a write the control refuses for a character a CNC program cannot hold is status `-16` as well (`cnc_wrmdiprog` in the FOCAS2 specification). deemesh does not change or block other characters, and the NC Guide in our test environment accepted lowercase letters, symbols, control characters and Korean bytes and stored them as they were.
-- **A write is accepted only while the MDI program is not running.** While it runs or is stopped partway (single block stop, feed hold) the answer is status `-22`; reset and write again. On Fanuc the control takes a new program while stopped but leaves the execution position where it was in the old one, so the next cycle start could continue from the middle of the new program. On Mitsubishi the control took a write just after the run started, and the content changed while it ran (both confirmed in our test environment). A write is accepted once the run has reached the end and stopped (stop code `T03 0304` on Mitsubishi). On Fanuc a run that reached the end may stay stopped rather than reset (our 31i bench did every time), and a program written then still ran from the first block at the next cycle start (confirmed on the 31i bench).
+- **A write is accepted only while the MDI program is not running.** While it runs or is stopped partway (single block stop, feed hold) the answer is status `-22`; reset and write again. On Mitsubishi the same goes for a program from memory stopped partway before the mode was changed to MDI (cycle start did not run the MDI program in that state; confirmed in our test environment). On Fanuc the control takes a new program while stopped but leaves the execution position where it was in the old one, so the next cycle start could continue from the middle of the new program. On Mitsubishi the control took a write just after the run started, and the content changed while it ran (both confirmed in our test environment). A write is accepted once the run has reached the end and stopped (stop code `T03 0304` on Mitsubishi). On Fanuc a run that reached the end may stay stopped rather than reset (our 31i bench did every time), and a program written then still ran from the first block at the next cycle start (confirmed on the 31i bench).
 - **On Mitsubishi, after the write deemesh sets the MDI program for operation on the part system of `channel`.** If the text is written but this setting is refused, the write ends with an error, and the MDI program already holds the new text. It is the same state as setting the MDI with `INPUT` on the edit screen of the operator panel (`MDI SET` on the monitor screen), and a cycle start runs the written blocks from the first one (confirmed in our test environment). The setting is cancelled when the run ends, on reset and when an emergency stop is released (`MDI NON`), so to run the same blocks again, write them again or set them at the operator panel. On a part system without the setting, a cycle start ran nothing and stopped with `T03 0304`.
-- **Whether Mitsubishi keeps one MDI program per part system is set by parameter `#1285 ext21/bit0` (multi-part-system program management).** At `0` the part systems shared one MDI program: every `channel` reads the same blocks, a write on one part system changes what another part system with the MDI already set will run, and the check for a running MDI program covers every part system. At `1` each part system has its own: `channel` reads and writes that part system's MDI program, and a write goes through while another part system runs its own MDI (both confirmed in our test environment). `//PRG/MDI` then lists part system 2's as `$2$MDI.PRG`, a name carrying the part system number, while `mainProgramPath` answered `//PRG/MDI/MDI.PRG` on every part system. deemesh reads this parameter when it connects, and treats it as `0` when the control answers that it has no such parameter; if it could not read it, `channel` 2 and up answer status `-17`, and the text says to reconnect.
+- **Whether Mitsubishi keeps one MDI program per part system is set by parameter `#1285 ext21/bit0` (multi-part-system program management).** At `0` the part systems shared one MDI program: every `channel` reads the same blocks, a write on one part system changes what another part system with the MDI already set will run, and the check for a running MDI program covers every part system. At `1` each part system has its own: `channel` reads and writes that part system's MDI program, and a write goes through while another part system runs its own MDI (both confirmed in our test environment). `//PRG/MDI` then lists part system 2's as `$2$MDI.PRG`, a name carrying the part system number. deemesh reads this parameter when it connects, and treats it as `0` when the control answers that it has no such parameter; if it could not read it, `channel` 2 and up answer status `-17`, and the text says to reconnect.
 - **deemesh does not run the MDI program.** The operator starts the cycle at the operator panel.
 - **A read does not move the execution position.** On Fanuc, reading the MDI program in reset moves the execution position to the top, so deemesh remembers where it was before the read and puts it back (confirmed in our test environment). If it cannot put it back, it says so with status `-17`; check at the operator panel where the next cycle start begins. Reads also work while the program runs or is stopped by single block, and then the execution position did not move, so the next cycle start continued from the following block (confirmed in our test environment).
 - **The MDI program may be cleared when a run ends.** On Fanuc, both NC Guide and our 31i bench cleared it when execution reached the end mark. Whether reset clears it too is set by parameter `3203#7`: our 31i bench has `1` and cleared it on reset, and NC Guide has `0` and kept it. So a read after a run or a reset may give an empty program. Our Mitsubishi test environment was set to keep it (parameter `#1288 ext24/bit0` at `0`; the manual says that with `1` it is cleared when the run ends, on reset, when an emergency stop is released and at power-on).
@@ -1983,7 +1996,7 @@ The text of the **MDI program** (read + write). `channel` filter. On Fanuc and M
 ## /machine/channel/variable/variableValue
 ```yaml
 value_type: "float"
-null_able: true
+nullable: true
 required_filters: ["channel", "variable"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -1991,7 +2004,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
 
 Reads/writes a **macro variable (Fanuc, Mitsubishi) / R parameter (Siemens)** (read + write). Put the variable number in the `variable` filter (e.g. `variable=100` → Fanuc and Mitsubishi `#100`, Siemens `R100`). Returns `float`; writes take `{"value": 3.14}`. **Reads** support range/comma expansion: `variable=100-105` is an array of 6 values. Writes always target a single variable (expansion syntax is rejected with status `-18`: the rule shared by every write). A **vacant macro variable on Fanuc or Mitsubishi reads as `null`**; this is the state the control's custom-macro screen shows as an empty cell (`DATA EMPTY` on Fanuc), and it is distinct from the value `0`. In a range expansion only that slot becomes `null` (e.g. `[3.14, null]`).
 
-**Which numbers exist depends on the machine and its options.** A number that machine does not have comes back as **status `-18`** (on reads and writes alike). The only thing to fix is the `variable` value, and the control's variable screen tells you which numbers that machine actually has. On Fanuc and Mitsubishi, deemesh keeps no list and passes the number through, so the error string carries the vendor's own reason. **On Siemens, deemesh knows the number of R parameters.** It reads `numRParams` (machine data `28050`) per channel when it connects, and since **R numbering starts at `0`**, a number outside `0` to count-1 is rejected immediately with status `-18` without asking the machine, and the error string carries the allowed range and the count (e.g. `expected 0-99`). So checking a number with a read before writing works on Siemens too. If a missing number is mixed into a range expansion, the **whole request fails with status `-15`** (no partial array is returned). Distinguish this from vacant variables, which are not errors but `null` elements and do not break the expansion. A number outside the syntactic range (`0`-`89999` on Fanuc) is the same status `-18`, except that one is rejected immediately without asking the machine. On Fanuc, `#10000` and up are P-code macro variables, which exist only on a machine with the Macro Executor option. Without the option such a number is the same status `-18` with the option named in the error string, and other numbers in the same batch (`/read/batch`, `deemesh_read_batch`) are still read (confirmed in our test environment; a range or comma expansion fails as a whole with status `-15`, as above). Reading and writing P-code macro variable values on a machine with the option is not yet confirmed.
+**Which numbers exist depends on the machine and its options.** A number that machine does not have comes back as **status `-18`** (on reads and writes alike). The only thing to fix is the `variable` value, and the control's variable screen tells you which numbers that machine actually has. On Fanuc and Mitsubishi, deemesh keeps no list and passes the number through, so the error string carries the vendor's own reason. **On Siemens, deemesh knows the number of R parameters.** It reads `numRParams` (machine data `28050`) per channel when it connects, and since **R numbering starts at `0`**, a number outside `0` to count-1 is rejected immediately with status `-18` without asking the machine, and the error string carries the allowed range and the count (e.g. `expected 0-99`). On a channel where that count could not be read at connect, only numbers below `0` are rejected up front; a number that does not exist is then asked of the machine and answers status `-17`. So checking a number with a read before writing works on Siemens too. If a missing number is mixed into a range expansion, the **whole request fails with status `-15`** (no partial array is returned). Distinguish this from vacant variables, which are not errors but `null` elements and do not break the expansion. A number outside the syntactic range (`0`-`89999` on Fanuc) is the same status `-18`, except that one is rejected immediately without asking the machine. On Fanuc, `#10000` and up are P-code macro variables, which exist only on a machine with the Macro Executor option. Without the option such a number is the same status `-18` with the option named in the error string, and other numbers in the same batch (`/read/batch`, `deemesh_read_batch`) are still read (confirmed in our test environment; a range or comma expansion fails as a whole with status `-15`, as above). Reading and writing P-code macro variable values on a machine with the option is not yet confirmed.
 
 **On Mitsubishi, a write the control refuses because of a protection answers status `-22` (machine state).** That covers a number inside the common variable setting protection ranges set by parameters `#12111`–`#12114`, and any write while data protect key 2 (PLC signal `*KEY2`, `Y709`) is off (confirmed on the simulator). The number does exist, so remove the protection on the operator panel and write again. Reads are not blocked.
 
@@ -2004,7 +2017,7 @@ Reads/writes a **macro variable (Fanuc, Mitsubishi) / R parameter (Siemens)** (r
 ## /machine/channel/userData/userDataValue
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["channel", "userData"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -2025,7 +2038,7 @@ The return type is `object`: GUD variables differ in type, so the value arrives 
 
 **type**: `BOOL` (true/false) · `CHAR` (character code 0-255) · `INT` (integer) · `REAL` (64-bit float) · `STRING`. `AXIS` (axis name) and `FRAME` (coordinate transformation) are not accepted as `type` (writing with such a name answers status `-16`). On the 840D sl bench, variables of these two types returned no value over OPC-UA, so a read answers status `-17`, and a write, unable to learn the variable's type, is not sent to the machine and answers status `-17` (handle these two types on the operator panel). Any other variable that appears as a type deemesh does not handle answers status `-18` on reads and writes alike.
 
-**data**: one value for a single element (scalar / `[i]` / `[r,c](column count)`), a JSON array for an `[i-j]` range.
+**data**: one value for a single element (scalar / `[i]` / `[r,c](column count)`), a JSON array for an `[i-j]` range (a one-element range such as `[3-3]` is one value).
 
 - single: `{"status":0,"value":{"type":"REAL","data":3.14}}`
 - range: `{"status":0,"value":{"type":"INT","data":[1,2,3]}}`
@@ -2039,7 +2052,7 @@ The return type is `object`: GUD variables differ in type, so the value arrives 
 ## /machine/userData/userDataValue
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["userData"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -2080,7 +2093,7 @@ Reads/writes Siemens **global GUD** user variables (**OPC-UA (Siemens) only**, N
 ## /machine/plcAddress/plcType/plcValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["plcAddress", "plcType"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2141,12 +2154,12 @@ Where the width of a cell comes from differs by machine. **On Fanuc and Mitsubis
 
 **A written value may not stay.** The write is accepted and the status is `0`, but on some machines the value at that address keeps being refilled by the machine itself. Whether an address behaves that way depends on how that machine is configured, so read the value back after writing to see whether it stayed.
 
-**Error codes**: an address that **does not exist on the machine** also returns status `-18` (invalid filter value); which blocks and bytes exist depends on that machine's ladder, so check the same screen on the operator panel first. On Siemens, when the server answers access denied (`BadUserAccessDenied`), deemesh answers status `-17` naming the rights to give (`PlcRead`, `PlcReadDB<n>` or `SinuReadAll`). On an 840D sl bench an account without PLC read rights got existing addresses reported as unknown, so when the server reports the address as unknown, deemesh checks the account's rights, read when it connects: without PLC read rights it answers the same status `-17` with the rights; if the rights are unknown, status `-18` with a note that missing rights look the same; with the rights present, status `-18` (the address is not on this machine). A `plcType` the machine cannot use returns status `-18` too. A value outside the spec (other than `0`~`9`) returns the same status `-18`, and both call for the same fix: pick another `plcType`. It is not status `-20` because **the address itself works on that machine**. status `-20` is reserved for "this address cannot be used on this machine". The error string carries the accepted values. On Heidenhain a cell or symbol that is not on the machine is status `-18`, and when `access_password` is missing or rejected the address itself cannot be used on that connection, so the status is `-20`.
+**Status codes**: an address that **does not exist on the machine** also returns status `-18` (invalid filter value); which blocks and bytes exist depends on that machine's ladder, so check the same screen on the operator panel first. On Siemens, when the server answers access denied (`BadUserAccessDenied`), deemesh answers status `-17` naming the rights to give (`PlcRead`, `PlcReadDB<n>` or `SinuReadAll`). On an 840D sl bench an account without PLC read rights got existing addresses reported as unknown, so when the server reports the address as unknown, deemesh checks the account's rights, read when it connects: without PLC read rights it answers the same status `-17` with the rights; if the rights are unknown, status `-18` with a note that missing rights look the same; with the rights present, status `-18` (the address is not on this machine). A `plcType` the machine cannot use returns status `-18` too. A value outside the spec (other than `0`~`9`) returns the same status `-18`, and both call for the same fix: pick another `plcType`. It is not status `-20` because **the address itself works on that machine**. status `-20` is reserved for "this address cannot be used on this machine". The error string carries the accepted values. On Heidenhain a cell or symbol that is not on the machine is status `-18`, and when `access_password` is missing or rejected the address itself cannot be used on that connection, so the status is `-20`.
 
 ## /machine/plcAddress/plcType/plcValueList
 ```yaml
 value_type: "floatArray"
-null_able: false
+nullable: false
 required_filters: ["plcAddress", "plcType"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2165,14 +2178,14 @@ Reads/writes a **block of PMC/PLC memory elements** as an array. The filters, ad
 - Writes require the **element count to exactly match the target range/node's element count**
 - **A bit write writes only the bits named.** On Siemens, Mitsubishi and Heidenhain, when you write bits (a bit address on Siemens, a bit cell on Heidenhain, `plcType` `1` on Mitsubishi), deemesh writes those bits directly and does not read the byte holding them, change it and write it back. Mitsubishi's bit block write, in our test environment, wrote only the bits named, also for a block crossing 8-point boundaries. How the control applies a bit write inside the PLC (including how it relates to the PLC program writing the same byte) we have not checked. Fanuc does not take bit writes (`plcValue`)
 
-**Error codes**: an address that **does not exist on the machine** also returns status `-18` (invalid filter value); which blocks and bytes exist depends on that machine's ladder, so check the same screen on the operator panel first. On Siemens, when the server answers access denied (`BadUserAccessDenied`), deemesh answers status `-17` naming the rights to give (`PlcRead`, `PlcReadDB<n>` or `SinuReadAll`). On an 840D sl bench an account without PLC read rights got existing addresses reported as unknown, so when the server reports the address as unknown, deemesh checks the account's rights, read when it connects: without PLC read rights it answers the same status `-17` with the rights; if the rights are unknown, status `-18` with a note that missing rights look the same; with the rights present, status `-18` (the address is not on this machine). A `plcType` the machine cannot use returns status `-18` too. A value outside the spec (other than `0`~`9`) returns the same status `-18`, and both call for the same fix: pick another `plcType`. It is not status `-20` because **the address itself works on that machine**. status `-20` is reserved for "this address cannot be used on this machine". The error string carries the accepted values. On Heidenhain a cell or symbol that is not on the machine is status `-18`, and when `access_password` is missing or rejected the address itself cannot be used on that connection, so the status is `-20`.
+**Status codes**: an address that **does not exist on the machine** also returns status `-18` (invalid filter value); which blocks and bytes exist depends on that machine's ladder, so check the same screen on the operator panel first. On Siemens, when the server answers access denied (`BadUserAccessDenied`), deemesh answers status `-17` naming the rights to give (`PlcRead`, `PlcReadDB<n>` or `SinuReadAll`). On an 840D sl bench an account without PLC read rights got existing addresses reported as unknown, so when the server reports the address as unknown, deemesh checks the account's rights, read when it connects: without PLC read rights it answers the same status `-17` with the rights; if the rights are unknown, status `-18` with a note that missing rights look the same; with the rights present, status `-18` (the address is not on this machine). A `plcType` the machine cannot use returns status `-18` too. A value outside the spec (other than `0`~`9`) returns the same status `-18`, and both call for the same fix: pick another `plcType`. It is not status `-20` because **the address itself works on that machine**. status `-20` is reserved for "this address cannot be used on this machine". The error string carries the accepted values. On Heidenhain a cell or symbol that is not on the machine is status `-18`, and when `access_password` is missing or rejected the address itself cannot be used on that connection, so the status is `-20`.
 
 The length is set by the `[N]` in the address, so `[]` never appears.
 
 ## /machine/plcAddress/plcText
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["plcAddress"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -2187,12 +2200,12 @@ Reads **a single PLC data location whose value is text** (Siemens OPC-UA `/Plc/`
 - **Siemens**: returns **the same characters the operator panel's `NC/PLC variables` screen shows in the `A` format**. It joins the bytes from a byte address (`DBB`, `MB`, `IB` or `QB`) for the count in the subscript `[N]` (one byte without a subscript) into text, stops at a `0` byte as the screen does, and reads bytes of 128 and above as Latin characters (`Ä`, `ß` and so on), as the screen does. If the screen shows `HELLO` for `MB302[7]` in the `A` format, `plcAddress=MB302[7]` reads `"HELLO"` too (checked side by side with the operator panel on our 840D sl bench: `HELLO`, `HE` for text with a `0` in the middle, and `AÄßB`). A text variable (STRING) of a PLC program holds its maximum length and actual length in its first two bytes, so its characters start two bytes after the variable's address; give its maximum length as the count. Like the screen, this does not look at the actual-length byte, so if the PLC shortens a string without clearing the rest, leftover characters can show. A word, double word or bit address is not text and answers status `-25`, pointing to `plcValue`. Answers about access rights and missing addresses are the same as for `plcValue`
 - The **Fanuc and Mitsubishi** adapters do not have this address (status `-20`). On those two, read PLC addresses as numbers with `plcValue`
 
-**Error codes**: a location that is not on the machine is status `-18`.
+**Status codes**: a location that is not on the machine is status `-18`.
 
 ## /machine/channel/parameter/index/parameterValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "parameter", "index"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2202,11 +2215,11 @@ The value of **one row** of a CNC parameter (**Fanuc and Mitsubishi**, `float`, 
 
 **Every parameter is treated as an array of rows**. `index` is the row number: the axis number for axis-type parameters, the spindle number for spindle-type ones (same as the row order on the parameter screen, 1-based; e.g. X1=1, Y1=2), and **single-value parameters have exactly one row, so use `index=1`** (the same model as `parameterValueList`, which returns single values as one-element arrays). An out-of-range index is refused with status `-18` carrying the actual row count.
 
-- Bit-type parameters travel as the **whole byte** (a packed integer). Decomposing/composing bits is the caller's job. To change a single bit, do a read-modify-write (which can race with concurrent changes from the operator panel).
+- Bit-type parameters travel as the **whole byte** (a packed integer). A Fanuc bit-type parameter is `0` to `255` (a value with `#7` set is `128` or more). Decomposing/composing bits is the caller's job. To change a single bit, do a read-modify-write (which can race with concurrent changes from the operator panel).
 - Decimal (real) parameters travel as real numbers with the machine's decimal places applied, and writes are stored with the same number of places. On Fanuc a value finer than those places is not rounded but refused with status `-16`, and the error text gives the nearest value it can hold (confirmed in our test environment). Floating-point noise from a calculation (a difference beyond 15 significant digits, as in `0.30000000000000004`) is taken as that value (`0.3`). On Mitsubishi the setting unit `#1003` decides those places for length parameters; finer digits are rounded by the control, which then answers status `0` (confirmed in our test environment with `#8205`). Read the value back to see what was stored.
 - **Mitsubishi has parameters that are not numeric** (for example the axis name `#1013` reads `X`). This address is `float` and cannot represent them, so it refuses with status `-18` and carries the string that was actually read. `index` is the axis number for axis parameters, the spindle number for spindle parameters (the spindle specification, spindle, spindle-type servo and safety spindle chapters of the parameter manual, `#3001` onward and so on), and only `1` otherwise.
 - **A parameter number the machine does not have answers status `-18`** (Fanuc and Mitsubishi). The error text says that number is not on this machine.
-- On Fanuc, writing an out-of-range value to an integer parameter is refused with status `-16` (the allowed range is included in the error). On Mitsubishi a value the control rejects answers status `-16` without the allowed range, so check the setting range in the parameter manual.
+- On Fanuc, writing a value that the parameter's data type (bit, byte, word, 2-word) cannot hold to an integer parameter is refused with status `-16` (the range of the data type is included in the error). A value that fits the data type but lies outside that parameter's setting range is not checked by deemesh and is sent to the control. On Mitsubishi a value the control rejects answers status `-16` without the allowed range, so check the setting range in the parameter manual.
 - **Write caution**: parameters change machine behavior. A write is refused with status `-22` (machine state) on Fanuc when the machine blocks parameter writes, and on Mitsubishi while the part system is in automatic operation (including a pause) or while data protect key 2 (below) is off (reset the part system or turn the key on, then write again). Some parameters require a power cycle after the change. If the Fanuc library does not include the parameter write function (`cnc_wrparam`), writes return status `-20` (which functions a Fanuc library includes depends on the package).
 
 **Mitsubishi's data protect key 2** is the data protection switch of the operator panel. While it is off, the control keeps user parameters and common variables from being changed (PLC signal `*KEY2`, `Y709`; Mitsubishi PLC Interface Manual). The control refuses a write blocked by this key and a value outside the setting range with the same code, so after a refusal deemesh reads that signal, answers status `-22` when the key is off, and puts both causes in the error text. The key does not block every parameter (it does not block machine parameters, and in our test environment some user parameters also changed with the key off). A value outside the setting range of such a parameter can therefore answer status `-22` although the value is the cause; if the write is refused again after you turn the key on, check the setting range in the parameter manual.
@@ -2216,7 +2229,7 @@ The value of **one row** of a CNC parameter (**Fanuc and Mitsubishi**, `float`, 
 ## /machine/channel/parameter/parameterValueList
 ```yaml
 value_type: "floatArray"
-null_able: false
+nullable: false
 required_filters: ["channel", "parameter"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -2231,26 +2244,26 @@ Every parameter has at least one row, so `[]` never appears. A parameter number 
 ## /machine/channel/diagnosis/index/diagnosisValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "diagnosis", "index"]
 read: ["nc_focas2_fanuc"]
 write: []
 ```
 
-The value of **one row** of diagnosis data (**Fanuc only**, `float`, read-only). `channel=<channel>&diagnosis=<number>&index=<n>`, the same row model as the parameter corridor: for axis/spindle-dependent diagnoses `index` is the axis/spindle number, and **single-value diagnoses have exactly one row, so use `index=1`** (the same model as `diagnosisValueList`, which returns single values as one-element arrays). An out-of-range index is refused with status `-18` carrying the actual row count. When polling just one axis periodically, this is lighter than reading every row via the List (one call).
+The value of **one row** of diagnosis data (**Fanuc only**, `float`, read-only). `channel=<channel>&diagnosis=<number>&index=<n>`, the same row model as the parameter corridor: for axis/spindle-dependent diagnoses `index` is the axis/spindle number, and **single-value diagnoses have exactly one row, so use `index=1`** (the same model as `diagnosisValueList`, which returns single values as one-element arrays). An out-of-range index is refused with status `-18` carrying the actual row count. When polling just one axis periodically, this is lighter than reading every row via the List (one call). **Sign of the value**: the operator panel shows a bit-type diagnosis as eight separate bits, and deemesh gives those eight bits read as one byte, `0` to `255` (a value with `#7` set is `128` or more; splitting the bits is the caller's job). Byte, word and 2-word diagnoses read as signed numbers. The diagnosis screen of the operator panel in our test environment (NC Guide) showed such values as signed numbers too, like `-1` and `-128`, and the operator panel of a Series 31i-B machine tool showed a byte-type diagnosis as `-1` as well. The control does not tell the sign of each diagnosis, so deemesh does not tell them apart: if the operator panel shows a byte-type diagnosis as `128` or more, this value is the negative number `256` below it (for example `130` reads `-126`). A diagnosis the panel shows in hexadecimal reads as a number as well (in our test environment the panel's `FFFFFFFF` read `-1`).
 
 **Siemens and Mitsubishi answer with status `-20`.** The Fanuc diagnosis numbering belongs to that control and has no counterpart. Mitsubishi NC internal data is read through `/machine/channel/diagnosisSection/diagnosisSubsection/index/diagnosisValue`. Heidenhain answers status `-20` as well.
 
 ## /machine/channel/diagnosis/diagnosisValueList
 ```yaml
 value_type: "floatArray"
-null_able: false
+nullable: false
 required_filters: ["channel", "diagnosis"]
 read: ["nc_focas2_fanuc"]
 write: []
 ```
 
-The **value** of an arbitrary diagnosis number (**Fanuc only**, `floatArray`). Axis/spindle-dependent diagnoses return an array of axis-count length; non-dependent diagnoses return a single-element array. Diagnosis data can differ per path (channel), so this address is **channel-scoped**: specify the path with `channel=`; path-common numbers read the same on any channel. Each diagnosis's format (whether it is row-indexed, and how many rows) is determined on the first query with vendor validation and cached per channel, so repeated polling is light. With comma/range expansion like `diagnosis=301,308`, it comes as a nested array with per-diagnosis boundaries preserved.
+The **value** of an arbitrary diagnosis number (**Fanuc only**, `floatArray`). Axis/spindle-dependent diagnoses return an array of axis-count length; non-dependent diagnoses return a single-element array. Diagnosis data can differ per path (channel), so this address is **channel-scoped**: specify the path with `channel=`; path-common numbers read the same on any channel. Each diagnosis's format (whether it is row-indexed, and how many rows) is determined on the first query with vendor validation and cached per channel, so repeated polling is light. With comma/range expansion like `diagnosis=301,308`, it comes as a nested array with per-diagnosis boundaries preserved. The sign of the values is as in `/machine/channel/diagnosis/index/diagnosisValue`: a bit-type diagnosis reads `0` to `255`, and byte, word and 2-word diagnoses read as signed numbers.
 
 **Siemens and Mitsubishi answer with status `-20`.** The Fanuc diagnosis numbering belongs to that control and has no counterpart. Mitsubishi NC internal data is read through `/machine/channel/diagnosisSection/diagnosisSubsection/index/diagnosisValue`. Heidenhain answers status `-20` as well.
 
@@ -2259,7 +2272,7 @@ Every diagnosis has at least one row, so `[]` never appears.
 ## /machine/channel/diagnosisSection/diagnosisSubsection/index/diagnosisValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "diagnosisSection", "diagnosisSubsection", "index"]
 read: ["nc_ezsocket_mitsubishi"]
 write: []
@@ -2279,7 +2292,7 @@ The value of **one row** of the NC's internal data (**Mitsubishi only**, `float`
 ## /machine/ncMemorySizeTotal
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2298,7 +2311,7 @@ All sizes in the SDK are in **bytes**, the same unit as `sizeBytes` in `entry`/`
 ## /machine/ncMemorySizeUsed
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2317,7 +2330,7 @@ All sizes in the SDK are in **bytes**, the same unit as `sizeBytes` in `entry`/`
 ## /machine/ncMemorySizeFree
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2338,7 +2351,7 @@ All sizes in the SDK are in **bytes**, the same unit as `sizeBytes` in `entry`/`
 ## /machine/ncMemoryRootPath
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2350,14 +2363,16 @@ The root path of the main NC memory, the starting point for paths to put in the 
 
 **On Mitsubishi, `//PRG` is the program area of `Memory` (the NC memory) on the operator panel, and machining programs live below it in `//PRG/USER`** (the `Memory:/Program` list on the panel). Listing `//PRG` shows folders: `USER` (machining programs), `MDI` (the MDI program `MDI.PRG`), `FIX` (fixed cycles), `MMACRO` (machine tool builder macros). M700-series controls also show `UMACRO`. On M800-series controls deemesh leaves `UMACRO` out of the list: the manual gives that path for M700 only, and in our test environment (M800V) it pointed at the same files as `USER` (paths under `//PRG/UMACRO/…` still open when you give them directly). deemesh does not write under `FIX` or `MMACRO` (status `-18`), and does not write under `MDI` through the file addresses (write the MDI program with `mdiProgramContent`); reading works in all of them. The second program memory of M800V/M80V controls (`Memory2` on the panel) is `//PRG2` and appears in `ncMemoryExternalRootPathList`. It holds only the machining program folder `USER`. This value stays `//PRG` even when a program there is selected. When deemesh does not find the NC memory drive of its connection, this address and the `ncMemoryPath` addresses answer status `-20` (status `-17` when the drive list could not be read at connect; it is read again on reconnecting).
 
-**On Heidenhain, `//TNC` is the `TNC:` drive of the control's file manager, and machining programs usually live under `//TNC/nc_prog`.** deemesh works with this drive and the USB drives plugged into the control (`//USB0` and so on, `ncMemoryExternalRootPathList`). In our test environment access to the other drives was refused (the TNC7 User's Manual assigns the `PLC:` drive to the machine manufacturer's user and `SYS:` to the service user). deemesh does not write under `//TNC/table`, `//TNC/system` or `//TNC/config`, which hold tables and settings (status `-18`; reading works; see `fileContent`). Names are found regardless of letter case.
+**On Heidenhain, `//TNC` is the `TNC:` drive of the control's file manager, and machining programs usually live under `//TNC/nc_prog`.** deemesh works with this drive and the USB drives plugged into the control (`//USB0` and so on, `ncMemoryExternalRootPathList`). In our test environment access to the other drives was refused (the TNC7 User's Manual assigns the `PLC:` drive to the machine manufacturer's user and `SYS:` to the service user). deemesh does not write under `//TNC/table`, `//TNC/system` or `//TNC/config`, which hold tables and settings, under `//TNC/.nc_index` or `//TNC/lost+found`, which hold the control's own data, or to the MDI programs (`$mdi.h`, `$mdi_inch.h`, `$mdi.i`, `$mdi_inch.i`) (status `-18`; reading works; see `fileContent`). Names are found regardless of letter case.
+
+**On Siemens, `//NC` has the three folders `MPF`, `SPF` and `WKS` directly under it, and only paths under those three are accepted.** A path whose name directly under `//NC` is anything else is not sent to the machine and answers status `-18` (`-16` for a value written to `mainProgramPath`). Write the local drive as `//LOCAL_DRIVE`.
 
 **Only the roots this address and `ncMemoryExternalRootPathList` report are accepted** (all four controls). When a path in `ncMemoryPath` or a `mainProgramPath` write starts with another root, deemesh does not send it to the machine and answers status `-18` (invalid filter value; `-16` for a value written to `mainProgramPath`). Letter case in a root name does not matter; deemesh sends the machine's spelling.
 
 ## /machine/ncMemoryExternalRootPathList
 ```yaml
 value_type: "stringArray"
-null_able: false
+nullable: false
 required_filters: []
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2378,7 +2393,7 @@ The list of **storage locations** other than the main NC memory root (e.g. data 
 ## /machine/ncMemoryPath/entry
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2405,7 +2420,7 @@ A trailing `/` on the path forces a folder; without it files are searched first.
 ## /machine/ncMemoryPath/entryList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2428,22 +2443,24 @@ An empty folder answers `[]`.
 ## /machine/ncMemoryPath/entryName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 ```
 
-The **name of the entry** that `ncMemoryPath` points at. Reading returns **the name the machine holds for that entry**, and writing performs a **rename**. The read answers for a file or a folder alike, and rejects a path with nothing at it with status `-18`, the same judgement `entry` makes. Status `-18` means only that nothing is there; a communication error answers its own status. What comes back is the machine's own name, not the string you asked with, so a difference in spelling shows the machine's version. Writes take `{"value": "new name"}`; a new name that is empty, has spaces at its start or end, or contains a path separator (`/`, `\` or `:`) is refused with status `-16` (invalid write value) without reaching the machine (all four controls, files and folders alike; deemesh does not trim the spaces for you). **A root cannot be renamed**: if `ncMemoryPath` is a single segment such as `//CNC_MEM`, `//NC`, `//PRG` or an external drive, the request is refused with status `-18` (filter value error) without touching the machine. A root written with backslashes, such as `\\NC`, is refused the same way. On Siemens, `//NC/MPF`, `//NC/SPF` and `//NC/WKS` are not renamed either (the same rule as the delete refusal of `directoryExists`). It refers to the same "entry" as `entry`/`entryList`. **Siemens does not rename the selected main program while the channel is running (not in Reset).** That case answers status `-22` (machine state); reset the channel or try again after the program has ended. Even with every channel in Reset, a refusal of the rename in the current state (`BadInvalidState`) answers status `-22` as well, and the error text then points to an editor or another client holding the file. **A subprogram the look-ahead has opened differs from the delete**: on our test bench, during a run, deleting that subprogram (`fileExists`) answered status `-22` while renaming it was accepted. Rename a subprogram the running program will call while the channel is in Reset. **Fanuc does not rename its selected main program (even when not running), and Mitsubishi does not rename the main program of a part system in automatic operation**; that answers status `-22` (machine state). On Fanuc an entry under protection (parameter `3202#0`/`#4`, or an edit-disable attribute set on the panel), and a rename into a protected number range, also answer status `-22`. On Mitsubishi the rename answers status `-22` while the data protection by operation level (parameter `#1391`) protects program editing (confirmed on the simulator; see `fileContent`). **If the entry to rename does not exist**, all four controls answer status `-18`. The Fanuc data server (`//DATA_SV`) answers the same way, and a file selected there as the main program also answers status `-22` (confirmed on a 31i-B machine tool). An empty new name answers status `-16` (invalid write value) on all four controls. **If the new name is the entry's current name**, nothing is sent to the control; deemesh only checks that the entry exists (success if it does, status `-18` if not), as a file system rename does, and only when the letter case matches too. Mitsubishi's program memory (`//PRG`, `//PRG2`) and Siemens NC memory (below `//NC/MPF`, `//NC/SPF` and `//NC/WKS`) store names in upper case, so there a name that differs only in letter case counts as the same name (on Siemens nothing is sent, the answer is status `0` and the name stays in upper case). On other Siemens storage (`//LOCAL_DRIVE` and external drives such as USB), a rename that changes only the letter case is sent to the control and its answer stands (the local drive of an 840D sl bench treated the two names as the same name and refused the rename with status `-21`; nothing changed). **If an entry with the new name already exists**, all four controls refuse the request with status `-21` (already exists) and nothing is changed (deemesh does not delete that entry for you). **deemesh does not rename anything in the system and machine tool builder areas (Fanuc `//CNC_MEM/SYSTEM`, `MTB1` and `MTB2`; Mitsubishi `//PRG/FIX` and `//PRG/MMACRO`) or in Heidenhain's `//TNC/table`, `//TNC/system`, `//TNC/config`, `//TNC/.nc_index` and `//TNC/lost+found`, nor Heidenhain's MDI programs (`$mdi.h`, `$mdi_inch.h`, `$mdi.i`, `$mdi_inch.i`) or Mitsubishi's MDI program area `//PRG/MDI`** (refused with status `-18` without reaching the machine; see `fileContent`; on Heidenhain, renaming another entry into one of these places or names is refused the same way). If the new name matches the entry's current name **including letter case**, though, the same-name check above comes first and the answer is status `0` (a name differing only in case is refused with status `-18`, because the builder-area refusal comes first); nothing is sent to the machine, so nothing changes (the same holds for the three fixed Siemens folders). **The Mitsubishi edit lock (`#8105`, `#1121`) does not prevent renaming**: renaming a program in the locked range and renaming another program into that range were both accepted (confirmed in our test environment; see `fileContent`). **On Heidenhain, a rename to a name that differs only in letter case answers status `-21`**: the control treats such names as the same name, so deemesh does not send it. An entry write-protected in the control's file manager and a program that is running (main or subprogram) answer status `-22` (machine state), and the reason says which (confirmed in our test environment).
+The **name of the entry** that `ncMemoryPath` points at. Reading returns **the name the machine holds for that entry**, and writing performs a **rename**. The read answers for a file or a folder alike, and rejects a path with nothing at it with status `-18`, the same judgement `entry` makes. Status `-18` means only that nothing is there; a communication error answers its own status. What comes back is the machine's own name, not the string you asked with, so a difference in spelling shows the machine's version. Writes take `{"value": "new name"}`; a new name that is empty, has spaces at its start or end, or contains a path separator (`/`, `\` or `:`) is refused with status `-16` (invalid write value) without reaching the machine (all four controls, files and folders alike; deemesh does not trim the spaces for you). **A root cannot be renamed**: if `ncMemoryPath` is a single segment such as `//CNC_MEM`, `//NC`, `//PRG` or an external drive, the request is refused with status `-18` (filter value error) without touching the machine. A root written with backslashes, such as `\\NC`, is refused the same way. On Siemens, `//NC/MPF`, `//NC/SPF` and `//NC/WKS` are not renamed either (the same rule as the delete refusal of `directoryExists`). It refers to the same "entry" as `entry`/`entryList`. **Siemens does not rename the selected main program while the channel is running (not in Reset).** That case answers status `-22` (machine state); reset the channel or try again after the program has ended. Even with every channel in Reset, a refusal of the rename in the current state (`BadInvalidState`) answers status `-22` as well, and the error text then points to an editor or another client holding the file. **A subprogram the look-ahead has opened differs from the delete**: on our test bench, during a run, deleting that subprogram (`fileExists`) answered status `-22` while renaming it was accepted. Rename a subprogram the running program will call while the channel is in Reset. **Fanuc does not rename its selected main program (even when not running), and Mitsubishi does not rename the main program of a part system in automatic operation**; that answers status `-22` (machine state). On Fanuc an entry under protection (parameter `3202#0`/`#4`, or an edit-disable attribute set on the panel), and a rename into a protected number range, also answer status `-22`. On Mitsubishi the rename answers status `-22` while the data protection by operation level (parameter `#1391`) protects program editing (confirmed on the simulator; see `fileContent`). **If the entry to rename does not exist**, all four controls answer status `-18`. The Fanuc data server (`//DATA_SV`) answers the same way, and a file selected there as the main program also answers status `-22` (confirmed on a 31i-B machine tool). An empty new name answers status `-16` (invalid write value) on all four controls. **If the new name is the entry's current name**, nothing is sent to the control; deemesh only checks that the entry exists (success if it does, status `-18` if not), as a file system rename does, and only when the letter case matches too. Mitsubishi's program memory (`//PRG`, `//PRG2`) and Siemens NC memory (below `//NC/MPF`, `//NC/SPF` and `//NC/WKS`) store names in upper case, so there a name that differs only in letter case counts as the same name (on Siemens nothing is sent, the answer is status `0` and the name stays in upper case). On other Siemens storage (`//LOCAL_DRIVE` and external drives such as USB), a rename that changes only the letter case is sent to the control and its answer stands (the local drive of an 840D sl bench treated the two names as the same name and refused the rename with status `-21`; nothing changed). **If an entry with the new name already exists**, all four controls refuse the request with status `-21` (already exists) and nothing is changed (deemesh does not delete that entry for you). **deemesh does not rename anything in the system and machine tool builder areas (Fanuc `//CNC_MEM/SYSTEM`, `MTB1` and `MTB2`; Mitsubishi `//PRG/FIX` and `//PRG/MMACRO`) or in Heidenhain's `//TNC/table`, `//TNC/system`, `//TNC/config`, `//TNC/.nc_index` and `//TNC/lost+found`, nor Heidenhain's MDI programs (`$mdi.h`, `$mdi_inch.h`, `$mdi.i`, `$mdi_inch.i`) or Mitsubishi's MDI program area `//PRG/MDI`** (refused with status `-18` without reaching the machine; see `fileContent`; on Heidenhain, renaming another entry into one of these places or names is refused the same way). A new name equal to the entry's current name is refused with status `-18` as well, because this refusal comes before the same-name check above (the same holds for the three fixed Siemens folders). **The Mitsubishi edit lock (`#8105`, `#1121`) does not prevent renaming**: renaming a program in the locked range and renaming another program into that range were both accepted (confirmed in our test environment; see `fileContent`). **On Heidenhain, a rename to a name that differs only in letter case answers status `-21`**: the control treats such names as the same name, so deemesh does not send it. An entry write-protected in the control's file manager and a program that is running (main or subprogram) answer status `-22` (machine state), and the reason says which (confirmed in our test environment).
 
 **On the Fanuc data server (`//DATA_SV`), this write moves the data server's current folder.** The Fanuc functions for data server folders and files take only a name within the current folder, so deemesh first moves to the target's parent folder, calls the function, and leaves the current folder there. That current folder is one per machine and is the same one the operator panel's data server screen uses; the panel shows the changed folder when that screen is opened again (confirmed on a 31i-B machine tool). So **write to one machine's data server from one place only**: if another program or the operator panel moves the folder at the same time, a call that uses a name can reach the same name in a different folder. On a machine where folder and file operations on the data server cannot be done over this connection, the answer is status `-18` (filter value error) and the reason says so (one of our test benches is like this, while its operator panel can do the same operations).
 
 **On Siemens, while other requests (other OPC-UA clients included) keep listing the folders above that path,** deemesh may answer status `-24` (busy) after trying to find it again. It does not mean the entry is missing; send the same request again after a moment.
 
+**On Siemens, when two or more entries in that folder differ from the name you gave only in letter case,** the rename picks none of them and refuses with status `-18` (the message lists those names). Give the name exactly as the machine stores it. An entry with exactly the same name is the one taken.
+
 ## /machine/ncMemoryPath/directoryExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2452,7 +2469,7 @@ write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc
 Checks whether a **folder** exists at the path (read) and declaratively writes the state (write):
 
 - read → `true` if the folder exists (`false` if only a file of the same name exists). `false` means **only** that it is not there: a communication error or another refusal by the control answers its own status, not `false`. On Mitsubishi a folder path that is too long answers status `-18`, not `false`, with an error text saying the path or name is too long (confirmed on the simulator). On Fanuc, asking about a drive itself such as `//CNC_MEM` answers `true` (so does Heidenhain's `//TNC`)
-- write `{"value": true}` → create the folder (status `-21` (already exists) if it is already there, and also when a file of that name prevents it. The Fanuc data server `//DATA_SV/` answers the same: the refusal alone does not tell whether it already exists, so after a refusal deemesh reads the parent folder's list once to tell). On Fanuc, when the number of entries that can be registered is used up, the answer is status `-23` (no room); folders and programs count toward the same number (confirmed on the test bench). On Siemens, when the number of folders in NC memory is already at its limit the answer is also status `-23`: deemesh reads the number of folders that can still be created before it creates one, and does not send the request when there is none (confirmed on an 840D sl bench; the error text gives the limit. Folders on external drives do not count toward that number. On a control where deemesh cannot read that number and the limit, it does not hold the request back, and a refusal by the control answers status `-17`)
+- write `{"value": true}` → create the folder (status `-21` (already exists) if it is already there, and also when a file of that name prevents it. The Fanuc data server `//DATA_SV/` answers status `-21` when a folder of that name is there: the refusal alone does not tell whether it already exists, so after a refusal deemesh reads the parent folder's list once to tell. When the list has no folder of that name (also when a file of that name caused the refusal), the control's refusal comes back as status `-17`). On Fanuc, when the number of entries that can be registered is used up, the answer is status `-23` (no room); folders and programs count toward the same number (confirmed on the test bench). On Siemens, when the number of folders in NC memory is already at its limit the answer is also status `-23`: deemesh reads the number of folders that can still be created before it creates one, and does not send the request when there is none (confirmed on an 840D sl bench; the error text gives the limit. Folders on external drives do not count toward that number. On a control where deemesh cannot read that number and the limit, it does not hold the request back, and a refusal by the control answers status `-17`)
 - write `{"value": false}` → delete the folder. **What is removed differs by machine type**: Fanuc and Heidenhain delete empty folders only and refuse a folder that has contents with status `-17` (handler error) and the reason. **Siemens deletes the files and subfolders the folder holds along with it** (confirmed on our bench). Check the contents with `entryList` before you delete. If a running channel holds a program inside that folder, Siemens refuses with status `-22` (machine state). **If the folder does not exist the answer is status `-18` (filter value error)** (all four machine types; on the Fanuc data server `//DATA_SV/` the vendor's refusal is returned as it is). **A root cannot be deleted**: if `ncMemoryPath` is a single segment such as `//CNC_MEM`, `//NC`, `//PRG` or an external drive, the request is refused with status `-18` (filter value error) without touching the machine. `\` counts as `/`, so `\\NC` is refused as a root too. A path that does not start with `//`, or that contains `.`, `..` or an empty segment, is refused before that as a spelling error, also with status `-18`. **On Siemens, `//NC/MPF`, `//NC/SPF` and `//NC/WKS` are not deleted either** (refused with status `-18` without reaching the machine, whatever the letter case and with or without a trailing `.DIR`). Give an entry inside them instead
 - **On Fanuc, a folder with an edit-disable attribute set on the panel** cannot be deleted and no folder can be created in it; that answers status `-22` (machine state)
 - **On Fanuc, deemesh does not create or delete folders at or below `//CNC_MEM/SYSTEM`, `MTB1` or `MTB2`** (refused with status `-18` without reaching the machine; see `fileContent`)
@@ -2465,10 +2482,12 @@ A trailing `/` in the path is ignored. For files, use `fileExists`. **Only the r
 
 **On Siemens, while other requests (other OPC-UA clients included) keep listing the folders above that path,** deemesh may answer status `-24` (busy) after trying to find it again. It does not mean the entry is missing; send the same request again after a moment.
 
+**On Siemens, when two or more entries in that folder differ from the name you gave only in letter case,** the delete picks none of them and refuses with status `-18` (the message lists those names). Give the name exactly as the machine stores it. An entry with exactly the same name is the one taken.
+
 ## /machine/ncMemoryPath/fileExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2496,12 +2515,16 @@ On Siemens, **with the channel in Reset the selected main program can be deleted
 
 **On the Fanuc data server (`//DATA_SV`), this write moves the data server's current folder.** The Fanuc functions for data server folders and files take only a name within the current folder, so deemesh first moves to the target's parent folder, calls the function, and leaves the current folder there. That current folder is one per machine and is the same one the operator panel's data server screen uses; the panel shows the changed folder when that screen is opened again (confirmed on a 31i-B machine tool). So **write to one machine's data server from one place only**: if another program or the operator panel moves the folder at the same time, a call that uses a name can reach the same name in a different folder. On a machine where folder and file operations on the data server cannot be done over this connection, the answer is status `-18` (filter value error) and the reason says so (one of our test benches is like this, while its operator panel can do the same operations).
 
+**Deleting a file on the Fanuc data server is refused with status `-18` (filter value error), without being sent, when the name contains `*` or `?`.** The FOCAS function that deletes a data server file takes these two characters as wildcards, and this address deletes one file. Give the exact file name.
+
 **On Siemens, while other requests (other OPC-UA clients included) keep listing the folders above that path,** deemesh may answer status `-24` (busy) after trying to find it again. It does not mean the entry is missing; send the same request again after a moment.
+
+**On Siemens, when two or more entries in that folder differ from the name you gave only in letter case,** the delete picks none of them and refuses with status `-18` (the message lists those names). Give the name exactly as the machine stores it. An entry with exactly the same name is the one taken.
 
 ## /machine/ncMemoryPath/fileContent
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2548,7 +2571,7 @@ Reads the **content** of an NC file (download) and writes it (upload: creates th
 ## /machine/ncMemoryPath/fileContentBase64
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["ncMemoryPath"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
@@ -2569,7 +2592,7 @@ The **content** of the NC file `ncMemoryPath` points at, read and written **exac
 ## /machine/channel/toolOffsetCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -2584,7 +2607,7 @@ The **number of available** tool compensation registers (read only, `int`). Offs
 ## /machine/channel/toolOffset/toolOffsetValue
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2607,7 +2630,7 @@ On **Mitsubishi** the control rounds a written value to the places of its settin
 ## /machine/channel/toolOffset/toolName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -2628,7 +2651,7 @@ On Siemens the tool name belongs to the tool number, so it is `/machine/toolArea
 ## /machine/channel/toolOffset/toolType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -2665,7 +2688,7 @@ Source, table size and option are as for `/machine/channel/toolOffset/toolName`:
 ## /machine/channel/toolOffset/toolLengthGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2686,7 +2709,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolLengthWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2707,7 +2730,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2730,7 +2753,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2753,7 +2776,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolXGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2774,7 +2797,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolXWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2795,7 +2818,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolZGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2816,7 +2839,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolZWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2837,7 +2860,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolYGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2860,7 +2883,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolYWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2881,7 +2904,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolNoseRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2902,7 +2925,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolNoseRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2923,7 +2946,7 @@ The unit follows the machine setting (mm or inch). Read `/machine/channel/gModal
 ## /machine/channel/toolOffset/toolTipDirection
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel", "toolOffset"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
@@ -2943,7 +2966,7 @@ The lathe tool's **virtual tool-tip position code** (read + write). A code that 
 ## /machine/channel/activeToolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -2981,7 +3004,7 @@ Fanuc reads the `T` modal, Siemens `actTNumber` (`$P_TOOLNO`: the T number of th
 ## /machine/channel/activeToolName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3011,7 +3034,7 @@ When no tool is active the value is an **empty string** (`activeToolNumber` answ
 ## /machine/channel/activeToolEdgeNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -3024,7 +3047,7 @@ The number (`D`) of the edge whose compensation is **currently in effect** on th
 ## /machine/channel/activeToolGroupNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -3043,7 +3066,7 @@ Where `/machine/channel/activeToolNumber` is "the tool currently loaded", this i
 ## /machine/channel/nextToolGroupNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -3064,7 +3087,7 @@ It comes from the same vendor call as `/machine/channel/activeToolGroupNumber`, 
 ## /machine/channel/selectedToolGroupNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["channel"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -3088,7 +3111,7 @@ That makes it the way to ask "which group did we use last" while the machine sit
 ## /machine/toolArea/toolCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3111,7 +3134,7 @@ A nonexistent tool area is rejected with status `-18`.
 ## /machine/toolArea/toolList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3121,6 +3144,8 @@ field_codes: {"toolLocationType": [{"value": "magazine", "name": "Magazine", "re
 The list of **every tool registered** in that tool area. `toolArea` filter (`toolArea` is the tool area number the channel uses). Returns `objectArray`, or an empty array `[]` when no tool is registered.
 
 **On Mitsubishi this address is slow** (a little over 2 s and 11 to 12 s on our two simulators; it depends on the table size, the PC and the network). That control's tool management table must be asked for one slot at a time (its size differs by machine: 500 and 999 slots on our simulators), and a cleared slot leaves a **gap**, so the walk cannot stop early. deemesh reads up to 1,000 slots; a larger table is refused with status `-17` rather than answered from a cut table. The default `timeout` (10 s) may not be enough; give the call a generous `timeout`. **Do not poll it** - it is for drawing a screen once. When you need a single tool that is there, the `/machine/toolArea/tool/…` addresses are far faster because they stop at the match and remember it; for an absent tool they walk to the end like this address. A communication error during the walk answers the error rather than what was read so far.
+
+**On Siemens it takes longer the more tools there are** (on an 840D sl bench: under 1 s with 18 tools, 6 to 7 s with 166 to 200; it depends on the network). On a machine with many tools, pass a generous `timeout`.
 
 Element: `{"toolNumber": 16, "toolTNumber": null, "toolName": "BALLNOSE_D8", "toolEdgeCount": 4, "sisterToolNumber": 9, "magazineNumber": 0, "pocketNumber": 0, "toolLocationType": "buffer", "toolTeethCount": null, "toolBodyLength": null, "toolBodyDiameter": null, "toolOffsetNumber": null}`
 
@@ -3157,7 +3182,7 @@ When a value is unavailable the key is not dropped, it is `null` (on machine typ
 ## /machine/toolArea/tool/toolExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi"]
@@ -3190,7 +3215,7 @@ Writing on Fanuc: `true` **registers** the slot (`cnc_regtool`). The slot comes 
 ## /machine/toolArea/tool/toolName
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3209,7 +3234,7 @@ A nonexistent tool is rejected with status `-18`. This address does not create t
 ## /machine/toolArea/tool/toolUseStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3254,7 +3279,7 @@ This address replaces `/machine/toolArea/tool/toolDisabledOn` (`boolean`) of 1.1
 ## /machine/toolArea/tool/toolTNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc"]
@@ -3279,7 +3304,7 @@ It is not the **kind** of tool (drill, end mill and so on). The kind is `/machin
 ## /machine/toolArea/tool/toolHNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3298,7 +3323,7 @@ It is the `5` in a program line such as `G43 H5`, and it is the **row number in 
 ## /machine/toolArea/tool/toolDNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3317,7 +3342,7 @@ It is the `6` in a program line such as `G41 D6`, and it is the **row number in 
 ## /machine/toolArea/tool/toolOffsetNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3346,7 +3371,7 @@ The Mitsubishi panel's tool management table carries two offset columns (`X5` / 
 ## /machine/toolArea/tool/sisterToolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -3371,7 +3396,7 @@ A nonexistent tool is rejected with status `-18`. A value that is not an integer
 ## /machine/toolArea/tool/sisterTool
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -3390,7 +3415,7 @@ Siemens, Fanuc and Mitsubishi answer with status `-20`. On Siemens the sister to
 ## /machine/toolArea/tool/toolTeethCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3409,7 +3434,7 @@ On Mitsubishi this is `Num. of teeth` on the operator panel under `Setup > Tool 
 ## /machine/toolArea/tool/toolBodyLength
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3430,7 +3455,7 @@ On Mitsubishi this is `Length :A` on the operator panel under `Setup > Tool mana
 ## /machine/toolArea/tool/toolBodyDiameter
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_ezsocket_mitsubishi"]
 write: ["nc_ezsocket_mitsubishi"]
@@ -3451,7 +3476,7 @@ On Mitsubishi this is `Diameter :B` on the operator panel under `Setup > Tool ma
 ## /machine/toolArea/tool/toolSpindleSpeed
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3470,7 +3495,7 @@ We have a measured example. On our 31i bench, which does have a real change macr
 ## /machine/toolArea/tool/toolFeed
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3491,7 +3516,7 @@ We have a measured example. On our 31i bench, which does have a real change macr
 ## /machine/toolArea/tool/toolDataLockedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3510,7 +3535,7 @@ The write changes only this bit of the tool information word and writes the othe
 ## /machine/toolArea/tool/toolSearchedWhenUnmanagedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3529,7 +3554,7 @@ The write changes only this bit of the tool information word and writes the othe
 ## /machine/toolArea/tool/toolOversizedOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3552,7 +3577,7 @@ A nonexistent tool is rejected with status `-18`.
 ## /machine/toolArea/tool/toolFixedLocationOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3573,7 +3598,7 @@ If it is already in that state, nothing happens and the write succeeds. A nonexi
 ## /machine/toolArea/tool/toolLifeMonitorType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_opcua_siemens"]
@@ -3608,7 +3633,7 @@ This address was previously named `/machine/toolArea/tool/toolMonitorType`; the 
 ## /machine/toolArea/tool/toolLifeTotal
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
@@ -3631,7 +3656,7 @@ Writing accepts only whole numbers in the unit of the read (a fractional value i
 ## /machine/toolArea/tool/toolLifeUsed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: ["nc_focas2_fanuc", "nc_dnc_heidenhain"]
@@ -3654,7 +3679,7 @@ The unit is the same as `toolLifeTotal` (seconds `"s"` under time monitoring, `c
 ## /machine/toolArea/tool/toolLifeWarnLimit
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -3673,7 +3698,7 @@ On Fanuc `/machine/toolArea/tool/toolLifeWarnOn` returns status `-20` (deemesh h
 ## /machine/toolArea/tool/toolLifeWarnOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens"]
 write: []
@@ -3700,7 +3725,7 @@ With monitoring off it is always `false`. A nonexistent tool is rejected with st
 ## /machine/toolArea/tool/toolLocationType
 ```yaml
 value_type: "string"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3722,7 +3747,7 @@ codes: [{"value": "magazine", "name": "Magazine"}, {"value": "buffer", "name": "
 
 **Writing is not supported.** Moving a tool is the job of a tool move, and changing this value alone would put the bookkeeping out of step with reality.
 
-**On Fanuc this is supported only on machines with the tool management (TOOL MANAGEMENT) option**; without it the address returns status `-20`. Magazine numbers (`1` to `8` in the cartridge management table; Connection Manual B-64483EN-1 allows up to eight, of which `1` to `4` are the ones configured by parameters) are `"magazine"`, the spindle and standby positions are `"buffer"`, a tool loaded nowhere is `"none"`, and `"loading"` never occurs because Fanuc has no load/unload position. The spindle and standby positions are not configured on our test bench, so that part rests on the vendor documentation. On Siemens a machine without tool management has no magazine at all, so the value is always `"none"`.
+**On Fanuc this is supported only on machines with the tool management (TOOL MANAGEMENT) option**; without it the address returns status `-20`. Magazine numbers (`1` to `8` in the cartridge management table; Connection Manual B-64483EN-1 allows up to eight, of which `1` to `4` are the ones configured by parameters) are `"magazine"`, the spindle and standby positions are `"buffer"`, a tool loaded nowhere is `"none"`, and `"loading"` never occurs because Fanuc has no load/unload position. The spindle and standby positions are not configured on our test bench, so that part rests on the vendor documentation. What a Siemens machine without tool management answers has not been confirmed (our 840D sl bench uses tool management; a tool that is in no magazine reads `"none"`).
 
 **Mitsubishi answers status `-20`.**
 
@@ -3731,7 +3756,7 @@ codes: [{"value": "magazine", "name": "Magazine"}, {"value": "buffer", "name": "
 ## /machine/toolArea/tool/magazineNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3754,7 +3779,7 @@ When the tool is not in a magazine the value is `0`: it is cutting in the spindl
 ## /machine/toolArea/tool/pocketNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3779,7 +3804,7 @@ If the magazine number is the apartment building, this is the unit number. Both 
 ## /machine/toolArea/tool/originalMagazineNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3813,7 +3838,7 @@ A tool with no place assigned reads `0` (the same rule as `magazineNumber`). Ask
 ## /machine/toolArea/tool/originalPocketNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -3834,7 +3859,7 @@ A tool with no place assigned reads `0`; a tool that does not exist is status `-
 ## /machine/toolArea/magazineCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3857,7 +3882,7 @@ What a Siemens machine without tool management answers has not been confirmed (o
 ## /machine/toolArea/magazineList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3887,7 +3912,7 @@ A machine with no magazine configured answers `[]`; a Fanuc control without the 
 ## /machine/toolArea/magazine/pocketCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3908,7 +3933,7 @@ A number that does not exist is rejected with status `-18`. **The numbers of the
 ## /machine/toolArea/magazine/pocketList
 ```yaml
 value_type: "objectArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3940,7 +3965,7 @@ A magazine with no pockets answers `[]` on Siemens. Fanuc and Mitsubishi count o
 ## /machine/toolArea/magazine/pocket/toolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine", "pocket"]
 read: ["nc_focas2_fanuc", "nc_opcua_siemens", "nc_ezsocket_mitsubishi", "nc_dnc_heidenhain"]
 write: []
@@ -3965,7 +3990,7 @@ The numbers of the buffer (spindle and changer) and the load/unload position are
 ## /machine/toolArea/magazine/pocket/pocketDisabledOn
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "magazine", "pocket"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -3988,7 +4013,7 @@ If it is already in that state, nothing happens and the write succeeds. A nonexi
 ## /machine/toolArea/toolGroupCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4007,7 +4032,7 @@ The **number of available** tool groups. `toolArea` filter. Returns `int`, read 
 ## /machine/toolArea/registeredToolGroupList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4035,7 +4060,7 @@ toolGroupToolCountList    [3, 0, 0, ... , 1, 0, 0, 0, 0]
 ## /machine/toolArea/exchangeRequiredToolGroupList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4058,7 +4083,7 @@ Once a group turns up here, `/machine/toolArea/toolGroup/toolLifeStatusList` say
 ## /machine/toolArea/toolGroupToolCountList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4090,7 +4115,7 @@ The length is fixed at `toolGroupCount` (the number of group slots), and an unus
 ## /machine/toolArea/toolGroup/toolCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4113,7 +4138,7 @@ The upper bound on group numbers is reported by `/machine/toolArea/toolGroupCoun
 ## /machine/toolArea/toolGroup/toolNumberList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4138,7 +4163,7 @@ The same group's `/machine/toolArea/toolGroup/toolHNumberList`, `/machine/toolAr
 ## /machine/toolArea/toolGroup/toolLifeMonitorType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4170,7 +4195,7 @@ Writes take `1` and `2` only. Going back to `0` means deleting the group, which 
 ## /machine/toolArea/toolGroup/toolGroupLifeTotal
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4199,7 +4224,7 @@ An empty group reads `0`, and that `0` carries no `unit`. When the counter type 
 ## /machine/toolArea/toolGroup/toolGroupLifeUsed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4222,7 +4247,7 @@ Changing the monitoring mode (`/machine/toolArea/toolGroup/toolLifeMonitorType`)
 ## /machine/toolArea/toolGroup/toolLifeStatusList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc", "nc_ezsocket_mitsubishi"]
 write: []
@@ -4251,7 +4276,7 @@ A group with no tools answers `[]`.
 ## /machine/toolArea/toolGroup/toolHNumberList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4270,7 +4295,7 @@ A group with no tools answers `[]`.
 ## /machine/toolArea/toolGroup/toolDNumberList
 ```yaml
 value_type: "intArray"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4289,7 +4314,7 @@ A group with no tools answers `[]`.
 ## /machine/toolArea/toolGroup/currentToolUseOrder
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup"]
 read: ["nc_focas2_fanuc"]
 write: []
@@ -4310,7 +4335,7 @@ The number matches the panel's position column (`01`, `02`, `03`) and points at 
 ## /machine/toolArea/toolGroup/toolUseOrder/toolExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4343,7 +4368,7 @@ A group that is full (its entry in `/machine/toolArea/toolGroupToolCountList` ha
 ## /machine/toolArea/toolGroup/toolUseOrder/toolNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4366,7 +4391,7 @@ The **tool number at one position** in that group. `toolArea` + `toolGroup` + `t
 ## /machine/toolArea/toolGroup/toolUseOrder/toolHNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4387,7 +4412,7 @@ Follow the number to `/machine/channel/toolOffset/toolLengthGeometry` and `/mach
 ## /machine/toolArea/toolGroup/toolUseOrder/toolDNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4408,7 +4433,7 @@ Follow the number to `/machine/channel/toolOffset/toolRadiusGeometry` and `/mach
 ## /machine/toolArea/toolGroup/toolUseOrder/toolLifeStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "toolGroup", "toolUseOrder"]
 read: ["nc_focas2_fanuc"]
 write: ["nc_focas2_fanuc"]
@@ -4439,7 +4464,7 @@ Writes take `1`, `2` or `3` only. A `0` means "no tool", which is a deletion rat
 ## /machine/toolArea/tool/toolEdgeCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: []
@@ -4462,7 +4487,7 @@ A nonexistent tool is rejected with status `-18`. It does not answer that the to
 ## /machine/toolArea/tool/toolEdge/toolEdgeExists
 ```yaml
 value_type: "boolean"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens"]
@@ -4489,7 +4514,7 @@ On **Heidenhain**, `toolEdge` is the tool table index: `toolEdge=0` is the tool'
 ## /machine/toolArea/tool/toolEdge/toolType
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4520,7 +4545,7 @@ It is also the reference value that determines the length1/2 axis assignment and
 ## /machine/toolArea/tool/toolEdge/toolHNumber
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4539,7 +4564,7 @@ It is the `5` in a program line such as `G43 H5`. On Siemens it is the number **
 ## /machine/toolArea/tool/toolEdge/toolTeethCount
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4562,7 +4587,7 @@ The **number of teeth** of that cutting edge, the count you mean by "a 4-flute e
 ## /machine/toolArea/tool/toolEdge/toolLengthGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4585,7 +4610,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolLengthWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4608,7 +4633,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolLength2Geometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4627,7 +4652,7 @@ The unit follows the machine setting (mm or inch). Only `G700`/`G710` change the
 ## /machine/toolArea/tool/toolEdge/toolLength2Wear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4646,7 +4671,7 @@ The unit follows the machine setting (mm or inch). Only `G700`/`G710` change the
 ## /machine/toolArea/tool/toolEdge/toolLength3Geometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4665,7 +4690,7 @@ The unit follows the machine setting (mm or inch). Only `G700`/`G710` change the
 ## /machine/toolArea/tool/toolEdge/toolLength3Wear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4684,7 +4709,7 @@ The unit follows the machine setting (mm or inch). Only `G700`/`G710` change the
 ## /machine/toolArea/tool/toolEdge/toolRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4709,7 +4734,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4734,7 +4759,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolNoseRadiusGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4757,7 +4782,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolNoseRadiusWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4780,7 +4805,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolXGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4799,7 +4824,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolXWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4818,7 +4843,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolZGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4837,7 +4862,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolZWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4856,7 +4881,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolYGeometry
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4875,7 +4900,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolYWear
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4894,7 +4919,7 @@ On **Heidenhain** the control stores this value rounded to four decimal places a
 ## /machine/toolArea/tool/toolEdge/toolTipDirection
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -4911,7 +4936,7 @@ Returns `int`; both read and write are supported. Write `{"value": 3}`. Requires
 ## /machine/toolArea/tool/toolEdge/toolTipAngle
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4936,7 +4961,7 @@ On **Heidenhain** the control stores this value rounded to two decimal places an
 ## /machine/toolArea/tool/toolEdge/toolLifeTotal
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
 write: ["nc_opcua_siemens", "nc_dnc_heidenhain"]
@@ -4961,7 +4986,7 @@ When counting pieces, **only whole numbers are accepted.** A fractional value ma
 ## /machine/toolArea/tool/toolEdge/toolLifeUsed
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -4978,7 +5003,7 @@ Siemens, Fanuc and Mitsubishi answer with status `-20`. Siemens counts the remai
 ## /machine/toolArea/tool/toolEdge/toolLifeRemaining
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -5005,7 +5030,7 @@ The unit is decided by the monitoring method and is carried in the response's `u
 ## /machine/toolArea/tool/toolEdge/toolLifeWarnLimit
 ```yaml
 value_type: "float"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_opcua_siemens"]
 write: ["nc_opcua_siemens"]
@@ -5026,7 +5051,7 @@ It buys time to prepare a replacement tool, so it is set lower than `toolLifeTot
 ## /machine/toolArea/tool/toolEdge/toolUseStatus
 ```yaml
 value_type: "int"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]
@@ -5044,7 +5069,7 @@ Siemens, Fanuc and Mitsubishi answer with status `-20`. On Siemens and Fanuc the
 ## /machine/toolArea/tool/toolEdge/sisterTool
 ```yaml
 value_type: "object"
-null_able: false
+nullable: false
 required_filters: ["toolArea", "tool", "toolEdge"]
 read: ["nc_dnc_heidenhain"]
 write: ["nc_dnc_heidenhain"]

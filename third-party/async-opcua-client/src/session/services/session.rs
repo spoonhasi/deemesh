@@ -52,6 +52,10 @@ pub struct CreateSession<'a> {
     header: RequestHeaderBuilder,
 }
 
+/// deemesh modification (2026-12-03): how much longer than the session's request timeout the client waits
+/// for the response to CreateSession.
+pub(crate) const SESSION_SETUP_EXTRA_WAIT: Duration = Duration::from_secs(5);
+
 builder_base!(CreateSession<'a>);
 
 impl<'a> CreateSession<'a> {
@@ -691,7 +695,13 @@ impl Session {
     /// * `Err(StatusCode)` - Request failed, [Status code](StatusCode) is the reason for failure.
     ///
     pub(crate) async fn create_session(&self) -> Result<NodeId, StatusCode> {
-        let response = CreateSession::new(self).send(&self.channel).await?;
+        // deemesh modification (2026-12-03): wait longer for this response than for an ordinary request. A
+        // CreateSession response that arrives after the client stopped waiting leaves a session on the
+        // server whose id the client never learned, so it cannot be closed and stays until it expires.
+        let response = CreateSession::new(self)
+            .timeout(self.request_timeout + SESSION_SETUP_EXTRA_WAIT)
+            .send(&self.channel)
+            .await?;
 
         let session_id = {
             self.session_id.store(Arc::new(response.session_id.clone()));

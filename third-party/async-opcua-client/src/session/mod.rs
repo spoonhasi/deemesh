@@ -189,6 +189,9 @@ pub struct Session {
     pub(super) trigger_publish_tx: tokio::sync::watch::Sender<Instant>,
     pub(super) session_nonce_length: usize,
     decoding_options: DecodingOptions,
+    /// deemesh modification (2026-12-03): set when the application has given up on the connection this
+    /// session is still trying to establish (see [`Session::give_up_connecting`]).
+    pub(super) connect_given_up: tokio_util::sync::CancellationToken,
 }
 
 impl Session {
@@ -233,6 +236,7 @@ impl Session {
             trigger_publish_tx,
             session_nonce_length: config.session_nonce_length,
             decoding_options,
+            connect_given_up: tokio_util::sync::CancellationToken::new(),
         });
 
         (
@@ -295,6 +299,20 @@ impl Session {
     /// You should also monitor the session event loop. If it ends, this method will never return.
     pub async fn wait_for_connection(&self) -> bool {
         self.wait_for_state(true).await
+    }
+
+    /// deemesh modification (2026-12-03): tell a session that is still connecting that the application no
+    /// longer wants this connection. It cannot be undone; use a new session to connect again.
+    ///
+    /// From then on the session starts no further connection attempt, and the attempt in progress ends
+    /// without leaving a session on the server where it can: a session whose id is already known is closed
+    /// instead of activated, and an activation in flight is abandoned and the session closed. The event
+    /// loop then ends. A session that is already connected is not affected: close it with `disconnect`.
+    ///
+    /// [`Session::disable_reconnects`] does not do this: it only applies after an established connection
+    /// is lost, not to the retries of a connection that has never been established.
+    pub fn give_up_connecting(&self) {
+        self.connect_given_up.cancel();
     }
 
     /// Disable automatic reconnects.
