@@ -76,7 +76,7 @@ curl "http://localhost:8080/machine/custom:doorOpen?machine=3"
 - Definitions live in `deemesh-data/hub/custom.json` and are edited on the dashboard's **Custom Data Model** screen (`/admin/custom`), where a draft can be tried before it is saved. `GET /admin/custom/address.json` lists the custom addresses and the machines that implement each.
 - A custom write passes the same gates as a standard write: the write IP list and that machine's `write_enabled`.
 
-This is a hub feature; deemesh-sdk does not have it. The Modbus TCP part was tested against our own Modbus test server, not against a real device. Details in section 11 of the hub guide.
+This is a hub feature; deemesh-sdk does not have it. The Modbus TCP part was confirmed with a Modbus simulator running on a PC; with a real device, only the connection check and reading and writing one coil have been confirmed, on one device. Details in section 11 of the hub guide.
 
 ---
 
