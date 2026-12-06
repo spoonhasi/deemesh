@@ -48,11 +48,11 @@ The fastest way to see what deemesh does:
 1. Download **deemesh-hub** from Releases. On Windows, take the portable archive (`-win-portable.zip`) and unzip it. To run the hub as a Windows service instead, take the installer (`-win-setup.exe`): it asks for an admin code and a port, starts the service, and you continue at step 3.
 2. Run `deemesh-hub-x64.exe` (Windows will ask once whether to allow it through the firewall. Click **Allow** if other PCs will call it; it is not a virus warning). It starts with default settings and writes `deemesh-hub.toml` (where the hub listens and who may call it) and `deemesh-data/hub/machines.json` (the machine list).
 3. Open **`http://localhost:8080/admin`** in a browser, **Log in** with the admin code the hub wrote in `deemesh-hub.toml` (`admin_code`), press **Edit**, add your machine with **+ Add machine** (its IP and protocol) and press **Save**.
-4. Open the **address catalog** (`/admin/address`) to:
+4. Open the **Data Model** screen (`/admin/address`) to:
    - browse a tree of **every address deemesh supports**, with which protocols read and write each one, and
    - select any address and **run a GET (read) right there**, or a POST (write) once that machine's `write_enabled` is turned on (writes are off by default).
 
-Connect it to a real machine and you can try, right away and in the browser, what reads and writes on that machine. If you want to evaluate before committing, this catalog is the front door.
+Connect it to a real machine and you can try, right away and in the browser, what reads and writes on that machine. If you want to evaluate before committing, this screen is the front door.
 
 ```bash
 # Calling it directly is just HTTP
@@ -64,10 +64,12 @@ curl "http://localhost:8080/machine/channel/axis/machineposition?machine=1&chann
 
 ### Custom addresses: one name for what differs per machine
 
+**Self-describing machines.** What you can do with a machine, its affordances, is its set of addresses: the standard ones from the address model, and the ones your site names itself. The hub lists both in catalogs that people and programs can read, so a caller does not need to know the vendor interface or the site wiring behind an address.
+
 Some values are site knowledge rather than part of the standard address model: opening a door may be a pulse on a PLC bit on one machine and a macro variable on another, and a clamp may sit on a Modbus TCP device beside the machine. On the hub you can put such a value behind one name of your own:
 
 ```bash
-curl "http://localhost:8080/machine/custom:doorOpen?machine=3"
+curl "http://localhost:8080/machine/custom:doorOpenOn?machine=3"
 # → {"status":0,"value":true}
 ```
 
@@ -148,6 +150,9 @@ POST /machine/channel/variable/variableValue?channel=1&variable=100      ← wri
 >   the 64-bit library on Linux (for example `libfwlib64.so.1.0.5`; your file name may differ); some packages name the Windows
 >   library `FOCAS32.dll` / `FOCAS64.dll`, and the functions it includes vary by package: a write that needs a
 >   function your library lacks answers status `-20`, and the error text names the function.
+>   On Windows the companion DLL for Ethernet must sit in the same folder: for example `fwlibe1.dll` for 32-bit and
+>   `fwlibe64.dll` for 64-bit (when the library is `FOCAS32.dll` / `FOCAS64.dll`, `FOCASe1.dll` / `FOCASe64.dll`).
+>   Without it the connection fails with `rc=-15 (DLL not found)`.
 >   It is covered by Fanuc's license and is **not bundled with
 >   deemesh**, so obtain it from Fanuc and point `library_path` at it. The hub takes
 >   **either bitness on Windows**: it reads the DLL and hosts it in a matching process by itself.
@@ -191,7 +196,7 @@ Browse **[all releases](https://github.com/spoonhasi/deemesh/releases)**, or jum
 | Product | Latest release | Contents |
 |---|---|---|
 | **deemesh-sdk** | **[⬇ deemesh-sdk v1.12.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-sdk-v1.12.0)** | Windows (32/64) · Linux (64) native libraries + C header + docs (KO/EN) |
-| **deemesh-hub** | **[⬇ deemesh-hub v2.4.1](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-hub-v2.4.1)** | Standalone HTTP server: `win-setup` (Windows service installer) · `win-portable` · `linux-x64`. Each download is self-contained (no separate SDK needed) |
+| **deemesh-hub** | **[⬇ deemesh-hub v2.4.2](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-hub-v2.4.2)** | Standalone HTTP server: `win-setup` (Windows service installer) · `win-portable` · `linux-x64`. Each download is self-contained (no separate SDK needed) |
 
 Each download contains a `README`, documentation, `LICENSE` and `THIRD-PARTY-NOTICES`. The Windows hub comes two ways with the same files: the **installer** installs it as a Windows service (the way to run it as a service: it locks the install folder so that only administrators can modify it), and the **portable** archive is unzipped and run. Both carry both bitnesses: run `deemesh-hub-x64.exe` and keep the two files together; bitness (yours, and your Fanuc DLL's) is the hub's problem, not yours. The installer and the executables are not code-signed, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**, and check the download against its `.sha256`. The SDK and the hub are versioned independently; take the latest of each.
 
