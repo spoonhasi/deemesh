@@ -78,7 +78,7 @@ curl "http://localhost:8080/machine/custom:doorOpenOn?machine=3"
 - Definitions live in `deemesh-data/hub/custom.json` and are edited on the dashboard's **Custom Data Model** screen (`/admin/custom`), where a draft can be tried before it is saved. `GET /admin/custom/address.json` lists the custom addresses and the machines that implement each.
 - A custom write passes the same gates as a standard write: the write IP list and that machine's `write_enabled`.
 
-This is a hub feature; deemesh-sdk does not have it. The Modbus TCP part was confirmed with a Modbus simulator running on a PC; with a real device, only the connection check and reading and writing one coil have been confirmed, on one device. Details in section 11 of the hub guide.
+This is a hub feature; deemesh-sdk does not have it. The Modbus TCP part was confirmed with a Modbus simulator running on a PC, and on one real device for the connection check, reading and writing one coil, pulses, refusing overlapping writes to the same device, closing an idle connection, a cut link and its recovery, a connection the device closed (a read is sent again, a write is not), and exception 11 (Gateway Target Device Failed to Respond); registers, 32-bit values and other exception responses have not been confirmed with a real device. Details in section 11 of the hub guide.
 
 ---
 
@@ -195,8 +195,8 @@ Browse **[all releases](https://github.com/spoonhasi/deemesh/releases)**, or jum
 
 | Product | Latest release | Contents |
 |---|---|---|
-| **deemesh-sdk** | **[⬇ deemesh-sdk v1.12.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-sdk-v1.12.0)** | Windows (32/64) · Linux (64) native libraries + C header + docs (KO/EN) |
-| **deemesh-hub** | **[⬇ deemesh-hub v2.4.2](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-hub-v2.4.2)** | Standalone HTTP server: `win-setup` (Windows service installer) · `win-portable` · `linux-x64`. Each download is self-contained (no separate SDK needed) |
+| **deemesh-sdk** | **[⬇ deemesh-sdk v1.13.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-sdk-v1.13.0)** | Windows (32/64) · Linux (64) native libraries + C header + docs (KO/EN) |
+| **deemesh-hub** | **[⬇ deemesh-hub v2.5.0](https://github.com/spoonhasi/deemesh/releases/tag/deemesh-hub-v2.5.0)** | Standalone HTTP server: `win-setup` (Windows service installer) · `win-portable` · `linux-x64`. Each download is self-contained (no separate SDK needed) |
 
 Each download contains a `README`, documentation, `LICENSE` and `THIRD-PARTY-NOTICES`. The Windows hub comes two ways with the same files: the **installer** installs it as a Windows service (the way to run it as a service: it locks the install folder so that only administrators can modify it), and the **portable** archive is unzipped and run. Both carry both bitnesses: run `deemesh-hub-x64.exe` and keep the two files together; bitness (yours, and your Fanuc DLL's) is the hub's problem, not yours. The installer and the executables are not code-signed, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**, and check the download against its `.sha256`. The SDK and the hub are versioned independently; take the latest of each.
 
